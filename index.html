@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>한영 탐험대 — 초등 한자(1~8급) & 셀레나 영어 복습</title>
+  <meta name="description" content="초등학생 맞춤 한자(1~8급, 5급 목표) & 삼성영어 셀레나 문장 확장 복습 PWA 앱" />
+  <meta name="theme-color" content="#3B82F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="한영 탐험대" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      background: #F2F7FF;
+      color: #1E293B;
+      min-height: 100vh;
+    }
+
+    /* 3D Jelly Tactile Buttons */
+    .jelly {
+      border-radius: 18px;
+      border-bottom-width: 5px;
+      border-bottom-style: solid;
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .jelly:hover { filter: brightness(1.03); }
+    .jelly:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+    .jelly-blue { background: #3B82F6; border-bottom-color: #1D4ED8; color: #FFFFFF; }
+    .jelly-amber { background: #F59E0B; border-bottom-color: #B45309; color: #FFFFFF; }
+    .jelly-emerald { background: #10B981; border-bottom-color: #047857; color: #FFFFFF; }
+    .jelly-rose { background: #F43F5E; border-bottom-color: #BE123C; color: #FFFFFF; }
+    .jelly-indigo { background: #6366F1; border-bottom-color: #4338CA; color: #FFFFFF; }
+    .jelly-white { background: #FFFFFF; border: 2px solid #CBD5E1; border-bottom-width: 5px; border-bottom-color: #94A3B8; color: #1E293B; }
+
+    /* Kid Surface Cards */
+    .kid-card {
+      background: #FFFFFF;
+      border: 2px solid #DCE7F7;
+      border-radius: 24px;
+      box-shadow: 0 6px 20px rgba(30, 64, 175, 0.06);
+    }
+
+    /* Chunk Role Pill Colors (Selena Method) */
+    .chunk-core { background: #DBEAFE; color: #1E40AF; border: 2px solid #93C5FD; border-bottom-width: 4px; border-bottom-color: #60A5FA; }
+    .chunk-action { background: #D1FAE5; color: #065F46; border: 2px solid #6EE7B7; border-bottom-width: 4px; border-bottom-color: #34D399; }
+    .chunk-where { background: #FEF3C7; color: #92400E; border: 2px solid #FCD34D; border-bottom-width: 4px; border-bottom-color: #F59E0B; }
+    .chunk-when { background: #F3E8FF; color: #6B21A8; border: 2px solid #D8B4FE; border-bottom-width: 4px; border-bottom-color: #A855F7; }
+
+    /* Flip Cards for Magic Binder */
+    .flip-card { perspective: 900px; cursor: pointer; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    /* Mascot & Mic Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes bounceHappy {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-14px) scale(1.06); }
+      70% { transform: translateY(-4px) scale(0.98); }
+    }
+    @keyframes micPulse {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
+    }
+    .mascot-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .mascot-happy { animation: bounceHappy 0.65s ease-in-out 2; }
+    .mic-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 999px;
+      border: 4px solid #F43F5E;
+      animation: micPulse 1.3s cubic-bezier(0, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+
+    /* Hide Scrollbars cleanly for horizontal pill bars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Hanja Stroke Canvas */
+    #hanjaCanvas {
+      touch-action: none;
+      cursor: crosshair;
+      border-radius: 20px;
+      background: #FFFDF7;
+      border: 3px solid #F59E0B;
+      box-shadow: inset 0 2px 10px rgba(180, 83, 9, 0.08);
+    }
+
+    /* Speech Bubble Pointer */
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 10px 0 10px;
+      border-style: solid;
+      border-color: #FFFFFF transparent transparent transparent;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Confetti Layer -->
+  <div id="confettiLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- Toast Banner -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
+    <div id="toastMsg" class="px-5 py-2.5 rounded-full bg-slate-900 text-white font-bold text-sm shadow-xl flex items-center gap-2 whitespace-nowrap"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="max-w-4xl mx-auto min-h-screen flex flex-col pb-24 sm:pb-24">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#F2F7FF]/95 backdrop-blur border-b-2 border-[#DCE7F7] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="navigate('home')" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">
+          🧭
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight truncate">한영 탐험대</h1>
+          <p id="headerSubtitle" class="text-xs font-semibold text-slate-500 truncate">초4 맞춤 · 한자 5급 & 셀레나 확장</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="px-2.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-xs sm:text-sm flex items-center gap-1" title="모은 별">
+          <span>⭐</span><span id="starCount">0</span>
+        </div>
+        <div class="hidden sm:flex px-2.5 py-1.5 rounded-full bg-orange-100 border border-orange-300 text-orange-800 font-extrabold text-xs sm:text-sm items-center gap-1" title="연속 학습">
+          <span>🔥</span><span id="streakCount">1</span>일
+        </div>
+        <button id="muteBtn" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-white border-2 border-slate-200 flex items-center justify-center text-base hover:bg-slate-50" title="효과음 켜기/끄기">
+          🔊
+        </button>
+        <button onclick="openParentGate()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center gap-1 hover:bg-slate-700 shadow-sm">
+          <span>🔒</span><span class="hidden xs:inline sm:inline">엄마·아빠</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Main View -->
+    <main id="appMain" class="flex-1 px-3 sm:px-5 pt-4 space-y-4"></main>
+  </div>
+
+  <!-- Kid Mode Bottom Navigation (Max 3 Iconic Tabs) -->
+  <nav id="kidNav" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t-2 border-[#DCE7F7] px-3 py-2">
+    <div class="max-w-xl mx-auto grid grid-cols-3 gap-2">
+      <button id="nav-home" onclick="navigate('home')" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl font-extrabold text-xs transition-all">
+        <span class="text-2xl leading-none mb-0.5">🗺️</span>
+        <span>모험 맵</span>
+      </button>
+      <button id="nav-binder" onclick="navigate('binder')" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl font-extrabold text-xs transition-all">
+        <span class="text-2xl leading-none mb-0.5">🃏</span>
+        <span>보물 도감</span>
+      </button>
+      <button id="nav-room" onclick="navigate('room')" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl font-extrabold text-xs transition-all">
+        <span class="text-2xl leading-none mb-0.5">🎒</span>
+        <span>캐릭터 방</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Parent Gate Modal -->
+  <div id="parentGateModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="kid-card max-w-sm w-full p-6 space-y-4 bg-white">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">🔒 엄마·아빠 확인</h2>
+        <button onclick="closeParentGate()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-sm text-slate-600">어른 전용 설정 및 셀레나 복습 등록 화면으로 이동합니다. 아래 문제를 풀어주세요.</p>
+      <div class="p-4 rounded-2xl bg-slate-100 text-center">
+        <div id="gateMathPrompt" class="text-2xl font-black text-slate-800">7 × 8 = ?</div>
+      </div>
+      <input id="gateMathInput" type="number" inputmode="numeric" placeholder="정답 입력" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-center text-lg font-bold focus:outline-none focus:border-blue-500" />
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="submitParentGate()" class="jelly jelly-blue py-3 font-extrabold text-sm">확인</button>
+        <button onclick="enterParentModeDirect()" class="jelly jelly-white py-3 font-bold text-xs text-slate-600">바로 체험하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. WEB AUDIO SYNTHESIZER (Zero External Audio Dependencies)
+       ============================================================ */
+    const SFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      },
+      pop() { this.tone(540, 0.09, 'sine', 0.13); this.tone(760, 0.07, 'sine', 0.08, 0.04); },
+      sparkle() {
+        [660, 880, 1175, 1318].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.11, i * 0.055));
+      },
+      correct() {
+        this.tone(523.25, 0.14, 'sine', 0.15, 0);
+        this.tone(659.25, 0.14, 'sine', 0.15, 0.1);
+        this.tone(783.99, 0.24, 'triangle', 0.16, 0.2);
+      },
+      wrong() {
+        this.tone(240, 0.18, 'sawtooth', 0.09, 0);
+        this.tone(195, 0.24, 'sawtooth', 0.08, 0.14);
+      },
+      micStart() {
+        this.tone(440, 0.1, 'sine', 0.12, 0);
+        this.tone(660, 0.14, 'sine', 0.12, 0.08);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.25, 'triangle', 0.15, i * 0.1));
+      }
+    };
+
+    function speakText(text, lang = 'ko-KR', rate = 0.95) {
+      if (!('speechSynthesis' in window)) {
+        showToast('이 브라우저에서는 음성 읽기를 지원하지 않아요.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      u.rate = rate;
+      u.pitch = lang.startsWith('en') ? 1.02 : 1.05;
+      window.speechSynthesis.speak(u);
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      const colors = ['#3B82F6', '#F59E0B', '#10B981', '#F43F5E', '#8B5CF6', '#EC4899'];
+      for (let i = 0; i < 34; i++) {
+        const el = document.createElement('div');
+        el.style.position = 'absolute';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.top = '-14px';
+        el.style.width = (8 + Math.random() * 8) + 'px';
+        el.style.height = (8 + Math.random() * 10) + 'px';
+        el.style.background = colors[i % colors.length];
+        el.style.borderRadius = i % 3 === 0 ? '999px' : '3px';
+        el.style.animation = `confettiFall ${1.1 + Math.random() * 1.1}s ease-out forwards`;
+        el.style.animationDelay = (Math.random() * 0.25) + 's';
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 2400);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', '-translate-y-2');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    /* ============================================================
+       2. AUTHENTIC HANJA DATABASE (8급 ~ 1급, 한국어문회 기준, 5급 집중)
+       ============================================================ */
+    const GRADE_META = {
+      8: { label: '8급', desc: '기초 입문 (50자)', color: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+      7: { label: '7급', desc: '초등 저학년 (150자)', color: 'bg-teal-100 text-teal-800 border-teal-300' },
+      6: { label: '6급', desc: '초등 중학년 (300자)', color: 'bg-sky-100 text-sky-800 border-sky-300' },
+      5: { label: '5급', desc: '초4 목표 급수 (500자)', color: 'bg-blue-100 text-blue-800 border-blue-400' },
+      4: { label: '4급', desc: '초등 심화 (1,000자)', color: 'bg-indigo-100 text-indigo-800 border-indigo-300' },
+      3: { label: '3급', desc: '중고등 상용 (1,817자)', color: 'bg-violet-100 text-violet-800 border-violet-300' },
+      2: { label: '2급', desc: '고급 어휘 (2,355자)', color: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300' },
+      1: { label: '1급', desc: '최고 마스터 (3,500자)', color: 'bg-amber-100 text-amber-900 border-amber-400' }
+    };
+
+    const HANJA_DB = [
+      // 8급 (10자)
+      { id: 'h8-1', grade: 8, char: '一', hun: '한', eum: '일', radical: '一', strokes: 1, hint: '손가락 하나를 옆으로 쭉 편 모양이에요.', words: [{ w: '一日', r: '일일', m: '하루' }, { w: '統一', r: '통일', m: '하나로 합침' }], blank: { term: '一( )', ans: '日', read: '일일(하루)' } },
+      { id: 'h8-2', grade: 8, char: '日', hun: '날', eum: '일', radical: '日', strokes: 4, hint: '둥근 태양의 모양을 네모나게 본뜬 글자예요.', words: [{ w: '日記', r: '일기', m: '날마다 적는 기록' }, { w: '生日', r: '생일', m: '태어난 날' }], blank: { term: '生( )', ans: '日', read: '생일' } },
+      { id: 'h8-3', grade: 8, char: '月', hun: '달', eum: '월', radical: '月', strokes: 4, hint: '밤하늘에 뜬 초승달 모양이에요.', words: [{ w: '月曜', r: '월요', m: '월요일' }, { w: '滿月', r: '만월', m: '보름달' }], blank: { term: '( )曜日', ans: '月', read: '월요일' } },
+      { id: 'h8-4', grade: 8, char: '火', hun: '불', eum: '화', radical: '火', strokes: 4, hint: '활활 타오르는 모닥불 불꽃 모양이에요.', words: [{ w: '火山', r: '화산', m: '불을 뿜는 산' }, { w: '消火', r: '소화', m: '불을 끔' }], blank: { term: '( )山', ans: '火', read: '화산' } },
+      { id: 'h8-5', grade: 8, char: '水', hun: '물', eum: '수', radical: '水', strokes: 4, hint: '시냇물이 굽이쳐 흐르는 모습이에요.', words: [{ w: '水泳', r: '수영', m: '물속에서 헤엄침' }, { w: '洪水', r: '홍수', m: '큰물' }], blank: { term: '海( )', ans: '水', read: '해수(바닷물)' } },
+      { id: 'h8-6', grade: 8, char: '木', hun: '나무', eum: '목', radical: '木', strokes: 4, hint: '위로 뻗은 줄기와 아래로 뻗은 뿌리 모양이에요.', words: [{ w: '樹木', r: '수목', m: '나무' }, { w: '木工', r: '목공', m: '나무로 물건을 만듦' }], blank: { term: '( )曜日', ans: '木', read: '목요일' } },
+      { id: 'h8-7', grade: 8, char: '山', hun: '뫼', eum: '산', radical: '山', strokes: 3, hint: '높고 낮은 산봉우리 세 개가 이어진 모양이에요.', words: [{ w: '登山', r: '등산', m: '산에 오름' }, { w: '山脈', r: '산맥', m: '이어진 산줄기' }], blank: { term: '登( )', ans: '山', read: '등산' } },
+      { id: 'h8-8', grade: 8, char: '人', hun: '사람', eum: '인', radical: '人', strokes: 2, hint: '두 다리로 서서 걷는 사람의 옆모습이에요.', words: [{ w: '人間', r: '인간', m: '사람' }, { w: '大人', r: '대인', m: '어른' }], blank: { term: '大( )', ans: '人', read: '대인(어른)' } },
+      { id: 'h8-9', grade: 8, char: '大', hun: '큰', eum: '대', radical: '大', strokes: 3, hint: '사람이 양팔과 다리를 크게 벌린 모습이에요.', words: [{ w: '大會', r: '대회', m: '큰 모임·경기' }, { w: '大學', r: '대학', m: '큰 배움터' }], antonym: '小(작을 소)', blank: { term: '( )學', ans: '大', read: '대학' } },
+      { id: 'h8-10', grade: 8, char: '小', hun: '작을', eum: '소', radical: '小', strokes: 3, hint: '모래알처럼 자잘한 점 세 개를 그린 글자예요.', words: [{ w: '小學', r: '소학', m: '어린아이 배움' }, { w: '大小', r: '대소', m: '크고 작음' }], antonym: '大(큰 대)', blank: { term: '大( )', ans: '小', read: '대소(크고 작음)' } },
+
+      // 7급 (8자)
+      { id: 'h7-1', grade: 7, char: '學', hun: '배울', eum: '학', radical: '子', strokes: 16, hint: '집(冖) 안에서 아이(子)가 양손으로 지식을 배우는 모습!', words: [{ w: '學校', r: '학교', m: '공부하는 곳' }, { w: '科學', r: '과학', m: '자연의 이치를 연구' }], blank: { term: '( )校', ans: '學', read: '학교' } },
+      { id: 'h7-2', grade: 7, char: '校', hun: '학교', eum: '교', radical: '木', strokes: 10, hint: '나무(木)를 엮어(交) 만든 배움터라는 뜻이에요.', words: [{ w: '校長', r: '교장', m: '학교의 대표' }, { w: '登校', r: '등교', m: '학교에 감' }], blank: { term: '學( )', ans: '校', read: '학교' } },
+      { id: 'h7-3', grade: 7, char: '先', hun: '먼저', eum: '선', radical: '儿', strokes: 6, hint: '사람(儿)보다 발이 앞으로 먼저 나아가는 모양이에요.', words: [{ w: '先生', r: '선생', m: '먼저 태어나 가르치는 분' }, { w: '先輩', r: '선배', m: '먼저 경험한 사람' }], antonym: '後(뒤 후)', blank: { term: '( )生', ans: '先', read: '선생' } },
+      { id: 'h7-4', grade: 7, char: '生', hun: '날', eum: '생', radical: '生', strokes: 5, hint: '땅 위로 새싹이 쑥 돋아나는 모습이에요.', words: [{ w: '學生', r: '학생', m: '배우는 사람' }, { w: '生活', r: '생활', m: '살아가는 활동' }], antonym: '死(죽을 사)', blank: { term: '學( )', ans: '生', read: '학생' } },
+      { id: 'h7-5', grade: 7, char: '家', hun: '집', eum: '가', radical: '宀', strokes: 10, hint: '지붕(宀) 아래 소중한 돼지(豕)를 키우던 옛날 집이에요.', words: [{ w: '家族', r: '가족', m: '한집에 사는 식구' }, { w: '家庭', r: '가정', m: '집안' }], blank: { term: '( )族', ans: '家', read: '가족' } },
+      { id: 'h7-6', grade: 7, char: '國', hun: '나라', eum: '국', radical: '囗', strokes: 11, hint: '국경(囗) 안을 무기로 지키는 백성들의 땅이에요.', words: [{ w: '韓國', r: '한국', m: '우리나라' }, { w: '國語', r: '국어', m: '나라의 말' }], blank: { term: '韓( )', ans: '國', read: '한국' } },
+      { id: 'h7-7', grade: 7, char: '春', hun: '봄', eum: '춘', radical: '日', strokes: 9, hint: '따뜻한 해(日) 아래 새싹들이 쑥쑥 자라는 계절!', words: [{ w: '春風', r: '춘풍', m: '봄바람' }, { w: '靑春', r: '청춘', m: '푸른 봄처럼 젊은 시절' }], antonym: '秋(가을 추)', blank: { term: '( )夏秋冬', ans: '春', read: '춘하추동' } },
+      { id: 'h7-8', grade: 7, char: '冬', hun: '겨울', eum: '동', radical: '冫', strokes: 5, hint: '아래의 두 점(冫)이 꽁꽁 언 얼음을 나타내요.', words: [{ w: '冬眠', r: '동면', m: '겨울잠' }, { w: '冬季', r: '동계', m: '겨울철' }], antonym: '夏(여름 하)', blank: { term: '春( )秋( )', ans: '冬', read: '겨울 동' } },
+
+      // 6급 (8자)
+      { id: 'h6-1', grade: 6, char: '科', hun: '과목', eum: '과', radical: '禾', strokes: 9, hint: '벼(禾)를 말(斗)로 재어 종류별로 나눈다는 뜻이에요.', words: [{ w: '科學', r: '과학', m: '자연 현상을 탐구하는 학문' }, { w: '科目', r: '과목', m: '배우는 영역' }], blank: { term: '( )學', ans: '科', read: '과학' } },
+      { id: 'h6-2', grade: 6, char: '氣', hun: '기운', eum: '기', radical: '气', strokes: 10, hint: '쌀(米)을 지을 때 모락모락 피어오르는 김(气)의 힘!', words: [{ w: '空氣', r: '공기', m: '숨 쉬는 기체' }, { w: '勇氣', r: '용기', m: '씩씩하고 굳센 기운' }], blank: { term: '勇( )', ans: '氣', read: '용기' } },
+      { id: 'h6-3', grade: 6, char: '音', hun: '소리', eum: '음', radical: '音', strokes: 9, hint: '말씀 언(言)에 가로획 하나를 더해 울려 퍼지는 소리를 뜻해요.', words: [{ w: '音樂', r: '음악', m: '소리로 표현하는 예술' }, { w: '發音', r: '발음', m: '소리를 냄' }], blank: { term: '( )樂', ans: '音', read: '음악' } },
+      { id: 'h6-4', grade: 6, char: '友', hun: '벗', eum: '우', radical: '又', strokes: 4, hint: '두 오른손(又)이 서로 맞잡고 돕는 친구의 모습이에요.', words: [{ w: '友情', r: '우정', m: '친구 사이의 정' }, { w: '親友', r: '친우', m: '가까운 친구' }], blank: { term: '( )情', ans: '友', read: '우정' } },
+      { id: 'h6-5', grade: 6, char: '世', hun: '인간', eum: '세', radical: '一', strokes: 5, hint: '열 십(十) 세 개가 모여 30년(한 세대)과 세상을 뜻해요.', words: [{ w: '世界', r: '세계', m: '온 세상' }, { w: '世代', r: '세대', m: '같은 시대의 사람들' }], blank: { term: '( )界', ans: '世', read: '세계' } },
+      { id: 'h6-6', grade: 6, char: '界', hun: '지경', eum: '계', radical: '田', strokes: 9, hint: '밭(田)과 밭 사이의 경계선을 나타내는 글자예요.', words: [{ w: '世界', r: '세계', m: '지구상의 모든 나라' }, { w: '境界', r: '경계', m: '사물이 갈라지는 한계' }], blank: { term: '世( )', ans: '界', read: '세계' } },
+      { id: 'h6-7', grade: 6, char: '强', hun: '강할', eum: '강', radical: '弓', strokes: 11, hint: '힘찬 활(弓)처럼 단단하고 힘이 센 모습이에요.', words: [{ w: '强力', r: '강력', m: '매우 센 힘' }, { w: '强化', r: '강화', m: '더 튼튼하게 함' }], antonym: '弱(약할 약)', blank: { term: '( )力', ans: '强', read: '강력' } },
+      { id: 'h6-8', grade: 6, char: '弱', hun: '약할', eum: '약', radical: '弓', strokes: 10, hint: '활 두 개에 부드러운 깃털이 달린 듯 여린 모습이에요.', words: [{ w: '弱點', r: '약점', m: '부족하거나 약한 부분' }, { w: '强弱', r: '강약', m: '강함과 약함' }], antonym: '强(강할 강)', blank: { term: '强( )', ans: '弱', read: '강약' } },
+
+      // 5급 ★ 목표 급수 (20자 — 초등 4학년 5급 시험 핵심)
+      { id: 'h5-1', grade: 5, char: '感', hun: '느낄', eum: '감', radical: '心', strokes: 13, hint: '다 함(咸) + 마음 심(心) → 온 마음으로 깊이 느낀다는 뜻!', words: [{ w: '感謝', r: '감사', m: '고맙게 여김' }, { w: '感動', r: '감동', m: '마음이 크게 움직임' }], blank: { term: '( )謝', ans: '感', read: '감사' } },
+      { id: 'h5-2', grade: 5, char: '建', hun: '세울', eum: '건', radical: '廴', strokes: 9, hint: '붓(聿)으로 설계하고 길게(廴) 기초를 다져 건물을 세워요.', words: [{ w: '建物', r: '건물', m: '지어 놓은 집이나 빌딩' }, { w: '建設', r: '건설', m: '새로 만들어 세움' }], blank: { term: '( )物', ans: '建', read: '건물' } },
+      { id: 'h5-3', grade: 5, char: '決', hun: '결단할', eum: '결', radical: '水', strokes: 7, hint: '물(氵)이 막힌 둑을 터뜨려 시원하게 흐르듯 딱 결정해요.', words: [{ w: '決定', r: '결정', m: '확실히 정함' }, { w: '解決', r: '해결', m: '어려운 문제를 풀어냄' }], blank: { term: '( )定', ans: '決', read: '결정' } },
+      { id: 'h5-4', grade: 5, char: '經', hun: '지날', eum: '경', radical: '糸', strokes: 13, hint: '베틀의 실(糸)이 똑바로 지나가듯 겪고 지나온 길을 뜻해요.', words: [{ w: '經驗', r: '경험', m: '직접 해 보거나 겪음' }, { w: '經濟', r: '경제', m: '생활에 필요한 재화를 다루는 활동' }], blank: { term: '( )驗', ans: '經', read: '경험' } },
+      { id: 'h5-5', grade: 5, char: '觀', hun: '볼', eum: '관', radical: '見', strokes: 25, hint: '황새(雚)가 눈을 크게 뜨고 자세히 보는(見) 모습이에요.', words: [{ w: '觀察', r: '관찰', m: '사물을 자세히 살펴봄' }, { w: '觀光', r: '관광', m: '다른 고장의 경치를 구경함' }], blank: { term: '( )察', ans: '觀', read: '관찰' } },
+      { id: 'h5-6', grade: 5, char: '廣', hun: '넓을', eum: '광', radical: '广', strokes: 15, hint: '지붕(广) 아래 누런(黃) 뜰이 아주 넓게 펼쳐진 집이에요.', words: [{ w: '廣場', r: '광장', m: '사람들이 모이는 넓은 터' }, { w: '廣告', r: '광고', m: '세상에 널리 알림' }], antonym: '狹(좁을 협)', blank: { term: '( )場', ans: '廣', read: '광장' } },
+      { id: 'h5-7', grade: 5, char: '究', hun: '연구할', eum: '구', radical: '穴', strokes: 7, hint: '동굴(穴) 끝까지 아홉(九) 번이나 파고들어 깊이 연구해요!', words: [{ w: '硏究', r: '연구', m: '깊이 조사하고 생각함' }, { w: '探究', r: '탐구', m: '진리를 파고들어 찾음' }], blank: { term: '探( )', ans: '究', read: '탐구' } },
+      { id: 'h5-8', grade: 5, char: '規', hun: '법', eum: '규', radical: '見', strokes: 11, hint: '지아비(夫)가 눈(見)으로 살피며 기준을 세우는 규칙이에요.', words: [{ w: '規則', r: '규칙', m: '여럿이 지키기로 정한 법' }, { w: '規律', r: '규율', m: '질서를 지키는 기준' }], blank: { term: '( )則', ans: '規', read: '규칙' } },
+      { id: 'h5-9', grade: 5, char: '記', hun: '기록할', eum: '기', radical: '言', strokes: 10, hint: '말(言)을 자기(己) 노트에 차곡차곡 적어 두는 모습이에요.', words: [{ w: '記錄', r: '기록', m: '사실을 글로 남김' }, { w: '日記', r: '일기', m: '하루의 일을 적은 글' }], blank: { term: '日( )', ans: '記', read: '일기' } },
+      { id: 'h5-10', grade: 5, char: '努', hun: '힘쓸', eum: '노', radical: '力', strokes: 7, hint: '밑에 힘 력(力)이 받치고 있어 온 힘을 다해 애쓴다는 뜻!', words: [{ w: '努力', r: '노력', m: '목표를 이루려고 애씀' }, { w: '努力家', r: '노력가', m: '꾸준히 힘쓰는 사람' }], blank: { term: '( )力', ans: '努', read: '노력' } },
+      { id: 'h5-11', grade: 5, char: '德', hun: '큰', eum: '덕', radical: '彳', strokes: 15, hint: '바른 눈과 곧은 마음(心)으로 길을 걷는(彳) 훌륭한 품성!', words: [{ w: '道德', r: '도덕', m: '사람이 마땅히 지켜야 할 바른 길' }, { w: '美德', r: '미덕', m: '아름다운 덕행' }], blank: { term: '道( )', ans: '德', read: '도덕' } },
+      { id: 'h5-12', grade: 5, char: '獨', hun: '홀로', eum: '독', radical: '犬', strokes: 16, hint: '무리를 떠나 홀로 씩씩하게 서 있는 모습을 뜻해요.', words: [{ w: '獨立', r: '독립', m: '남에게 의지하지 않고 스스로 섬' }, { w: '單獨', r: '단독', m: '혼자서 함' }], blank: { term: '( )立', ans: '獨', read: '독립' } },
+      { id: 'h5-13', grade: 5, char: '讀', hun: '읽을', eum: '독', radical: '言', strokes: 22, hint: '말씀(言)을 소리 내어 또박또박 읽는 모습이에요.', words: [{ w: '讀書', r: '독서', m: '책을 읽음' }, { w: '朗讀', r: '낭독', m: '소리 내어 글을 읽음' }], blank: { term: '( )書', ans: '讀', read: '독서' } },
+      { id: 'h5-14', grade: 5, char: '禮', hun: '예도', eum: '례', radical: '示', strokes: 18, hint: '제단(示) 앞에 정성껏 풍성한(豊) 그릇을 올리며 예의를 갖춰요.', words: [{ w: '禮節', r: '예절', m: '공손한 태도와 인사법' }, { w: '敬禮', r: '경례', m: '존경을 담아 인사함' }], blank: { term: '( )節', ans: '禮', read: '예절' } },
+      { id: 'h5-15', grade: 5, char: '望', hun: '바랄', eum: '망', radical: '月', strokes: 11, hint: '까치발을 들고 달(月)을 바라보며 소원을 비는 모습이에요.', words: [{ w: '希望', r: '희망', m: '앞일이 잘되기를 바람' }, { w: '展望', r: '전망', m: '멀리 내다봄' }], blank: { term: '希( )', ans: '望', read: '희망' } },
+      { id: 'h5-16', grade: 5, char: '博', hun: '넓을', eum: '박', radical: '十', strokes: 12, hint: '지식이 사방으로 넓게 펼쳐져 두루 많이 안다는 뜻이에요.', words: [{ w: '博物館', r: '박물관', m: '역사와 과학 자료를 모아 둔 곳' }, { w: '博士', r: '박사', m: '학문이 매우 깊은 사람' }], blank: { term: '( )物館', ans: '博', read: '박물관' } },
+      { id: 'h5-17', grade: 5, char: '發', hun: '필', eum: '발', radical: '癶', strokes: 12, hint: '활(弓)에서 화살이 힘차게 쏘아져 나가는 모습이에요.', words: [{ w: '發明', r: '발명', m: '세상에 없던 것을 새로 만듦' }, { w: '發展', r: '발전', m: '더 좋은 단계로 나아감' }], blank: { term: '( )明', ans: '發', read: '발명' } },
+      { id: 'h5-18', grade: 5, char: '思', hun: '생각', eum: '사', radical: '心', strokes: 9, hint: '머리(田)와 마음(心)을 함께 써서 깊이 생각하는 모습!', words: [{ w: '思考', r: '사고', m: '깊이 생각하고 궁리함' }, { w: '意思', r: '의사', m: '마음속의 생각' }], blank: { term: '( )考', ans: '思', read: '사고' } },
+      { id: 'h5-19', grade: 5, char: '實', hun: '열매', eum: '실', radical: '宀', strokes: 14, hint: '집(宀) 안에 보물(貝)이 꽉 찬 것처럼 알찬 열매와 실천!', words: [{ w: '實踐', r: '실천', m: '생각한 바를 실제로 행함' }, { w: '實驗', r: '실험', m: '직접 시험해 봄' }], antonym: '虛(빌 허)', blank: { term: '( )驗', ans: '實', read: '실험' } },
+      { id: 'h5-20', grade: 5, char: '藝', hun: '재주', eum: '예', radical: '艸', strokes: 19, hint: '풀(艹)과 나무를 정성스레 심고 가꾸는 멋진 솜씨와 재주!', words: [{ w: '藝術', r: '예술', m: '아름다움을 표현하는 창작' }, { w: '文藝', r: '문예', m: '문학과 예술' }], blank: { term: '( )術', ans: '藝', read: '예술' } },
+
+      // 4급 (8자)
+      { id: 'h4-1', grade: 4, char: '價', hun: '값', eum: '가', radical: '人', strokes: 15, hint: '사람(亻)이 물건을 사고팔며(賈) 정하는 가치예요.', words: [{ w: '價値', r: '가치', m: '사물이 지닌 소중한 쓸모' }, { w: '評價', r: '평가', m: '가치를 헤아려 매김' }], blank: { term: '( )値', ans: '價', read: '가치' } },
+      { id: 'h4-2', grade: 4, char: '康', hun: '편안', eum: '강', radical: '广', strokes: 11, hint: '곳간에 쌀이 가득해 몸과 마음이 건강하고 편안해요.', words: [{ w: '健康', r: '건강', m: '몸과 마음이 튼튼함' }, { w: '平康', r: '평강', m: '평안하고 건강함' }], blank: { term: '健( )', ans: '康', read: '건강' } },
+      { id: 'h4-3', grade: 4, char: '鏡', hun: '거울', eum: '경', radical: '金', strokes: 19, hint: '쇠(金)를 반짝반짝 갈아 얼굴을 비추던 옛날 거울이에요.', words: [{ w: '眼鏡', r: '안경', m: '눈을 돕는 렌즈' }, { w: '望遠鏡', r: '망원경', m: '멀리 보는 거울' }], blank: { term: '眼( )', ans: '鏡', read: '안경' } },
+      { id: 'h4-4', grade: 4, char: '群', hun: '무리', eum: '군', radical: '羊', strokes: 13, hint: '임금(君)을 따라 양(羊)들이 떼 지어 모인 무리예요.', words: [{ w: '群衆', r: '군중', m: '모여든 많은 사람' }, { w: '魚群', r: '어군', m: '물고기 떼' }], blank: { term: '( )衆', ans: '群', read: '군중' } },
+      { id: 'h4-5', grade: 4, char: '夢', hun: '꿈', eum: '몽', radical: '夕', strokes: 14, hint: '저녁(夕)에 눈을 감고 침대에서 꾸는 꿈이에요.', words: [{ w: '夢想', r: '몽상', m: '꿈속 같은 상상' }, { w: '惡夢', r: '악몽', m: '무서운 꿈' }], blank: { term: '惡( )', ans: '夢', read: '악몽' } },
+      { id: 'h4-6', grade: 4, char: '密', hun: '빽빽할', eum: '밀', radical: '宀', strokes: 11, hint: '산(山) 속 집(宀)에 꼭꼭 숨겨 둔 비밀이에요.', words: [{ w: '秘密', r: '비밀', m: '남에게 알리지 않는 일' }, { w: '精密', r: '정밀', m: '아주 자세하고 꼼꼼함' }], antonym: '疎(성길 소)', blank: { term: '秘( )', ans: '密', read: '비밀' } },
+      { id: 'h4-7', grade: 4, char: '誠', hun: '정성', eum: '성', radical: '言', strokes: 13, hint: '한 말(言)을 끝까지 이루는(成) 진실한 정성이에요.', words: [{ w: '誠實', r: '성실', m: '정성스럽고 참됨' }, { w: '精誠', r: '정성', m: '온 마음을 다함' }], blank: { term: '( )實', ans: '誠', read: '성실' } },
+      { id: 'h4-8', grade: 4, char: '創', hun: '비롯할', eum: '창', radical: '刀', strokes: 12, hint: '새로운 것을 처음 만들어 시작한다는 뜻이에요.', words: [{ w: '創意', r: '창의', m: '새로운 생각을 떠올림' }, { w: '創作', r: '창작', m: '새롭게 작품을 만듦' }], blank: { term: '( )意', ans: '創', read: '창의' } },
+
+      // 3급 (8자)
+      { id: 'h3-1', grade: 3, char: '謙', hun: '겸손할', eum: '겸', radical: '言', strokes: 17, hint: '말(言)을 낮추어 남을 존중하는 겸손한 태도예요.', words: [{ w: '謙遜', r: '겸손', m: '남을 높이고 자신을 낮춤' }, { w: '謙讓', r: '겸양', m: '겸손하게 양보함' }], blank: { term: '( )遜', ans: '謙', read: '겸손' } },
+      { id: 'h3-2', grade: 3, char: '誇', hun: '자랑할', eum: '과', radical: '言', strokes: 13, hint: '말(言)을 크게(夸) 부풀려 자랑하는 모습이에요.', words: [{ w: '誇張', r: '과장', m: '실제보다 크게 부풀림' }, { w: '誇示', r: '과시', m: '자랑하며 보임' }], blank: { term: '( )張', ans: '誇', read: '과장' } },
+      { id: 'h3-3', grade: 3, char: '耐', hun: '견딜', eum: '내', radical: '而', strokes: 9, hint: '어려움을 꾹 참고 이겨내는 인내심이에요.', words: [{ w: '忍耐', r: '인내', m: '괴로움을 참고 견딤' }, { w: '耐久', r: '내구', m: '오래 견디는 힘' }], blank: { term: '忍( )', ans: '耐', read: '인내' } },
+      { id: 'h3-4', grade: 3, char: '挑', hun: '돋울', eum: '도', radical: '手', strokes: 9, hint: '손(扌)으로 신호를 보내 용감하게 도전하는 뜻이에요.', words: [{ w: '挑戰', r: '도전', m: '어려운 일에 맞서 싸움' }, { w: '挑發', r: '도발', m: '남을 자극해 일을 일으킴' }], blank: { term: '( )戰', ans: '挑', read: '도전' } },
+      { id: 'h3-5', grade: 3, char: '默', hun: '잠잠할', eum: '묵', radical: '黑', strokes: 16, hint: '어둠(黑) 속에서 조용히 입을 다물고 생각하는 모습이에요.', words: [{ w: '沈默', r: '침묵', m: '아무 말 없이 잠잠함' }, { w: '默念', r: '묵념', m: '조용히 눈 감고 기림' }], blank: { term: '沈( )', ans: '默', read: '침묵' } },
+      { id: 'h3-6', grade: 3, char: '敏', hun: '민첩할', eum: '민', radical: '攴', strokes: 11, hint: '손놀림과 판단이 아주 빠르고 날래다는 뜻이에요.', words: [{ w: '敏捷', r: '민첩', m: '행동이 재빠름' }, { w: '敏感', r: '민감', m: '자극을 빠르게 느낌' }], antonym: '鈍(무딜 둔)', blank: { term: '( )捷', ans: '敏', read: '민첩' } },
+      { id: 'h3-7', grade: 3, char: '範', hun: '법', eum: '범', radical: '竹', strokes: 15, hint: '대나무(竹)로 만든 본보기 틀처럼 모범이 되는 기준이에요.', words: [{ w: '模範', r: '모범', m: '본받을 만한 훌륭한 예' }, { w: '範圍', r: '범위', m: '일정한 한계와 구역' }], blank: { term: '模( )', ans: '範', read: '모범' } },
+      { id: 'h3-8', grade: 3, char: '智', hun: '지혜', eum: '지', radical: '日', strokes: 12, hint: '알 지(知) + 해 일(日) → 해처럼 환하게 꿰뚫어 보는 지혜!', words: [{ w: '智慧', r: '지혜', m: '사물의 이치를 깨닫는 능력' }, { w: '機智', r: '기지', m: '재치 있는 지혜' }], blank: { term: '( )慧', ans: '智', read: '지혜' } },
+
+      // 2급 (6자)
+      { id: 'h2-1', grade: 2, char: '懇', hun: '간절할', eum: '간', radical: '心', strokes: 17, hint: '마음(心) 깊은 곳에서 진심으로 간절히 바라는 뜻이에요.', words: [{ w: '懇切', r: '간절', m: '정성이 지극하고 절실함' }, { w: '懇談', r: '간담', m: '정답게 나누는 이야기' }], blank: { term: '( )切', ans: '懇', read: '간절' } },
+      { id: 'h2-2', grade: 2, char: '啓', hun: '열', eum: '계', radical: '口', strokes: 11, hint: '닫힌 문(戶)을 열어 지혜를 깨우쳐 준다는 뜻이에요.', words: [{ w: '啓發', r: '계발', m: '슬기와 재능을 열어 키움' }, { w: '啓蒙', r: '계몽', m: '어리석음을 깨우침' }], blank: { term: '( )發', ans: '啓', read: '계발' } },
+      { id: 'h2-3', grade: 2, char: '謹', hun: '삼갈', eum: '근', radical: '言', strokes: 18, hint: '말(言)과 행동을 조심스럽고 정중하게 삼가는 태도예요.', words: [{ w: '謹賀', r: '근하', m: '삼가 축하함' }, { w: '謹愼', r: '근신', m: '말과 행동을 조심함' }], blank: { term: '( )賀新年', ans: '謹', read: '근하신년' } },
+      { id: 'h2-4', grade: 2, char: '迅', hun: '빠를', eum: '신', radical: '辵', strokes: 7, hint: '길(辶) 위를 새처럼 재빠르게 날아가는 모습이에요.', words: [{ w: '迅速', r: '신속', m: '매우 빠름' }, { w: '迅雷', r: '신뢰', m: '갑자기 치는 빠른 천둥' }], blank: { term: '( )速', ans: '迅', read: '신속' } },
+      { id: 'h2-5', grade: 2, char: '毅', hun: '굳셀', eum: '의', radical: '殳', strokes: 15, hint: '어려운 상황에서도 흔들리지 않는 굳센 의지예요.', words: [{ w: '毅然', r: '의연', m: '의지가 굳고 당당함' }, { w: '剛毅', r: '강의', m: '강직하고 굳셈' }], blank: { term: '( )然', ans: '毅', read: '의연' } },
+      { id: 'h2-6', grade: 2, char: '慧', hun: '지혜', eum: '혜', radical: '心', strokes: 15, hint: '마음(心)을 빗자루(彗)로 깨끗이 쓸어 맑은 지혜를 얻어요.', words: [{ w: '智慧', r: '지혜', m: '슬기롭고 밝은 마음' }, { w: '慧眼', r: '혜안', m: '사물을 꿰뚫어 보는 눈' }], blank: { term: '智( )', ans: '慧', read: '지혜' } },
+
+      // 1급 (6자)
+      { id: 'h1-1', grade: 1, char: '鑑', hun: '거울', eum: '감', radical: '金', strokes: 22, hint: '쇠그릇(金)에 담긴 물에 비추어 살펴본다는 뜻의 거울이에요.', words: [{ w: '圖鑑', r: '도감', m: '그림과 설명을 모은 책' }, { w: '鑑賞', r: '감상', m: '예술 작품을 깊이 즐김' }], blank: { term: '圖( )', ans: '鑑', read: '도감' } },
+      { id: 'h1-2', grade: 1, char: '傑', hun: '뛰어날', eum: '걸', radical: '人', strokes: 12, hint: '사람(亻)들 가운데 우뚝 솟아 매우 뛰어난 인물이에요.', words: [{ w: '傑作', r: '걸작', m: '매우 훌륭하게 만든 작품' }, { w: '豪傑', r: '호걸', m: '기개가 뛰어난 영웅' }], blank: { term: '( )作', ans: '傑', read: '걸작' } },
+      { id: 'h1-3', grade: 1, char: '凜', hun: '찰', eum: '름', radical: '冫', strokes: 15, hint: '차가운 얼음(冫)처럼 기세가 늠름하고 당당한 모습이에요.', words: [{ w: '凜凜', r: '늠름', m: '풍채가 씩씩하고 당당함' }, { w: '凜然', r: '늠연', m: '엄숙하고 당당함' }], blank: { term: '( )凜', ans: '凜', read: '늠름' } },
+      { id: 'h1-4', grade: 1, char: '淵', hun: '못', eum: '연', radical: '水', strokes: 12, hint: '물(氵)이 아주 깊게 고여 있는 맑은 연못이에요.', words: [{ w: '深淵', r: '심연', m: '깊은 못' }, { w: '淵源', r: '연원', m: '사물이 시작된 깊은 근원' }], blank: { term: '深( )', ans: '淵', read: '심연' } },
+      { id: 'h1-5', grade: 1, char: '燦', hun: '빛날', eum: '찬', radical: '火', strokes: 17, hint: '불빛(火)처럼 눈부시고 찬란하게 빛나는 모습이에요.', words: [{ w: '燦爛', r: '찬란', m: '눈부시게 아름답고 빛남' }, { w: '燦然', r: '찬연', m: '환하게 빛남' }], blank: { term: '( )爛', ans: '燦', read: '찬란' } },
+      { id: 'h1-6', grade: 1, char: '熙', hun: '빛날', eum: '희', radical: '火', strokes: 13, hint: '따뜻한 햇살(灬)처럼 넓고 화평하게 빛난다는 뜻이에요.', words: [{ w: '熙熙', r: '희희', m: '화목하고 기쁜 모양' }, { w: '雍熙', r: '옹희', m: '세상이 평화롭고 빛남' }], blank: { term: '( )熙', ans: '熙', read: '희희' } }
+    ];
+
+    /* ============================================================
+       3. SELENA ENGLISH SENTENCE EXPANSION DATABASE (문장 확장 특화)
+       ============================================================ */
+    const SELENA_LEVELS = {
+      expansion: { label: '문장 확장 ★진도', badge: 'Jump · 초4 집중', desc: '핵심 청크에 장소·함께·시간·이유를 붙여 긴 문장 만들기' },
+      basic: { label: '베이직 청크', badge: 'Basic', desc: '일상 필수 청크 2~3개 조합 연습' },
+      phonics: { label: '기초 · 파닉스', badge: 'Starter', desc: '짧고 또렷한 소리 조합 문장 읽기' },
+      custom: { label: '내 복습 세트', badge: '엄마·아빠 등록', desc: '셀레나 앱/교재에서 배운 오늘의 복습 문장' }
+    };
+
+    const BUILTIN_SELENA = [
+      // === 문장 확장 (Sentence Expansion - 10 rich sets) ===
+      {
+        id: 'se-1', level: 'expansion', unit: 'Unit 1 · 계획 확장',
+        ko: '나는 이번 토요일에 가장 친한 친구와 과학 박물관에 가고 싶어.',
+        chunks: [
+          { text: 'I want to', role: 'core', ko: '나는 ~하고 싶어' },
+          { text: 'visit the science museum', role: 'action', ko: '과학 박물관에 방문하다' },
+          { text: 'with my best friend', role: 'where', ko: '가장 친한 친구와' },
+          { text: 'this Saturday', role: 'when', ko: '이번 토요일에' }
+        ],
+        roleplayPrompt: 'What do you want to do this Saturday?',
+        roleplayKo: '이번 토요일에 누구와 어디에 가고 싶은지 영어로 말해볼까?',
+        blankIdx: 2,
+        distractors: ['because of the rain', 'at five o’clock', 'very carefully']
+      },
+      {
+        id: 'se-2', level: 'expansion', unit: 'Unit 1 · 계획 확장',
+        ko: '그녀는 오늘 저녁에 가족을 위해 부엌에서 초콜릿 쿠키를 구울 거야.',
+        chunks: [
+          { text: 'She is going to', role: 'core', ko: '그녀는 ~할 거야' },
+          { text: 'bake chocolate cookies', role: 'action', ko: '초콜릿 쿠키를 굽다' },
+          { text: 'in the kitchen', role: 'where', ko: '부엌에서' },
+          { text: 'for her family tonight', role: 'when', ko: '오늘 밤 가족을 위해' }
+        ],
+        roleplayPrompt: 'What is she going to make tonight?',
+        roleplayKo: '그녀가 오늘 밤 부엌에서 무엇을 만들지 문장을 확장해서 말해줘!',
+        blankIdx: 1,
+        distractors: ['read a comic book', 'wash the blue car', 'play the piano']
+      },
+      {
+        id: 'se-3', level: 'expansion', unit: 'Unit 1 · 계획 확장',
+        ko: '우리는 방과 후에 학교 운동장에서 축구를 하기로 결정했어.',
+        chunks: [
+          { text: 'We decided to', role: 'core', ko: '우리는 ~하기로 결정했어' },
+          { text: 'play soccer together', role: 'action', ko: '함께 축구를 하다' },
+          { text: 'on the school playground', role: 'where', ko: '학교 운동장에서' },
+          { text: 'after school', role: 'when', ko: '방과 후에' }
+        ],
+        roleplayPrompt: 'What did you and your friends decide to do after school?',
+        roleplayKo: '방과 후에 어디서 무엇을 하기로 결정했는지 말해볼까?',
+        blankIdx: 0,
+        distractors: ['We forgot to', 'He is afraid to', 'They never want to']
+      },
+      {
+        id: 'se-4', level: 'expansion', unit: 'Unit 2 · 이유 확장',
+        ko: '나는 도서관에서 역사책을 읽는 것을 좋아해, 왜냐하면 아주 흥미롭거든.',
+        chunks: [
+          { text: 'I like to', role: 'core', ko: '나는 ~하는 걸 좋아해' },
+          { text: 'read history books', role: 'action', ko: '역사책을 읽다' },
+          { text: 'in the quiet library', role: 'where', ko: '조용한 도서관에서' },
+          { text: 'because they are exciting', role: 'when', ko: '아주 흥미롭기 때문에' }
+        ],
+        roleplayPrompt: 'Why do you like reading books in the library?',
+        roleplayKo: '도서관에서 어떤 책을 왜 좋아하는지 길게 이어 말해봐!',
+        blankIdx: 3,
+        distractors: ['before I eat breakfast', 'under the big tree', 'with my little sister']
+      },
+      {
+        id: 'se-5', level: 'expansion', unit: 'Unit 2 · 이유 확장',
+        ko: '민수는 다음 주 시험 때문에 매일 저녁 집에서 열심히 영어를 연습해.',
+        chunks: [
+          { text: 'Minsu practices', role: 'core', ko: '민수는 연습해' },
+          { text: 'speaking English hard', role: 'action', ko: '영어 말하기를 열심히' },
+          { text: 'at home every evening', role: 'where', ko: '매일 저녁 집에서' },
+          { text: 'for next week’s test', role: 'when', ko: '다음 주 시험을 위해' }
+        ],
+        roleplayPrompt: 'When and why does Minsu practice speaking English?',
+        roleplayKo: '민수가 언제, 왜 영어 말하기를 연습하는지 말해보자!',
+        blankIdx: 2,
+        distractors: ['on the busy bus', 'inside the toy store', 'during summer camp']
+      },
+      {
+        id: 'se-6', level: 'expansion', unit: 'Unit 2 · 이유 확장',
+        ko: '나는 비가 올 때 따뜻한 코코아를 마시며 창밖을 보는 게 좋아.',
+        chunks: [
+          { text: 'I enjoy', role: 'core', ko: '나는 즐겨' },
+          { text: 'drinking warm cocoa', role: 'action', ko: '따뜻한 코코아 마시기를' },
+          { text: 'by the window', role: 'where', ko: '창가에서' },
+          { text: 'when it rains outside', role: 'when', ko: '밖에 비가 올 때' }
+        ],
+        roleplayPrompt: 'What do you enjoy doing on a rainy day?',
+        roleplayKo: '비가 오는 날에 창가에서 무엇을 즐기는지 말해줘!',
+        blankIdx: 3,
+        distractors: ['because it is too hot', 'at the swimming pool', 'with my soccer ball']
+      },
+      {
+        id: 'se-7', level: 'expansion', unit: 'Unit 3 · 경험 · 습관 확장',
+        ko: '우리 가족은 지난여름에 아름다운 제주도로 즐거운 여행을 갔어.',
+        chunks: [
+          { text: 'My family', role: 'core', ko: '우리 가족은' },
+          { text: 'took a fun trip', role: 'action', ko: '즐거운 여행을 갔어' },
+          { text: 'to beautiful Jeju Island', role: 'where', ko: '아름다운 제주도로' },
+          { text: 'last summer', role: 'when', ko: '지난여름에' }
+        ],
+        roleplayPrompt: 'Where did your family go last summer?',
+        roleplayKo: '지난여름 가족 여행 이야기를 4개 청크로 말해보자!',
+        blankIdx: 1,
+        distractors: ['ate a huge pizza', 'lost a red umbrella', 'built a tall snowman']
+      },
+      {
+        id: 'se-8', level: 'expansion', unit: 'Unit 3 · 경험 · 습관 확장',
+        ko: '나는 강아지가 건강하게 자랄 수 있도록 매일 아침 공원에서 산책시켜.',
+        chunks: [
+          { text: 'I walk my puppy', role: 'core', ko: '나는 강아지를 산책시켜' },
+          { text: 'in the green park', role: 'where', ko: '푸른 공원에서' },
+          { text: 'every single morning', role: 'when', ko: '매일 아침마다' },
+          { text: 'to keep him healthy', role: 'action', ko: '건강하게 지켜주기 위해' }
+        ],
+        roleplayPrompt: 'Why do you walk your puppy every morning?',
+        roleplayKo: '매일 아침 공원에서 강아지를 산책시키는 이유까지 말해보자!',
+        blankIdx: 3,
+        distractors: ['to buy new shoes', 'because he is sleepy', 'on the rainy street']
+      },
+
+      // === 베이직 청크 (Basic - 4 sets) ===
+      {
+        id: 'sb-1', level: 'basic', unit: 'Basic · 핵심 청크',
+        ko: '나는 저녁 식사 후에 그림을 그리고 싶어.',
+        chunks: [
+          { text: 'I want to', role: 'core', ko: '나는 ~하고 싶어' },
+          { text: 'draw a picture', role: 'action', ko: '그림을 그리다' },
+          { text: 'after dinner', role: 'when', ko: '저녁 식사 후에' }
+        ],
+        roleplayPrompt: 'What do you want to do after dinner?',
+        roleplayKo: '저녁 식사 후에 무엇을 하고 싶은지 말해봐!',
+        blankIdx: 1,
+        distractors: ['brush my teeth', 'go to school', 'ride a subway']
+      },
+      {
+        id: 'sb-2', level: 'basic', unit: 'Basic · 핵심 청크',
+        ko: '너는 주말에 자전거 타는 것을 좋아하니?',
+        chunks: [
+          { text: 'Do you like to', role: 'core', ko: '너는 ~하는 걸 좋아하니?' },
+          { text: 'ride a bike', role: 'action', ko: '자전거를 타다' },
+          { text: 'on weekends', role: 'when', ko: '주말에' }
+        ],
+        roleplayPrompt: 'Ask me if I like riding a bike on weekends!',
+        roleplayKo: '코코에게 주말에 자전거 타는 걸 좋아하는지 물어봐 줘!',
+        blankIdx: 0,
+        distractors: ['Are you going to', 'Can she help', 'Did we see']
+      },
+      {
+        id: 'sb-3', level: 'basic', unit: 'Basic · 핵심 청크',
+        ko: '내 남동생은 거실에서 로봇을 만들고 있어.',
+        chunks: [
+          { text: 'My brother is', role: 'core', ko: '내 남동생은 ~하고 있어' },
+          { text: 'making a robot', role: 'action', ko: '로봇을 만들다' },
+          { text: 'in the living room', role: 'where', ko: '거실에서' }
+        ],
+        roleplayPrompt: 'What is your brother doing in the living room?',
+        roleplayKo: '남동생이 거실에서 무엇을 하고 있는지 말해줘!',
+        blankIdx: 2,
+        distractors: ['at the bus stop', 'on the tall mountain', 'under the sea']
+      },
+      {
+        id: 'sb-4', level: 'basic', unit: 'Basic · 핵심 청크',
+        ko: '차갑고 맛있는 오렌지 주스 한 잔 주실 수 있나요?',
+        chunks: [
+          { text: 'Can I have', role: 'core', ko: '~을 가질 수 있을까요?' },
+          { text: 'a glass of', role: 'where', ko: '한 잔의' },
+          { text: 'cold orange juice', role: 'action', ko: '시원한 오렌지 주스' }
+        ],
+        roleplayPrompt: 'Welcome to Coco Cafe! What would you like?',
+        roleplayKo: '코코 카페에서 오렌지 주스를 영어로 주문해 봐!',
+        blankIdx: 0,
+        distractors: ['Should I run', 'Are they playing', 'He wants to']
+      },
+
+      // === 기초 파닉스 (Phonics - 3 sets) ===
+      {
+        id: 'sp-1', level: 'phonics', unit: 'Starter · 소리 조합',
+        ko: '큰 고양이가 빨간 모자 위에 앉아 있어.',
+        chunks: [
+          { text: 'The big cat', role: 'core', ko: '큰 고양이가' },
+          { text: 'sits on', role: 'action', ko: '위에 앉아 있어' },
+          { text: 'a red hat', role: 'where', ko: '빨간 모자' }
+        ],
+        roleplayPrompt: 'Where is the big cat sitting?',
+        roleplayKo: '고양이가 어디에 앉아 있는지 또박또박 읽어보자!',
+        blankIdx: 2,
+        distractors: ['a blue cup', 'a green frog', 'a cold snow']
+      },
+      {
+        id: 'sp-2', level: 'phonics', unit: 'Starter · 소리 조합',
+        ko: '귀여운 강아지가 빠르게 달릴 수 있어.',
+        chunks: [
+          { text: 'A cute dog', role: 'core', ko: '귀여운 강아지가' },
+          { text: 'can run', role: 'action', ko: '달릴 수 있어' },
+          { text: 'very fast', role: 'when', ko: '매우 빠르게' }
+        ],
+        roleplayPrompt: 'What can the cute dog do?',
+        roleplayKo: '강아지가 무엇을 할 수 있는지 소리 내어 읽어봐!',
+        blankIdx: 1,
+        distractors: ['can fly', 'is cooking', 'has five']
+      },
+      {
+        id: 'sp-3', level: 'phonics', unit: 'Starter · 소리 조합',
+        ko: '나는 달콤한 사과 두 개를 가지고 있어.',
+        chunks: [
+          { text: 'I have', role: 'core', ko: '나는 가지고 있어' },
+          { text: 'two sweet apples', role: 'action', ko: '달콤한 사과 두 개를' },
+          { text: 'in my bag', role: 'where', ko: '내 가방 안에' }
+        ],
+        roleplayPrompt: 'What do you have in your bag?',
+        roleplayKo: '가방 안에 무엇이 있는지 영어로 말해봐!',
+        blankIdx: 1,
+        distractors: ['three big lions', 'one rainy cloud', 'ten long buses']
+      }
+    ];
+
+    const DEFAULT_CUSTOM_SELENA = [
+      {
+        id: 'sc-1', level: 'custom', unit: '셀레나 복습 · 이번 주 숙제',
+        ko: '나는 주말에 엄마와 함께 맛있는 김밥을 만들고 싶어.',
+        chunks: [
+          { text: 'I want to', role: 'core', ko: '나는 ~하고 싶어' },
+          { text: 'make delicious gimbap', role: 'action', ko: '맛있는 김밥을 만들다' },
+          { text: 'with my mom', role: 'where', ko: '엄마와 함께' },
+          { text: 'on the weekend', role: 'when', ko: '주말에' }
+        ],
+        roleplayPrompt: 'What do you want to make with your mom?',
+        roleplayKo: '이번 주 셀레나 복습 문장을 자신 있게 말해보자!',
+        blankIdx: 2,
+        distractors: ['in the classroom', 'at midnight', 'because of snow']
+      },
+      {
+        id: 'sc-2', level: 'custom', unit: '셀레나 복습 · 이번 주 숙제',
+        ko: '그는 학교가 끝난 뒤에 친구들과 도서관에서 공부할 거야.',
+        chunks: [
+          { text: 'He is going to', role: 'core', ko: '그는 ~할 거야' },
+          { text: 'study with his friends', role: 'action', ko: '친구들과 공부하다' },
+          { text: 'at the library', role: 'where', ko: '도서관에서' },
+          { text: 'after school ends', role: 'when', ko: '학교가 끝난 뒤에' }
+        ],
+        roleplayPrompt: 'Where is he going to study after school?',
+        roleplayKo: '청크 4개를 자연스럽게 이어서 말해보자!',
+        blankIdx: 3,
+        distractors: ['last Sunday', 'in the kitchen', 'with a loud voice']
+      }
+    ];
+
+    /* ============================================================
+       4. MASCOT ACCESSORIES & STATE PERSISTENCE
+       ============================================================ */
+    const SHOP_ITEMS = [
+      { id: 'hat_explorer', name: '탐험가 모자', slot: 'hat', cost: 0, icon: '🧢', desc: '기본 지급되는 모험가 모자' },
+      { id: 'hat_crown', name: '황금 별 왕관', slot: 'hat', cost: 40, icon: '👑', desc: '한자·영어 왕을 위한 반짝 왕관' },
+      { id: 'hat_wizard', name: '마법사 모자', slot: 'hat', cost: 60, icon: '🎩', desc: '지혜가 쑥쑥 솟는 마법 모자' },
+      { id: 'glasses_star', name: '똑똑이 안경', slot: 'glasses', cost: 30, icon: '👓', desc: '한자가 선명하게 보이는 마법 안경' },
+      { id: 'glasses_cool', name: '탐험 선글라스', slot: 'glasses', cost: 50, icon: '🕶️', desc: '멋쟁이 4학년 전용 선글라스' },
+      { id: 'cape_sky', name: '하늘 망토', slot: 'cape', cost: 35, icon: '🦸', desc: '바람을 가르는 푸른 망토' },
+      { id: 'cape_gold', name: '별빛 망토', slot: 'cape', cost: 75, icon: '✨', desc: '별가루가 흩날리는 전설 망토' }
+    ];
+
+    const STORAGE_KEY = 'hanyoung_explorer_v1';
+
+    function loadState() {
+      const defaults = {
+        stars: 35,
+        streak: 3,
+        soundOn: true,
+        targetGrade: 5, // 초4 5급 준비 기본값
+        hanjaExamStd: '한국어문회',
+        dailyGoal: 5,
+        ttsRate: 0.92,
+        todayHanjaDone: [],
+        todaySelenaDone: [],
+        collectedHanja: ['h5-1', 'h5-10', 'h5-13'],
+        collectedSelena: ['se-1'],
+        wrongHanjaIds: ['h5-5', 'h5-14'],
+        wrongSelenaIds: ['se-4'],
+        voiceLogs: [
+          { id: 'v1', sentence: 'I want to visit the science museum with my best friend this Saturday.', score: 92, date: '오늘' }
+        ],
+        customSelena: DEFAULT_CUSTOM_SELENA,
+        unlockedItems: ['hat_explorer'],
+        equipped: { hat: 'hat_explorer', glasses: null, cape: null },
+        weeklyLog: [4, 7, 5, 8, 6, 9, 3],
+        passedGrades: [8, 7, 6]
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        return { ...defaults, ...JSON.parse(raw) };
+      } catch {
+        return defaults;
+      }
+    }
+
+    let STATE = loadState();
+    SFX.enabled = STATE.soundOn;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch {}
+      updateHeaderStats();
+    }
+
+    function addStars(amount, reason = '') {
+      STATE.stars += amount;
+      STATE.weeklyLog[6] = Math.min(20, (STATE.weeklyLog[6] || 0) + 1);
+      saveState();
+      if (reason) showToast(`⭐ +${amount} 별! ${reason}`);
+    }
+
+    function updateHeaderStats() {
+      const sc = document.getElementById('starCount');
+      const st = document.getElementById('streakCount');
+      const sub = document.getElementById('headerSubtitle');
+      const mb = document.getElementById('muteBtn');
+      if (sc) sc.textContent = STATE.stars;
+      if (st) st.textContent = STATE.streak;
+      if (sub) sub.textContent = `초4 맞춤 · 한자 ${STATE.targetGrade}급 & 셀레나 문장 확장`;
+      if (mb) mb.textContent = STATE.soundOn ? '🔊' : '🔇';
+    }
+
+    function toggleSound() {
+      STATE.soundOn = !STATE.soundOn;
+      SFX.enabled = STATE.soundOn;
+      saveState();
+      if (STATE.soundOn) SFX.pop();
+    }
+
+    /* ============================================================
+       5. ANIMATED SVG MASCOT "코코" (Live Dress-Up Across All Screens)
+       ============================================================ */
+    function renderMascotSVG(mood = 'idle', size = 128) {
+      const eq = STATE.equipped || {};
+      const animClass = mood === 'happy' ? 'mascot-happy' : 'mascot-float';
+      const capeSvg = eq.cape === 'cape_sky'
+        ? `<path d="M26 78 Q12 114 22 126 L106 126 Q116 114 102 78 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/>`
+        : eq.cape === 'cape_gold'
+        ? `<path d="M24 76 Q10 116 20 128 L108 128 Q118 116 104 76 Z" fill="#FBBF24" stroke="#B45309" stroke-width="3"/><circle cx="32" cy="110" r="3" fill="#FFF"/><circle cx="96" cy="108" r="3" fill="#FFF"/>`
+        : '';
+
+      const hatSvg = eq.hat === 'hat_explorer'
+        ? `<path d="M30 42 Q64 16 98 42 Z" fill="#F59E0B" stroke="#B45309" stroke-width="3"/><ellipse cx="64" cy="43" rx="40" ry="7" fill="#D97706" stroke="#92400E" stroke-width="2.5"/><circle cx="64" cy="30" r="5" fill="#FEF3C7"/>`
+        : eq.hat === 'hat_crown'
+        ? `<path d="M38 42 L44 20 L56 32 L64 14 L72 32 L84 20 L90 42 Z" fill="#FACC15" stroke="#B45309" stroke-width="3"/><circle cx="64" cy="24" r="3.5" fill="#F43F5E"/>`
+        : eq.hat === 'hat_wizard'
+        ? `<path d="M34 42 L64 4 L94 42 Z" fill="#6366F1" stroke="#3730A3" stroke-width="3"/><ellipse cx="64" cy="43" rx="42" ry="7" fill="#4F46E5" stroke="#312E81" stroke-width="2.5"/><text x="58" y="32" font-size="13" fill="#FDE047">★</text>`
+        : '';
+
+      const glassesSvg = eq.glasses === 'glasses_star'
+        ? `<circle cx="48" cy="64" r="11" fill="rgba(255,255,255,0.35)" stroke="#1E293B" stroke-width="3"/><circle cx="80" cy="64" r="11" fill="rgba(255,255,255,0.35)" stroke="#1E293B" stroke-width="3"/><line x1="59" y1="64" x2="69" y2="64" stroke="#1E293B" stroke-width="3"/>`
+        : eq.glasses === 'glasses_cool'
+        ? `<rect x="35" y="55" width="25" height="16" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/><rect x="68" y="55" width="25" height="16" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/><line x1="60" y1="62" x2="68" y2="62" stroke="#38BDF8" stroke-width="3"/>`
+        : '';
+
+      const eyesSvg = mood === 'happy'
+        ? `<path d="M42 64 Q48 57 54 64" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/><path d="M74 64 Q80 57 86 64" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`
+        : mood === 'listening'
+        ? `<circle cx="48" cy="64" r="6" fill="#1E293B"/><circle cx="50" cy="62" r="2" fill="#FFF"/><circle cx="80" cy="64" r="6" fill="#1E293B"/><circle cx="82" cy="62" r="2" fill="#FFF"/>`
+        : `<circle cx="48" cy="64" r="5.5" fill="#1E293B"/><circle cx="50" cy="62" r="2" fill="#FFF"/><circle cx="80" cy="64" r="5.5" fill="#1E293B"/><circle cx="82" cy="62" r="2" fill="#FFF"/>`;
+
+      const mouthSvg = mood === 'happy'
+        ? `<path d="M56 76 Q64 86 72 76" fill="#F97316" stroke="#C2410C" stroke-width="2.5"/>`
+        : mood === 'listening'
+        ? `<ellipse cx="64" cy="77" rx="5" ry="6" fill="#F97316" stroke="#C2410C" stroke-width="2"/>`
+        : `<path d="M58 75 L64 82 L70 75 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>`;
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 128 132" class="${animClass} select-none">
+          ${capeSvg}
+          <!-- Owl/Explorer Body -->
+          <ellipse cx="64" cy="82" rx="38" ry="40" fill="#60A5FA" stroke="#2563EB" stroke-width="3.5"/>
+          <ellipse cx="64" cy="92" rx="25" ry="26" fill="#EFF6FF"/>
+          <!-- Ears -->
+          <polygon points="34,46 28,28 48,38" fill="#3B82F6" stroke="#2563EB" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="94,46 100,28 80,38" fill="#3B82F6" stroke="#2563EB" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Face Disc -->
+          <circle cx="48" cy="64" r="15" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2"/>
+          <circle cx="80" cy="64" r="15" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2"/>
+          <!-- Blush -->
+          <ellipse cx="35" cy="74" rx="5" ry="3" fill="#FDA4AF" opacity="0.8"/>
+          <ellipse cx="93" cy="74" rx="5" ry="3" fill="#FDA4AF" opacity="0.8"/>
+          ${eyesSvg}
+          ${mouthSvg}
+          <!-- Wings -->
+          <path d="M26 76 Q14 88 26 102" fill="#3B82F6" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/>
+          <path d="M102 76 Q114 88 102 102" fill="#3B82F6" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/>
+          <!-- Feet -->
+          <ellipse cx="52" cy="122" rx="8" ry="4.5" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+          <ellipse cx="76" cy="122" rx="8" ry="4.5" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+          ${glassesSvg}
+          ${hatSvg}
+        </svg>
+      `;
+    }
+
+    /* ============================================================
+       6. ROUTING & SCREEN CONTROLLERS
+       ============================================================ */
+    let VIEW = {
+      screen: 'home', // 'home' | 'hanja' | 'selena' | 'review' | 'binder' | 'room' | 'parent'
+      // Hanja screen state
+      hanjaGrade: STATE.targetGrade,
+      hanjaTab: 'learn', // 'learn' | 'write' | 'quiz' | 'exam'
+      hanjaIdx: 0,
+      hanjaGuideOn: true,
+      hanjaQuiz: null,
+      hanjaExam: null,
+      // Selena screen state
+      selenaLevel: 'expansion',
+      selenaTab: 'look', // 'look' | 'speak' | 'quiz'
+      selenaIdx: 0,
+      selenaStep: 3, // 1, 2, or 3 (full expansion)
+      selenaHideKo: false,
+      selenaSpeakMode: 'shadow', // 'shadow' | 'ko2en' | 'roleplay'
+      selenaHintCount: 0,
+      selenaListening: false,
+      selenaLastTranscript: '',
+      selenaLastEval: null,
+      selenaShowFallback: false,
+      selenaQuizMode: 'build', // 'build' | 'listen' | 'blank'
+      selenaBuildSelected: [],
+      selenaQuizState: null,
+      // Binder & Parent
+      binderTab: 'hanja', // 'hanja' | 'selena' | 'voice'
+      parentTab: 'report' // 'report' | 'selenaReg' | 'settings'
+    };
+
+    function navigate(screen, opts = {}) {
+      SFX.pop();
+      stopRecognition();
+      VIEW.screen = screen;
+      Object.assign(VIEW, opts);
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavHighlight() {
+      const kidNav = document.getElementById('kidNav');
+      kidNav.style.display = VIEW.screen === 'parent' ? 'none' : 'block';
+      ['home', 'binder', 'room'].forEach(tab => {
+        const el = document.getElementById('nav-' + tab);
+        if (!el) return;
+        const active = VIEW.screen === tab || (tab === 'home' && ['hanja', 'selena', 'review'].includes(VIEW.screen));
+        el.className = `nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl font-extrabold text-xs transition-all ${
+          active ? 'bg-blue-100 text-blue-700 scale-[1.02]' : 'text-slate-500 hover:bg-slate-100'
+        }`;
+      });
+    }
+
+    function renderApp() {
+      updateHeaderStats();
+      updateNavHighlight();
+      const main = document.getElementById('appMain');
+      if (VIEW.screen === 'home') main.innerHTML = renderHomeScreen();
+      else if (VIEW.screen === 'hanja') {
+        main.innerHTML = renderHanjaScreen();
+        if (VIEW.hanjaTab === 'write') setTimeout(initHanjaCanvas, 30);
+      }
+      else if (VIEW.screen === 'selena') main.innerHTML = renderSelenaScreen();
+      else if (VIEW.screen === 'review') main.innerHTML = renderReviewScreen();
+      else if (VIEW.screen === 'binder') main.innerHTML = renderBinderScreen();
+      else if (VIEW.screen === 'room') main.innerHTML = renderRoomScreen();
+      else if (VIEW.screen === 'parent') main.innerHTML = renderParentScreen();
+    }
+
+    /* ============================================================
+       7. HOME SCREEN: ADVENTURE MAP & TODAY'S MISSION
+       ============================================================ */
+    function renderHomeScreen() {
+      const hDone = STATE.todayHanjaDone.length;
+      const sDone = STATE.todaySelenaDone.length;
+      const goal = STATE.dailyGoal;
+      const wrongTotal = STATE.wrongHanjaIds.length + STATE.wrongSelenaIds.length;
+      const totalFruits = Math.min(6, Math.floor((STATE.collectedHanja.length + STATE.collectedSelena.length) / 2));
+
+      return `
+        <!-- Illustrated Adventure Island Banner -->
+        <section class="relative overflow-hidden rounded-3xl border-2 border-sky-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 p-4 sm:p-6 shadow-md">
+          <!-- Decorative clouds & sun -->
+          <div class="absolute top-3 right-5 text-3xl opacity-80 select-none">☀️</div>
+          <div class="absolute top-6 left-1/3 text-2xl opacity-60 select-none">☁️</div>
+
+          <div class="relative z-10 flex flex-col sm:flex-row items-center gap-4">
+            <div class="shrink-0 flex flex-col items-center">
+              ${renderMascotSVG(hDone >= goal && sDone >= goal ? 'happy' : 'idle', 124)}
+              <span class="mt-1 px-3 py-0.5 rounded-full bg-white/90 text-blue-800 text-xs font-extrabold shadow-sm">탐험 파트너 코코</span>
+            </div>
+            <div class="flex-1 text-center sm:text-left space-y-2">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-slate-800 text-xs font-extrabold shadow-sm">
+                <span>🎯 오늘의 탐험 목표</span>
+                <span class="text-blue-600">한자 ${Math.min(hDone, goal)}/${goal} · 영어 ${Math.min(sDone, goal)}/${goal}</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
+                오늘도 신나게 <span class="text-blue-700">${STATE.targetGrade}급 한자</span>랑<br class="sm:hidden" /> <span class="text-emerald-700">셀레나 영어</span> 모험을 떠날까?
+              </h2>
+              <!-- Adventure Growing Tree Badges -->
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                <div class="px-3 py-1.5 rounded-2xl bg-white/85 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                  <span>🌳 성장 나무 열매</span>
+                  <span class="tracking-widest">${'🍎'.repeat(Math.max(1, totalFruits))}${'⚪'.repeat(Math.max(0, 6 - Math.max(1, totalFruits)))}</span>
+                </div>
+                <div class="px-3 py-1.5 rounded-2xl bg-white/85 border border-amber-200 text-xs font-bold text-amber-800">
+                  🏅 수집 카드 ${STATE.collectedHanja.length + STATE.collectedSelena.length}장
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Two Hero Quest Cards (One Clear Action Each) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Hanja Quest -->
+          <div class="kid-card p-5 flex flex-col justify-between gap-4 bg-gradient-to-br from-white to-amber-50/70">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">한자능력검정 8급~1급</span>
+                <span class="text-xs font-extrabold text-amber-700">오늘 ${hDone}/${goal}자</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-amber-400 text-white font-black text-3xl flex items-center justify-center shadow-inner shrink-0">漢</div>
+                <div>
+                  <h3 class="text-xl font-black text-slate-900">한자 탐험대</h3>
+                  <p class="text-sm font-semibold text-slate-600">현재 <strong class="text-blue-700">${STATE.targetGrade}급</strong> · 보고·쓰고·퀴즈·모의고사</p>
+                </div>
+              </div>
+              <div class="w-full h-3 rounded-full bg-amber-100 overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full transition-all" style="width:${Math.min(100, Math.round((hDone / goal) * 100))}%"></div>
+              </div>
+            </div>
+            <button onclick="navigate('hanja', { hanjaGrade: STATE.targetGrade, hanjaTab: 'learn', hanjaIdx: 0 })" class="jelly jelly-amber w-full py-3.5 text-base font-black flex items-center justify-center gap-2">
+              <span>🚀</span><span>${STATE.targetGrade}급 한자 시작하기</span>
+            </button>
+          </div>
+
+          <!-- Selena English Quest -->
+          <div class="kid-card p-5 flex flex-col justify-between gap-4 bg-gradient-to-br from-white to-blue-50/70">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-blue-100 border border-blue-300 text-blue-900 text-xs font-extrabold">삼성영어 셀레나 스타일</span>
+                <span class="text-xs font-extrabold text-blue-700">오늘 ${sDone}/${goal}문장</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-blue-500 text-white font-black text-2xl flex items-center justify-center shadow-inner shrink-0">🎤</div>
+                <div>
+                  <h3 class="text-xl font-black text-slate-900">셀레나 영어 극장</h3>
+                  <p class="text-sm font-semibold text-slate-600"><strong class="text-emerald-700">문장 확장</strong> · 보고·말하고·청크 퀴즈</p>
+                </div>
+              </div>
+              <div class="w-full h-3 rounded-full bg-blue-100 overflow-hidden">
+                <div class="h-full bg-blue-500 rounded-full transition-all" style="width:${Math.min(100, Math.round((sDone / goal) * 100))}%"></div>
+              </div>
+            </div>
+            <button onclick="navigate('selena', { selenaLevel: 'expansion', selenaTab: 'look', selenaIdx: 0, selenaStep: 3 })" class="jelly jelly-blue w-full py-3.5 text-base font-black flex items-center justify-center gap-2">
+              <span>🎙️</span><span>문장 확장 복습하기</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Revenge Treasure Chest (Wrong Answer Review) -->
+        <section class="kid-card p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 bg-gradient-to-r from-rose-50 via-white to-violet-50 border-rose-200">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white text-2xl flex items-center justify-center shadow shrink-0">🎁</div>
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900">복수전 보물상자 (오답 복습)</h3>
+              <p class="text-xs sm:text-sm font-semibold text-slate-600">
+                ${wrongTotal > 0 ? `다시 도전할 문제 <strong>${wrongTotal}개</strong>가 기다려요! 성공하면 보너스 ⭐+10` : '오답이 하나도 없어요! 완벽한 탐험가예요 ✨'}
+              </p>
+            </div>
+          </div>
+          <button onclick="navigate('review')" class="jelly ${wrongTotal > 0 ? 'jelly-rose' : 'jelly-emerald'} px-5 py-3 text-sm font-black w-full sm:w-auto shrink-0">
+            ${wrongTotal > 0 ? `⚡ 복수전 도전 (${wrongTotal})` : '🏆 오답함 보기'}
+          </button>
+        </section>
+
+        <!-- Quick Grade & Selena Shortcut Strip -->
+        <section class="kid-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-700">⚡ 한자 급수 바로가기 (8급 → 1급)</h3>
+            <span class="text-xs font-bold text-slate-500">${STATE.hanjaExamStd} 기준</span>
+          </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${[8,7,6,5,4,3,2,1].map(g => `
+              <button onclick="navigate('hanja', { hanjaGrade: ${g}, hanjaTab: 'learn', hanjaIdx: 0 })"
+                class="shrink-0 px-3.5 py-2 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition-all ${
+                  g === STATE.targetGrade
+                    ? 'bg-blue-600 text-white border-blue-700 shadow-sm'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50'
+                }">
+                ${g}급${g === STATE.targetGrade ? ' ★' : ''}${STATE.passedGrades.includes(g) ? ' 🏅' : ''}
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    /* ============================================================
+       8. HANJA LEARNING STUDIO (8급~1급, 4-Step Loop + Mock Exam)
+       ============================================================ */
+    function getHanjaListForGrade(g) {
+      return HANJA_DB.filter(h => h.grade === g);
+    }
+
+    function renderHanjaScreen() {
+      const list = getHanjaListForGrade(VIEW.hanjaGrade);
+      if (VIEW.hanjaIdx >= list.length) VIEW.hanjaIdx = 0;
+      const item = list[VIEW.hanjaIdx];
+      const meta = GRADE_META[VIEW.hanjaGrade];
+
+      return `
+        <!-- Header Row -->
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="navigate('home')" class="jelly jelly-white px-3.5 py-2 text-xs sm:text-sm font-extrabold">← 모험 맵</button>
+          <div class="text-center">
+            <span class="px-3 py-1 rounded-full border text-xs font-extrabold ${meta.color}">${meta.label} · ${meta.desc}</span>
+          </div>
+          <span class="text-xs font-extrabold text-slate-500">${VIEW.hanjaIdx + 1} / ${list.length}</span>
+        </div>
+
+        <!-- 8급 ~ 1급 Difficulty Selector -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">
+          ${[8,7,6,5,4,3,2,1].map(g => `
+            <button onclick="selectHanjaGrade(${g})"
+              class="shrink-0 px-3.5 py-2 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition-all ${
+                VIEW.hanjaGrade === g
+                  ? 'bg-amber-500 text-white border-amber-600 shadow'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-amber-300'
+              }">
+              ${g}급${g === STATE.targetGrade ? ' ★' : ''}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- 4-Step Learning Tabs -->
+        <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#DCE7F7]">
+          ${[
+            { id: 'learn', icon: '👀', label: '보고 듣기' },
+            { id: 'write', icon: '✍️', label: '따라 쓰기' },
+            { id: 'quiz', icon: '🧩', label: '퀴즈' },
+            { id: 'exam', icon: '🏆', label: '모의고사' }
+          ].map(t => `
+            <button onclick="switchHanjaTab('${t.id}')"
+              class="py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition-all ${
+                VIEW.hanjaTab === t.id ? 'bg-amber-500 text-white shadow' : 'text-slate-600 hover:bg-amber-50'
+              }">
+              <span>${t.icon}</span><span>${t.label}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Active Tab Body -->
+        ${VIEW.hanjaTab === 'learn' ? renderHanjaLearnTab(item, list) : ''}
+        ${VIEW.hanjaTab === 'write' ? renderHanjaWriteTab(item, list) : ''}
+        ${VIEW.hanjaTab === 'quiz' ? renderHanjaQuizTab() : ''}
+        ${VIEW.hanjaTab === 'exam' ? renderHanjaExamTab() : ''}
+      `;
+    }
+
+    function selectHanjaGrade(g) {
+      SFX.pop();
+      VIEW.hanjaGrade = g;
+      VIEW.hanjaIdx = 0;
+      VIEW.hanjaQuiz = null;
+      VIEW.hanjaExam = null;
+      renderApp();
+    }
+
+    function switchHanjaTab(tab) {
+      SFX.pop();
+      VIEW.hanjaTab = tab;
+      if (tab === 'quiz') startHanjaQuiz();
+      if (tab === 'exam' && !VIEW.hanjaExam) startHanjaExam();
+      renderApp();
+    }
+
+    function renderHanjaLearnTab(item, list) {
+      const collected = STATE.collectedHanja.includes(item.id);
+      return `
+        <div class="kid-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <!-- Giant Hanja Showcase -->
+            <div class="w-44 h-44 sm:w-48 sm:h-48 rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 border-4 border-amber-300 flex flex-col items-center justify-center relative shrink-0 shadow-inner">
+              <span class="absolute top-2.5 left-3 text-xs font-extrabold text-amber-700">${item.grade}급</span>
+              <span class="absolute top-2.5 right-3 text-xs font-bold text-amber-700">부수 ${item.radical} · ${item.strokes}획</span>
+              <div class="text-8xl font-black text-slate-900 leading-none select-none">${item.char}</div>
+              ${collected ? '<span class="absolute bottom-2 px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-extrabold">🃏 도감 수집됨</span>' : ''}
+            </div>
+
+            <!-- Meaning, Sound, Hint, Words -->
+            <div class="flex-1 w-full space-y-3 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span class="text-3xl sm:text-4xl font-black text-blue-700">${item.hun}</span>
+                <span class="text-3xl sm:text-4xl font-black text-slate-900">${item.eum}</span>
+                <button onclick="speakHanja('${item.id}')" class="jelly jelly-blue px-3.5 py-2 text-sm font-extrabold ml-1">🔊 읽어주기</button>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sm sm:text-base font-bold text-slate-800">
+                💡 <span class="text-sky-900">${item.hint}</span>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="text-xs font-extrabold text-slate-500">실생활 한자어 예시</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${item.words.map(w => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left flex items-center justify-between gap-2">
+                      <div>
+                        <span class="font-black text-slate-900 text-base">${w.w}</span>
+                        <span class="text-xs font-extrabold text-blue-700 ml-1">(${w.r})</span>
+                        <div class="text-xs text-slate-600 font-semibold">${w.m}</div>
+                      </div>
+                      <button onclick="speakText('${w.r}, ${w.m}', 'ko-KR', 0.95)" class="w-8 h-8 rounded-full bg-white border border-slate-200 text-sm shrink-0">🔊</button>
+                    </div>
+                  `).join('')}
+                </div>
+                ${item.antonym ? `<div class="inline-block mt-1 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-xs font-extrabold text-rose-700">↔ 반대자: ${item.antonym}</div>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Controls -->
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+            <button onclick="moveHanja(-1)" class="jelly jelly-white py-3 text-sm font-extrabold">◀ 이전</button>
+            <button onclick="collectHanja('${item.id}')" class="jelly ${collected ? 'jelly-emerald' : 'jelly-amber'} py-3 text-sm sm:text-base font-black">
+              ${collected ? '✅ 복습 완료!' : '⭐ 외웠어요!'}
+            </button>
+            <button onclick="moveHanja(1)" class="jelly jelly-white py-3 text-sm font-extrabold">다음 ▶</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function speakHanja(id) {
+      SFX.pop();
+      const item = HANJA_DB.find(h => h.id === id);
+      if (!item) return;
+      const sample = item.words[0] ? `, 예시 단어 ${item.words[0].r}` : '';
+      speakText(`${item.hun} ${item.eum}${sample}`, 'ko-KR', 0.92);
+    }
+
+    function moveHanja(delta) {
+      SFX.pop();
+      const list = getHanjaListForGrade(VIEW.hanjaGrade);
+      VIEW.hanjaIdx = (VIEW.hanjaIdx + delta + list.length) % list.length;
+      renderApp();
+    }
+
+    function collectHanja(id) {
+      const isNew = !STATE.collectedHanja.includes(id);
+      if (isNew) STATE.collectedHanja.push(id);
+      if (!STATE.todayHanjaDone.includes(id)) STATE.todayHanjaDone.push(id);
+      SFX.correct();
+      if (isNew) launchConfetti();
+      addStars(isNew ? 5 : 2, isNew ? '새 한자 카드 수집!' : '한자 복습 완료!');
+      renderApp();
+    }
+
+    /* --- Hanja Step 2: Touch Stroke Writing Pad --- */
+    let hanjaStrokeCount = 0;
+    function renderHanjaWriteTab(item) {
+      return `
+        <div class="kid-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg sm:text-xl font-black text-slate-900">${item.char} (${item.hun} ${item.eum}) 따라 쓰기</h3>
+              <p class="text-xs sm:text-sm font-semibold text-slate-500">손가락이나 펜으로 가이드 선을 따라 천천히 써보세요 (${item.strokes}획)</p>
+            </div>
+            <button onclick="speakHanja('${item.id}')" class="jelly jelly-blue px-3.5 py-2 text-xs font-extrabold">🔊 소리 듣기</button>
+          </div>
+
+          <div class="flex flex-col items-center gap-3">
+            <canvas id="hanjaCanvas" width="300" height="300" class="w-full max-w-[320px] aspect-square"></canvas>
+            <div class="flex flex-wrap items-center justify-center gap-2 w-full max-w-[320px]">
+              <button onclick="toggleHanjaGuide()" class="jelly jelly-white px-3.5 py-2.5 text-xs font-extrabold flex-1">
+                ${VIEW.hanjaGuideOn ? '👁️ 가이드 끄기' : '👁️ 가이드 켜기'}
+              </button>
+              <button onclick="clearHanjaCanvas()" class="jelly jelly-white px-3.5 py-2.5 text-xs font-extrabold flex-1">🧹 지우기</button>
+              <button onclick="finishHanjaWrite('${item.id}')" class="jelly jelly-emerald px-4 py-2.5 text-xs sm:text-sm font-black w-full">✨ 쓰기 완료! (+5⭐)</button>
+            </div>
+          </div>
+
+          <div class="flex justify-between pt-2 border-t border-slate-100">
+            <button onclick="moveHanja(-1)" class="jelly jelly-white px-4 py-2 text-xs font-extrabold">◀ 이전 한자</button>
+            <button onclick="moveHanja(1)" class="jelly jelly-white px-4 py-2 text-xs font-extrabold">다음 한자 ▶</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function drawHanjaCanvasGuide(canvas, char) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Traditional Field Grid (田)
+      ctx.save();
+      ctx.strokeStyle = '#FCD34D';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+      ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+      ctx.moveTo(0, 0); ctx.lineTo(w, h);
+      ctx.moveTo(w, 0); ctx.lineTo(0, h);
+      ctx.stroke();
+      ctx.restore();
+
+      // Watermark character
+      if (VIEW.hanjaGuideOn) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.font = `900 ${Math.round(w * 0.72)}px "Apple SD Gothic Neo", "Malgun Gothic", serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(char, w / 2, h / 2 + 8);
+        ctx.restore();
+      }
+    }
+
+    function initHanjaCanvas() {
+      const canvas = document.getElementById('hanjaCanvas');
+      if (!canvas) return;
+      const list = getHanjaListForGrade(VIEW.hanjaGrade);
+      const item = list[VIEW.hanjaIdx];
+      hanjaStrokeCount = 0;
+      drawHanjaCanvasGuide(canvas, item.char);
+
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) * (canvas.width / r.width),
+          y: (e.clientY - r.top) * (canvas.height / r.height)
+        };
+      };
+
+      canvas.onpointerdown = (e) => {
+        drawing = true;
+        hanjaStrokeCount++;
+        canvas.setPointerCapture(e.pointerId);
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      };
+      canvas.onpointermove = (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      canvas.onpointerup = () => { drawing = false; };
+      canvas.onpointercancel = () => { drawing = false; };
+    }
+
+    function toggleHanjaGuide() {
+      SFX.pop();
+      VIEW.hanjaGuideOn = !VIEW.hanjaGuideOn;
+      renderApp();
+    }
+
+    function clearHanjaCanvas() {
+      SFX.pop();
+      initHanjaCanvas();
+    }
+
+    function finishHanjaWrite(id) {
+      if (hanjaStrokeCount < 1) {
+        SFX.wrong();
+        showToast('먼저 네모 칸 안에 한자를 따라 써보세요! ✍️');
+        return;
+      }
+      SFX.correct();
+      launchConfetti();
+      if (!STATE.todayHanjaDone.includes(id)) STATE.todayHanjaDone.push(id);
+      if (!STATE.collectedHanja.includes(id)) STATE.collectedHanja.push(id);
+      addStars(5, '멋지게 한자 쓰기 성공!');
+      moveHanja(1);
+    }
+
+    /* --- Hanja Step 3: 4-Type Mini-Game Quiz --- */
+    function buildHanjaQuestion(grade, specificItem = null) {
+      const pool = getHanjaListForGrade(grade);
+      const item = specificItem || pool[Math.floor(Math.random() * pool.length)];
+      const qTypes = ['huneum', 'findChar', 'blank'];
+      const type = qTypes[Math.floor(Math.random() * qTypes.length)];
+      const others = HANJA_DB.filter(h => h.id !== item.id && Math.abs(h.grade - item.grade) <= 2)
+        .sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [item, ...others].sort(() => Math.random() - 0.5);
+
+      if (type === 'huneum') {
+        return {
+          item, type,
+          badge: '훈음 맞추기',
+          prompt: `이 한자의 뜻과 소리는 무엇일까요?`,
+          display: item.char,
+          options: opts.map(o => ({ id: o.id, label: `${o.hun} ${o.eum}` })),
+          answerId: item.id
+        };
+      } else if (type === 'findChar') {
+        return {
+          item, type,
+          badge: '한자 찾기',
+          prompt: `「${item.hun} ${item.eum}」에 맞는 한자를 골라보세요!`,
+          display: `${item.hun} ${item.eum}`,
+          options: opts.map(o => ({ id: o.id, label: o.char, big: true })),
+          answerId: item.id
+        };
+      } else {
+        return {
+          item, type,
+          badge: '단어 빈칸 퀴즈',
+          prompt: `빈칸에 들어갈 한자는? (${item.blank.read})`,
+          display: item.blank.term,
+          options: opts.map(o => ({ id: o.id, label: `${o.char} (${o.eum})`, big: false })),
+          answerId: item.id
+        };
+      }
+    }
+
+    function startHanjaQuiz() {
+      VIEW.hanjaQuiz = {
+        q: buildHanjaQuestion(VIEW.hanjaGrade),
+        answered: null,
+        streak: 0
+      };
+    }
+
+    function renderHanjaQuizTab() {
+      if (!VIEW.hanjaQuiz) startHanjaQuiz();
+      const { q, answered, streak } = VIEW.hanjaQuiz;
+      return `
+        <div class="kid-card p-5 sm:p-6 space-y-5 text-center">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">${q.badge}</span>
+            <span class="text-xs font-extrabold text-amber-700">연속 정답 🔥 ${streak}</span>
+          </div>
+
+          <p class="text-base sm:text-lg font-extrabold text-slate-800">${q.prompt}</p>
+
+          <div class="py-6 px-4 rounded-3xl bg-amber-50 border-2 border-amber-200 inline-block min-w-[200px]">
+            <div class="${q.type === 'huneum' ? 'text-7xl' : 'text-4xl'} font-black text-slate-900">${q.display}</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+            ${q.options.map(o => {
+              let cls = 'jelly-white';
+              if (answered) {
+                if (o.id === q.answerId) cls = 'jelly-emerald';
+                else if (o.id === answered) cls = 'jelly-rose';
+              }
+              return `
+                <button onclick="answerHanjaQuiz('${o.id}')" ${answered ? 'disabled' : ''}
+                  class="jelly ${cls} py-4 px-3 ${o.big ? 'text-4xl' : 'text-lg'} font-black">
+                  ${o.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${answered ? `
+            <div class="p-3.5 rounded-2xl ${answered === q.answerId ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} text-sm font-bold space-y-1">
+              <div>${answered === q.answerId ? '🎉 딩동댕! 정확해요!' : `💡 아쉬워요! 정답은 「${q.item.char} (${q.item.hun} ${q.item.eum})」예요.`}</div>
+              <div class="text-xs opacity-80">${q.item.hint}</div>
+            </div>
+            <button onclick="nextHanjaQuiz()" class="jelly jelly-blue px-8 py-3 text-base font-black">다음 문제 ▶</button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerHanjaQuiz(optId) {
+      const q = VIEW.hanjaQuiz.q;
+      VIEW.hanjaQuiz.answered = optId;
+      if (optId === q.answerId) {
+        VIEW.hanjaQuiz.streak++;
+        SFX.correct();
+        if (!STATE.todayHanjaDone.includes(q.item.id)) STATE.todayHanjaDone.push(q.item.id);
+        STATE.wrongHanjaIds = STATE.wrongHanjaIds.filter(id => id !== q.item.id);
+        addStars(3, '한자 퀴즈 정답!');
+      } else {
+        VIEW.hanjaQuiz.streak = 0;
+        SFX.wrong();
+        if (!STATE.wrongHanjaIds.includes(q.item.id)) STATE.wrongHanjaIds.push(q.item.id);
+        saveState();
+      }
+      renderApp();
+    }
+
+    function nextHanjaQuiz() {
+      SFX.pop();
+      VIEW.hanjaQuiz.q = buildHanjaQuestion(VIEW.hanjaGrade);
+      VIEW.hanjaQuiz.answered = null;
+      renderApp();
+    }
+
+    /* --- Hanja Step 4: Grade Mock Exam (모의고사) --- */
+    function startHanjaExam() {
+      const list = getHanjaListForGrade(VIEW.hanjaGrade);
+      const count = Math.min(8, list.length);
+      const picked = [...list].sort(() => Math.random() - 0.5).slice(0, count);
+      VIEW.hanjaExam = {
+        questions: picked.map(it => buildHanjaQuestion(VIEW.hanjaGrade, it)),
+        idx: 0,
+        score: 0,
+        wrongList: [],
+        done: false
+      };
+    }
+
+    function renderHanjaExamTab() {
+      const ex = VIEW.hanjaExam;
+      if (!ex) { startHanjaExam(); return renderHanjaExamTab(); }
+
+      if (ex.done) {
+        const pct = Math.round((ex.score / ex.questions.length) * 100);
+        const passed = pct >= 70;
+        return `
+          <div class="kid-card p-6 text-center space-y-4">
+            <div class="text-5xl">${passed ? '🏆' : '💪'}</div>
+            <h3 class="text-2xl font-black text-slate-900">${VIEW.hanjaGrade}급 모의고사 ${passed ? '합격!' : '아깝게 불합격!'}</h3>
+            <div class="text-4xl font-black ${passed ? 'text-emerald-600' : 'text-amber-600'}">${pct}점 (${ex.score}/${ex.questions.length})</div>
+            <p class="text-sm font-bold text-slate-600">${passed ? '대단해요! 합격 배지와 보너스 별을 받았어요!' : '70점 이상이면 합격이에요. 틀린 한자를 복습하고 다시 도전해요!'}</p>
+            ${ex.wrongList.length > 0 ? `
+              <div class="text-left p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5">
+                <div class="text-xs font-extrabold text-rose-800">복습할 한자 (오답함에 자동 저장됨)</div>
+                <div class="flex flex-wrap gap-2">
+                  ${ex.wrongList.map(h => `<span class="px-3 py-1 rounded-xl bg-white border border-rose-200 text-sm font-black text-slate-800">${h.char} (${h.hun} ${h.eum})</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+            <button onclick="startHanjaExam(); renderApp();" class="jelly jelly-amber px-8 py-3.5 text-base font-black">🔄 다시 시험 보기</button>
+          </div>
+        `;
+      }
+
+      const q = ex.questions[ex.idx];
+      return `
+        <div class="kid-card p-5 sm:p-6 space-y-5 text-center">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">🏆 ${VIEW.hanjaGrade}급 모의고사</span>
+            <span class="text-sm font-black text-blue-700">${ex.idx + 1} / ${ex.questions.length}</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full bg-amber-500 transition-all" style="width:${Math.round(((ex.idx) / ex.questions.length) * 100)}%"></div>
+          </div>
+          <p class="text-base sm:text-lg font-extrabold text-slate-800">${q.prompt}</p>
+          <div class="py-5 px-6 rounded-3xl bg-slate-50 border-2 border-slate-200 inline-block min-w-[180px]">
+            <div class="${q.type === 'huneum' ? 'text-7xl' : 'text-3xl'} font-black text-slate-900">${q.display}</div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+            ${q.options.map(o => `
+              <button onclick="answerExam('${o.id}')" class="jelly jelly-white py-4 px-3 ${o.big ? 'text-4xl' : 'text-lg'} font-black hover:bg-amber-50">
+                ${o.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function answerExam(optId) {
+      const ex = VIEW.hanjaExam;
+      const q = ex.questions[ex.idx];
+      if (optId === q.answerId) {
+        ex.score++;
+        SFX.pop();
+      } else {
+        ex.wrongList.push(q.item);
+        if (!STATE.wrongHanjaIds.includes(q.item.id)) STATE.wrongHanjaIds.push(q.item.id);
+        SFX.wrong();
+      }
+      ex.idx++;
+      if (ex.idx >= ex.questions.length) {
+        ex.done = true;
+        const pct = Math.round((ex.score / ex.questions.length) * 100);
+        if (pct >= 70) {
+          SFX.fanfare();
+          launchConfetti();
+          if (!STATE.passedGrades.includes(VIEW.hanjaGrade)) STATE.passedGrades.push(VIEW.hanjaGrade);
+          addStars(15, `${VIEW.hanjaGrade}급 모의고사 합격!`);
+        } else {
+          saveState();
+        }
+      }
+      renderApp();
+    }
+
+    /* ============================================================
+       9. SELENA ENGLISH EXPANSION THEATER (보고 · 말하고 · 풀기)
+       ============================================================ */
+    function getAllSelenaItems() {
+      return [...BUILTIN_SELENA, ...(STATE.customSelena || [])];
+    }
+
+    function getSelenaListByLevel(level) {
+      return getAllSelenaItems().filter(s => s.level === level);
+    }
+
+    function getFullSentence(item, step = 3) {
+      if (step === 1) return item.chunks.slice(0, Math.min(2, item.chunks.length)).map(c => c.text).join(' ');
+      if (step === 2) return item.chunks.slice(0, Math.min(3, item.chunks.length)).map(c => c.text).join(' ');
+      return item.chunks.map(c => c.text).join(' ');
+    }
+
+    function chunkRoleClass(role) {
+      if (role === 'core') return 'chunk-core';
+      if (role === 'action') return 'chunk-action';
+      if (role === 'where') return 'chunk-where';
+      return 'chunk-when';
+    }
+
+    function chunkRoleLabel(role) {
+      if (role === 'core') return '핵심';
+      if (role === 'action') return '동작·내용';
+      if (role === 'where') return '장소·함께';
+      return '시간·이유';
+    }
+
+    function renderSelenaScreen() {
+      const list = getSelenaListByLevel(VIEW.selenaLevel);
+      if (!list.length) {
+        return `
+          <div class="flex items-center justify-between">
+            <button onclick="navigate('home')" class="jelly jelly-white px-3.5 py-2 text-xs font-extrabold">← 모험 맵</button>
+          </div>
+          <div class="kid-card p-6 text-center space-y-3">
+            <div class="text-4xl">📝</div>
+            <h3 class="text-lg font-black">아직 등록된 복습 세트가 없어요</h3>
+            <p class="text-sm text-slate-600">오른쪽 위 🔒 엄마·아빠 메뉴에서 셀레나 복습 문장을 추가해 보세요!</p>
+            <button onclick="selectSelenaLevel('expansion')" class="jelly jelly-blue px-5 py-2.5 text-sm font-extrabold">문장 확장 코스로 이동</button>
+          </div>
+        `;
+      }
+      if (VIEW.selenaIdx >= list.length) VIEW.selenaIdx = 0;
+      const item = list[VIEW.selenaIdx];
+
+      return `
+        <!-- Top Row -->
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="navigate('home')" class="jelly jelly-white px-3.5 py-2 text-xs sm:text-sm font-extrabold">← 모험 맵</button>
+          <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-300 text-xs font-extrabold">${item.unit}</span>
+          <span class="text-xs font-extrabold text-slate-500">${VIEW.selenaIdx + 1} / ${list.length}</span>
+        </div>
+
+        <!-- Selena Level Selector -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">
+          ${Object.entries(SELENA_LEVELS).map(([k, info]) => `
+            <button onclick="selectSelenaLevel('${k}')"
+              class="shrink-0 px-3.5 py-2 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition-all ${
+                VIEW.selenaLevel === k
+                  ? 'bg-blue-600 text-white border-blue-700 shadow'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
+              }">
+              ${info.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- 3-Step Review Loop Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#DCE7F7]">
+          ${[
+            { id: 'look', icon: '👀', label: '1. 보고 듣기' },
+            { id: 'speak', icon: '🎤', label: '2. 말하기 극장' },
+            { id: 'quiz', icon: '🧩', label: '3. 문제 풀기' }
+          ].map(t => `
+            <button onclick="switchSelenaTab('${t.id}')"
+              class="py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all ${
+                VIEW.selenaTab === t.id ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:bg-blue-50'
+              }">
+              <span>${t.icon}</span><span>${t.label}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        ${VIEW.selenaTab === 'look' ? renderSelenaLookTab(item) : ''}
+        ${VIEW.selenaTab === 'speak' ? renderSelenaSpeakTab(item) : ''}
+        ${VIEW.selenaTab === 'quiz' ? renderSelenaQuizTab(item) : ''}
+      `;
+    }
+
+    function selectSelenaLevel(level) {
+      SFX.pop();
+      stopRecognition();
+      VIEW.selenaLevel = level;
+      VIEW.selenaIdx = 0;
+      VIEW.selenaStep = 3;
+      VIEW.selenaLastEval = null;
+      VIEW.selenaLastTranscript = '';
+      VIEW.selenaBuildSelected = [];
+      VIEW.selenaQuizState = null;
+      renderApp();
+    }
+
+    function switchSelenaTab(tab) {
+      SFX.pop();
+      stopRecognition();
+      VIEW.selenaTab = tab;
+      VIEW.selenaLastEval = null;
+      VIEW.selenaLastTranscript = '';
+      VIEW.selenaHintCount = 0;
+      VIEW.selenaBuildSelected = [];
+      VIEW.selenaQuizState = null;
+      renderApp();
+    }
+
+    function moveSelena(delta) {
+      SFX.pop();
+      stopRecognition();
+      const list = getSelenaListByLevel(VIEW.selenaLevel);
+      VIEW.selenaIdx = (VIEW.selenaIdx + delta + list.length) % list.length;
+      VIEW.selenaStep = 3;
+      VIEW.selenaLastEval = null;
+      VIEW.selenaLastTranscript = '';
+      VIEW.selenaHintCount = 0;
+      VIEW.selenaBuildSelected = [];
+      VIEW.selenaQuizState = null;
+      renderApp();
+    }
+
+    /* --- Selena Step 1: Look & Listen (Interactive Chunk Expansion) --- */
+    function renderSelenaLookTab(item) {
+      const visibleCount = VIEW.selenaStep === 1 ? Math.min(2, item.chunks.length)
+        : VIEW.selenaStep === 2 ? Math.min(3, item.chunks.length)
+        : item.chunks.length;
+      const shownChunks = item.chunks.slice(0, visibleCount);
+      const sentence = shownChunks.map(c => c.text).join(' ');
+
+      return `
+        <div class="kid-card p-5 sm:p-6 space-y-5">
+          <!-- Expansion Stepper -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-slate-500">✨ 문장이 점점 길어지는 확장 단계를 눌러보세요!</div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+              ${[
+                { s: 1, label: '1단계 기본' },
+                { s: 2, label: '2단계 +확장' },
+                { s: 3, label: '3단계 완성 ★' }
+              ].map(b => `
+                <button onclick="setSelenaStep(${b.s})"
+                  class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                    VIEW.selenaStep === b.s ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'
+                  }">
+                  ${b.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Color-Coded Interactive Chunk Blocks -->
+          <div class="p-4 sm:p-5 rounded-3xl bg-slate-50 border-2 border-slate-200 space-y-4">
+            <div class="flex flex-wrap gap-2.5 justify-center">
+              ${shownChunks.map((c, idx) => `
+                <button onclick="speakChunk('${escapeQuotes(c.text)}')"
+                  class="jelly ${chunkRoleClass(c.role)} px-4 py-3 text-left transition-transform hover:scale-[1.03]">
+                  <div class="text-[11px] font-extrabold opacity-75 mb-0.5">${idx + 1}. ${chunkRoleLabel(c.role)} 🔊</div>
+                  <div class="text-lg sm:text-xl font-black leading-tight">${c.text}</div>
+                  ${VIEW.selenaHideKo ? '' : `<div class="text-xs font-bold opacity-85 mt-1">${c.ko}</div>`}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Full Korean Meaning -->
+            <div class="text-center pt-2 border-t border-slate-200">
+              ${VIEW.selenaHideKo
+                ? `<button onclick="VIEW.selenaHideKo=false; renderApp();" class="text-xs font-extrabold text-blue-600 underline">👀 한글 해석 펼쳐보기</button>`
+                : `<p class="text-base sm:text-lg font-extrabold text-slate-800">🇰🇷 ${item.ko}</p>
+                   <button onclick="VIEW.selenaHideKo=true; renderApp();" class="mt-1 text-xs font-bold text-slate-400 underline">해석 가리고 영어만 보기</button>`
+              }
+            </div>
+          </div>
+
+          <!-- Audio Playback Controls -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button onclick="speakSelena('${escapeQuotes(sentence)}', STATE.ttsRate)" class="jelly jelly-blue py-3.5 text-sm sm:text-base font-black flex items-center justify-center gap-1.5">
+              <span>🔊</span><span>전체 듣기</span>
+            </button>
+            <button onclick="speakSelena('${escapeQuotes(sentence)}', 0.72)" class="jelly jelly-emerald py-3.5 text-sm sm:text-base font-black flex items-center justify-center gap-1.5">
+              <span>🐢</span><span>천천히 듣기</span>
+            </button>
+            <button onclick="switchSelenaTab('speak')" class="jelly jelly-amber py-3.5 text-sm sm:text-base font-black col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5">
+              <span>🎤</span><span>바로 말하기 ▶</span>
+            </button>
+          </div>
+
+          <!-- Navigation -->
+          <div class="flex justify-between pt-2 border-t border-slate-100">
+            <button onclick="moveSelena(-1)" class="jelly jelly-white px-4 py-2.5 text-xs sm:text-sm font-extrabold">◀ 이전 문장</button>
+            <button onclick="moveSelena(1)" class="jelly jelly-white px-4 py-2.5 text-xs sm:text-sm font-extrabold">다음 문장 ▶</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeQuotes(s) {
+      return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function setSelenaStep(step) {
+      SFX.pop();
+      VIEW.selenaStep = step;
+      renderApp();
+      const list = getSelenaListByLevel(VIEW.selenaLevel);
+      const item = list[VIEW.selenaIdx];
+      if (item) speakText(getFullSentence(item, step), 'en-US', STATE.ttsRate);
+    }
+
+    function speakChunk(txt) {
+      SFX.pop();
+      speakText(txt, 'en-US', STATE.ttsRate);
+    }
+
+    function speakSelena(txt, rate) {
+      SFX.pop();
+      speakText(txt, 'en-US', rate);
+    }
+
+    /* --- Selena Step 2: Character Theater Speaking Practice --- */
+    let activeRecognition = null;
+
+    function stopRecognition() {
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch {}
+        activeRecognition = null;
+      }
+      VIEW.selenaListening = false;
+    }
+
+    function renderSelenaSpeakTab(item) {
+      const targetFull = getFullSentence(item, 3);
+      const mode = VIEW.selenaSpeakMode;
+      const evalRes = VIEW.selenaLastEval;
+      const mood = VIEW.selenaListening ? 'listening' : (evalRes && evalRes.score >= 75 ? 'happy' : 'idle');
+
+      // Build Speech Bubble Content (Single Focused Prompt - No Chat Scroll Box!)
+      let bubbleTitle = '';
+      let bubbleMain = '';
+      let bubbleSub = '';
+      let audioPrompt = targetFull;
+
+      if (mode === 'shadow') {
+        bubbleTitle = '따라 말하기 (보고 듣고 말해요!)';
+        bubbleMain = item.chunks.map(c => `<span class="inline-block px-2 py-0.5 rounded-lg m-0.5 ${chunkRoleClass(c.role)}">${c.text}</span>`).join(' ');
+        bubbleSub = item.ko;
+      } else if (mode === 'ko2en') {
+        bubbleTitle = '보고 말하기 (한글을 영어로 확장!)';
+        bubbleMain = `<span class="text-slate-900">🇰🇷 ${item.ko}</span>`;
+        const hintChunks = item.chunks.slice(0, VIEW.selenaHintCount);
+        bubbleSub = hintChunks.length
+          ? '힌트: ' + hintChunks.map(c => c.text).join(' / ') + (hintChunks.length < item.chunks.length ? ' ...' : '')
+          : '막히면 아래 [💡 청크 힌트] 버튼을 눌러보세요!';
+      } else {
+        bubbleTitle = '코코와 미니 롤플레이 🎭';
+        bubbleMain = `<span class="text-indigo-700">"${item.roleplayPrompt}"</span>`;
+        bubbleSub = item.roleplayKo;
+        audioPrompt = item.roleplayPrompt;
+      }
+
+      return `
+        <div class="kid-card p-4 sm:p-6 bg-gradient-to-b from-indigo-50/70 via-white to-sky-50/60 space-y-4">
+          <!-- Speaking Sub-Mode Pills -->
+          <div class="flex flex-wrap justify-center gap-1.5">
+            ${[
+              { id: 'shadow', label: '🗣️ 따라 말하기' },
+              { id: 'ko2en', label: '🇰🇷→🇺🇸 보고 말하기' },
+              { id: 'roleplay', label: '🎭 캐릭터 대화' }
+            ].map(m => `
+              <button onclick="setSpeakMode('${m.id}')"
+                class="px-3.5 py-2 rounded-full text-xs font-extrabold border-2 transition-all ${
+                  mode === m.id ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm' : 'bg-white text-slate-700 border-slate-200'
+                }">
+                ${m.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Character Theater Stage -->
+          <div class="flex flex-col items-center space-y-3 pt-1">
+            <!-- Single Big Speech Bubble -->
+            <div class="speech-bubble relative w-full max-w-xl bg-white border-2 border-blue-200 rounded-3xl p-4 sm:p-5 shadow-md text-center space-y-2">
+              <div class="text-xs font-extrabold text-indigo-600">${bubbleTitle}</div>
+              <div class="text-lg sm:text-xl font-black leading-relaxed">${bubbleMain}</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-500">${bubbleSub}</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button onclick="speakSelena('${escapeQuotes(audioPrompt)}', STATE.ttsRate)" class="px-3.5 py-1.5 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold hover:bg-blue-200">
+                  🔊 다시 듣기
+                </button>
+                <button onclick="speakSelena('${escapeQuotes(targetFull)}', 0.72)" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold hover:bg-emerald-200">
+                  🐢 천천히 듣기
+                </button>
+                ${mode === 'ko2en' ? `
+                  <button onclick="revealSpeakHint()" class="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold hover:bg-amber-200">
+                    💡 청크 힌트 (${VIEW.selenaHintCount}/${item.chunks.length})
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Live Animated Mascot -->
+            <div class="relative flex items-center justify-center">
+              ${renderMascotSVG(mood, 128)}
+            </div>
+
+            <!-- Evaluation Feedback Banner (if spoken) -->
+            ${evalRes ? `
+              <div class="w-full max-w-xl p-4 rounded-2xl border-2 ${evalRes.score >= 75 ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300'} text-center space-y-2">
+                <div class="flex items-center justify-center gap-2">
+                  <span class="text-2xl">${'⭐'.repeat(evalRes.stars)}${'☆'.repeat(3 - evalRes.stars)}</span>
+                  <span class="text-lg font-black ${evalRes.score >= 75 ? 'text-emerald-800' : 'text-amber-900'}">${evalRes.score}% 일치!</span>
+                </div>
+                <div class="text-xs font-bold text-slate-500">내가 말한 문장: "${VIEW.selenaLastTranscript}"</div>
+                <div class="flex flex-wrap justify-center gap-1.5 pt-1">
+                  ${evalRes.wordChecks.map(wc => `
+                    <span class="px-2 py-0.5 rounded-lg text-sm font-extrabold ${
+                      wc.ok ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900 underline decoration-wavy'
+                    }">${wc.word}</span>
+                  `).join('')}
+                </div>
+                <div class="text-xs font-extrabold ${evalRes.score >= 75 ? 'text-emerald-700' : 'text-amber-800'}">
+                  ${evalRes.score >= 85 ? '🎉 원어민처럼 멋지게 확장 문장을 말했어요!' : evalRes.score >= 65 ? '👍 아주 잘했어요! 노란색 단어만 한 번 더 또렷하게 말해볼까?' : '💪 괜찮아요! 천천히 듣기 후 한 청크씩 따라 말해보자!'}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Giant Circular 3D Mic Button (Hero Interaction) -->
+            <div class="pt-1 flex flex-col items-center gap-2">
+              <div class="relative">
+                ${VIEW.selenaListening ? '<div class="mic-ring"></div>' : ''}
+                <button onclick="toggleSpeechRecognition('${item.id}')"
+                  class="jelly ${VIEW.selenaListening ? 'jelly-rose' : 'jelly-blue'} w-24 h-24 rounded-full flex flex-col items-center justify-center shadow-xl">
+                  <span class="text-3xl leading-none">${VIEW.selenaListening ? '⏹️' : '🎤'}</span>
+                  <span class="text-xs font-black mt-1">${VIEW.selenaListening ? '듣는 중...' : '말하기'}</span>
+                </button>
+              </div>
+              <p class="text-xs font-bold text-slate-500">
+                ${VIEW.selenaListening ? '영어로 또박또박 말해주세요!' : '파란 마이크 버튼을 누르고 영어로 말해보세요'}
+              </p>
+            </div>
+
+            <!-- Subtle Fallback Drawer for No-Mic / Preview Testing -->
+            <div class="w-full max-w-md pt-1 text-center">
+              <button onclick="VIEW.selenaShowFallback = !VIEW.selenaShowFallback; renderApp();" class="text-xs font-bold text-slate-400 hover:text-slate-600 underline">
+                ${VIEW.selenaShowFallback ? '▲ 체험 입력 닫기' : '▼ 마이크가 안 될 때 · 체험용 말하기 입력 열기'}
+              </button>
+              ${VIEW.selenaShowFallback ? `
+                <div class="mt-2 p-3 rounded-2xl bg-white border border-slate-200 space-y-2 text-left">
+                  <div class="text-xs font-bold text-slate-500">직접 영어를 입력하거나 아래 버튼으로 발음 채점을 체험해 보세요:</div>
+                  <div class="flex gap-1.5">
+                    <input id="simSpeechInput" type="text" placeholder="영어 문장 입력..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+                    <button onclick="runSimulatedSpeech('${item.id}')" class="jelly jelly-emerald px-3.5 py-2 text-xs font-extrabold">채점</button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button onclick="evaluateSpoken('${item.id}', '${escapeQuotes(targetFull)}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">✨ 완벽 발화 시뮬레이션</button>
+                    <button onclick="evaluateSpoken('${item.id}', '${escapeQuotes(getFullSentence(item, 2))}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">⚡ 일부 누락 시뮬레이션</button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="flex justify-between pt-2 border-t border-slate-100">
+            <button onclick="moveSelena(-1)" class="jelly jelly-white px-4 py-2 text-xs font-extrabold">◀ 이전 문장</button>
+            <button onclick="switchSelenaTab('quiz')" class="jelly jelly-emerald px-4 py-2 text-xs font-extrabold">문제 풀기 ▶</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSpeakMode(m) {
+      SFX.pop();
+      stopRecognition();
+      VIEW.selenaSpeakMode = m;
+      VIEW.selenaLastEval = null;
+      VIEW.selenaLastTranscript = '';
+      VIEW.selenaHintCount = 0;
+      renderApp();
+      const list = getSelenaListByLevel(VIEW.selenaLevel);
+      const item = list[VIEW.selenaIdx];
+      if (m === 'roleplay' && item) speakText(item.roleplayPrompt, 'en-US', STATE.ttsRate);
+    }
+
+    function revealSpeakHint() {
+      SFX.pop();
+      const list = getSelenaListByLevel(VIEW.selenaLevel);
+      const item = list[VIEW.selenaIdx];
+      if (item && VIEW.selenaHintCount < item.chunks.length) {
+        VIEW.selenaHintCount++;
+        speakText(item.chunks[VIEW.selenaHintCount - 1].text, 'en-US', STATE.ttsRate);
+        renderApp();
+      }
+    }
+
+    function toggleSpeechRecognition(itemId) {
+      if (VIEW.selenaListening) {
+        stopRecognition();
+        renderApp();
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        VIEW.selenaShowFallback = true;
+        showToast('이 브라우저에서는 아래 [체험용 말하기 입력]을 사용해 주세요!');
+        renderApp();
+        return;
+      }
+      SFX.micStart();
+      const rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      activeRecognition = rec;
+      VIEW.selenaListening = true;
+      renderApp();
+
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        stopRecognition();
+        evaluateSpoken(itemId, transcript);
+      };
+      rec.onerror = () => {
+        stopRecognition();
+        VIEW.selenaShowFallback = true;
+        showToast('마이크 권한이 없거나 음성이 안 들렸어요. 아래 체험 입력도 가능해요!');
+        renderApp();
+      };
+      rec.onend = () => {
+        if (VIEW.selenaListening) {
+          VIEW.selenaListening = false;
+          renderApp();
+        }
+      };
+      try {
+        rec.start();
+      } catch {
+        stopRecognition();
+        VIEW.selenaShowFallback = true;
+        renderApp();
+      }
+    }
+
+    function runSimulatedSpeech(itemId) {
+      const inp = document.getElementById('simSpeechInput');
+      if (!inp || !inp.value.trim()) { showToast('영어 문장을 입력해 주세요!'); return; }
+      evaluateSpoken(itemId, inp.value.trim());
+    }
+
+    function normalizeEn(str) {
+      return str.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9\s]/g, '').trim().split(/\s+/).filter(Boolean);
+    }
+
+    function evaluateSpoken(itemId, spokenText) {
+      const item = getAllSelenaItems().find(s => s.id === itemId);
+      if (!item) return;
+      const targetSentence = getFullSentence(item, 3);
+      const targetWords = targetSentence.split(/\s+/);
+      const spokenNorm = normalizeEn(spokenText);
+
+      let matched = 0;
+      const wordChecks = targetWords.map(w => {
+        const nw = normalizeEn(w)[0] || '';
+        const ok = spokenNorm.includes(nw);
+        if (ok) matched++;
+        return { word: w, ok };
+      });
+      const score = Math.round((matched / Math.max(1, targetWords.length)) * 100);
+      const stars = score >= 85 ? 3 : score >= 60 ? 2 : 1;
+
+      VIEW.selenaLastTranscript = spokenText;
+      VIEW.selenaLastEval = { score, stars, wordChecks };
+
+      // Save to Voice Treasure Chest
+      STATE.voiceLogs.unshift({
+        id: 'v-' + Date.now(),
+        sentence: targetSentence,
+        spoken: spokenText,
+        score,
+        date: '방금 전'
+      });
+      STATE.voiceLogs = STATE.voiceLogs.slice(0, 12);
+
+      if (score >= 70) {
+        SFX.correct();
+        launchConfetti();
+        if (!STATE.todaySelenaDone.includes(item.id)) STATE.todaySelenaDone.push(item.id);
+        if (!STATE.collectedSelena.includes(item.id)) STATE.collectedSelena.push(item.id);
+        STATE.wrongSelenaIds = STATE.wrongSelenaIds.filter(id => id !== item.id);
+        addStars(stars * 3, '셀레나 말하기 성공!');
+      } else {
+        SFX.wrong();
+        if (!STATE.wrongSelenaIds.includes(item.id)) STATE.wrongSelenaIds.push(item.id);
+        saveState();
+      }
+      renderApp();
+    }
+
+    /* --- Selena Step 3: 3-Mode Chunk Quiz (조립 / 듣기 / 빈칸) --- */
+    function renderSelenaQuizTab(item) {
+      const qMode = VIEW.selenaQuizMode;
+      return `
+        <div class="kid-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap justify-center gap-1.5">
+            ${[
+              { id: 'build', label: '🧱 청크 블록 조립' },
+              { id: 'listen', label: '🎧 듣고 맞추기' },
+              { id: 'blank', label: '✏️ 빈칸 확장 퀴즈' }
+            ].map(m => `
+              <button onclick="setSelenaQuizMode('${m.id}')"
+                class="px-3.5 py-2 rounded-full text-xs font-extrabold border-2 transition-all ${
+                  qMode === m.id ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-700 border-slate-200'
+                }">
+                ${m.label}
+              </button>
+            `).join('')}
+          </div>
+
+          ${qMode === 'build' ? renderSelenaBuildQuiz(item) : ''}
+          ${qMode === 'listen' ? renderSelenaListenQuiz(item) : ''}
+          ${qMode === 'blank' ? renderSelenaBlankQuiz(item) : ''}
+        </div>
+      `;
+    }
+
+    function setSelenaQuizMode(m) {
+      SFX.pop();
+      VIEW.selenaQuizMode = m;
+      VIEW.selenaBuildSelected = [];
+      VIEW.selenaQuizState = null;
+      renderApp();
+    }
+
+    function renderSelenaBuildQuiz(item) {
+      if (!VIEW.selenaQuizState || VIEW.selenaQuizState.itemId !== item.id || VIEW.selenaQuizState.mode !== 'build') {
+        const shuffled = item.chunks.map((c, idx) => ({ ...c, origIdx: idx }))
+          .sort(() => Math.random() - 0.5);
+        VIEW.selenaQuizState = { itemId: item.id, mode: 'build', pool: shuffled, solved: false, wrong: false };
+        VIEW.selenaBuildSelected = [];
+      }
+      const st = VIEW.selenaQuizState;
+      const chosen = VIEW.selenaBuildSelected;
+
+      return `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold text-emerald-700">한글 뜻을 보고 청크 블록을 순서대로 톡톡 눌러 문장을 조립하세요!</div>
+          <p class="text-lg sm:text-xl font-black text-slate-900">🇰🇷 ${item.ko}</p>
+
+          <!-- Answer Assembly Zone -->
+          <div class="min-h-[82px] p-4 rounded-2xl border-2 border-dashed ${st.solved ? 'bg-emerald-50 border-emerald-400' : st.wrong ? 'bg-rose-50 border-rose-400' : 'bg-slate-50 border-slate-300'} flex flex-wrap items-center justify-center gap-2">
+            ${chosen.length === 0
+              ? '<span class="text-sm font-bold text-slate-400">아래 청크 블록을 순서대로 눌러주세요 👇</span>'
+              : chosen.map((c, i) => `
+                <button onclick="removeBuildChunk(${i})" class="jelly ${chunkRoleClass(c.role)} px-3.5 py-2 text-sm sm:text-base font-black">
+                  ${c.text}
+                </button>
+              `).join('')
+            }
+          </div>
+
+          <!-- Shuffled Chunk Bank -->
+          <div class="flex flex-wrap justify-center gap-2.5">
+            ${st.pool.map((c, idx) => {
+              const used = chosen.some(ch => ch.origIdx === c.origIdx);
+              return `
+                <button onclick="pickBuildChunk(${idx})" ${used || st.solved ? 'disabled' : ''}
+                  class="jelly ${used ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-default' : chunkRoleClass(c.role)} px-4 py-2.5 text-sm sm:text-base font-black">
+                  ${c.text}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex justify-center gap-2 pt-2">
+            ${!st.solved ? `
+              <button onclick="VIEW.selenaBuildSelected=[]; VIEW.selenaQuizState.wrong=false; renderApp();" class="jelly jelly-white px-4 py-2.5 text-xs font-extrabold">↺ 다시 놓기</button>
+              <button onclick="checkBuildAnswer('${item.id}')" class="jelly jelly-blue px-6 py-2.5 text-sm font-black">정답 확인!</button>
+            ` : `
+              <div class="space-y-2 w-full">
+                <div class="text-emerald-700 font-black text-base">🎉 완벽하게 문장을 확장했어요!</div>
+                <div class="flex justify-center gap-2">
+                  <button onclick="speakSelena('${escapeQuotes(getFullSentence(item, 3))}', STATE.ttsRate)" class="jelly jelly-blue px-5 py-2.5 text-sm font-extrabold">🔊 완성 문장 듣기</button>
+                  <button onclick="moveSelena(1)" class="jelly jelly-emerald px-5 py-2.5 text-sm font-black">다음 문장 ▶</button>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function pickBuildChunk(poolIdx) {
+      const st = VIEW.selenaQuizState;
+      const chunk = st.pool[poolIdx];
+      if (!chunk || VIEW.selenaBuildSelected.some(c => c.origIdx === chunk.origIdx)) return;
+      SFX.pop();
+      speakText(chunk.text, 'en-US', STATE.ttsRate);
+      VIEW.selenaBuildSelected.push(chunk);
+      st.wrong = false;
+      renderApp();
+    }
+
+    function removeBuildChunk(chosenIdx) {
+      if (VIEW.selenaQuizState.solved) return;
+      SFX.pop();
+      VIEW.selenaBuildSelected.splice(chosenIdx, 1);
+      VIEW.selenaQuizState.wrong = false;
+      renderApp();
+    }
+
+    function checkBuildAnswer(itemId) {
+      const item = getAllSelenaItems().find(s => s.id === itemId);
+      const chosen = VIEW.selenaBuildSelected;
+      if (chosen.length < item.chunks.length) {
+        showToast('모든 청크 블록을 올려주세요! 🧱');
+        return;
+      }
+      const isCorrect = chosen.every((c, i) => c.origIdx === i);
+      if (isCorrect) {
+        VIEW.selenaQuizState.solved = true;
+        SFX.correct();
+        launchConfetti();
+        speakText(getFullSentence(item, 3), 'en-US', STATE.ttsRate);
+        if (!STATE.todaySelenaDone.includes(item.id)) STATE.todaySelenaDone.push(item.id);
+        if (!STATE.collectedSelena.includes(item.id)) STATE.collectedSelena.push(item.id);
+        STATE.wrongSelenaIds = STATE.wrongSelenaIds.filter(id => id !== item.id);
+        addStars(5, '청크 조립 성공!');
+      } else {
+        VIEW.selenaQuizState.wrong = true;
+        SFX.wrong();
+        if (!STATE.wrongSelenaIds.includes(item.id)) STATE.wrongSelenaIds.push(item.id);
+        saveState();
+        showToast('순서가 살짝 달라요! 다시 조합해 볼까요?');
+      }
+      renderApp();
+    }
+
+    function renderSelenaListenQuiz(item) {
+      if (!VIEW.selenaQuizState || VIEW.selenaQuizState.itemId !== item.id || VIEW.selenaQuizState.mode !== 'listen') {
+        const others = getAllSelenaItems().filter(s => s.id !== item.id).sort(() => Math.random() - 0.5).slice(0, 2);
+        const opts = [item, ...others].sort(() => Math.random() - 0.5);
+        VIEW.selenaQuizState = { itemId: item.id, mode: 'listen', opts, answered: null };
+      }
+      const st = VIEW.selenaQuizState;
+      const fullEn = getFullSentence(item, 3);
+
+      return `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold text-blue-700">원어민 음성을 잘 듣고 알맞은 뜻을 골라보세요!</div>
+          <div class="flex justify-center gap-2.5">
+            <button onclick="speakSelena('${escapeQuotes(fullEn)}', STATE.ttsRate)" class="jelly jelly-blue px-6 py-4 text-base font-black">🔊 영어 듣기</button>
+            <button onclick="speakSelena('${escapeQuotes(fullEn)}', 0.72)" class="jelly jelly-emerald px-5 py-4 text-sm font-black">🐢 느리게</button>
+          </div>
+
+          <div class="space-y-2.5 max-w-lg mx-auto">
+            ${st.opts.map(o => {
+              let cls = 'jelly-white';
+              if (st.answered) {
+                if (o.id === item.id) cls = 'jelly-emerald';
+                else if (o.id === st.answered) cls = 'jelly-rose';
+              }
+              return `
+                <button onclick="answerListenQuiz('${o.id}', '${item.id}')" ${st.answered ? 'disabled' : ''}
+                  class="jelly ${cls} w-full p-4 text-left text-sm sm:text-base font-bold">
+                  ${o.ko}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${st.answered ? `
+            <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200 text-sm font-extrabold text-blue-900">
+              영어 원문: ${fullEn}
+            </div>
+            <button onclick="moveSelena(1)" class="jelly jelly-blue px-6 py-2.5 text-sm font-black">다음 문장 ▶</button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerListenQuiz(chosenId, targetId) {
+      VIEW.selenaQuizState.answered = chosenId;
+      if (chosenId === targetId) {
+        SFX.correct();
+        if (!STATE.todaySelenaDone.includes(targetId)) STATE.todaySelenaDone.push(targetId);
+        addStars(4, '듣기 퀴즈 정답!');
+      } else {
+        SFX.wrong();
+        if (!STATE.wrongSelenaIds.includes(targetId)) STATE.wrongSelenaIds.push(targetId);
+        saveState();
+      }
+      renderApp();
+    }
+
+    function renderSelenaBlankQuiz(item) {
+      const bIdx = Math.min(item.blankIdx ?? (item.chunks.length - 1), item.chunks.length - 1);
+      const ansText = item.chunks[bIdx].text;
+      if (!VIEW.selenaQuizState || VIEW.selenaQuizState.itemId !== item.id || VIEW.selenaQuizState.mode !== 'blank') {
+        const distractors = item.distractors && item.distractors.length ? item.distractors : ['at the zoo', 'every night', 'with my teacher'];
+        const opts = [ansText, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
+        VIEW.selenaQuizState = { itemId: item.id, mode: 'blank', opts, ansText, answered: null };
+      }
+      const st = VIEW.selenaQuizState;
+
+      return `
+        <div class="space-y-4 text-center">
+          <div class="text-xs font-extrabold text-violet-700">빈칸에 알맞은 확장 청크를 넣어 문장을 완성해 보세요!</div>
+          <p class="text-base sm:text-lg font-black text-slate-900">🇰🇷 ${item.ko}</p>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-wrap justify-center items-center gap-2 text-base sm:text-lg font-black">
+            ${item.chunks.map((c, i) => i === bIdx
+              ? `<span class="px-4 py-1.5 rounded-xl border-2 border-dashed border-violet-400 bg-violet-100 text-violet-900">${st.answered ? st.ansText : '❓ 빈칸 청크'}</span>`
+              : `<span class="px-3 py-1.5 rounded-xl ${chunkRoleClass(c.role)}">${c.text}</span>`
+            ).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-lg mx-auto">
+            ${st.opts.map(opt => {
+              let cls = 'jelly-white';
+              if (st.answered) {
+                if (opt === st.ansText) cls = 'jelly-emerald';
+                else if (opt === st.answered) cls = 'jelly-rose';
+              }
+              return `
+                <button onclick="answerBlankQuiz('${escapeQuotes(opt)}', '${item.id}')" ${st.answered ? 'disabled' : ''}
+                  class="jelly ${cls} py-3.5 px-4 text-sm sm:text-base font-black">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${st.answered ? `
+            <button onclick="moveSelena(1)" class="jelly jelly-blue px-6 py-2.5 text-sm font-black">다음 문장 ▶</button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerBlankQuiz(opt, itemId) {
+      const st = VIEW.selenaQuizState;
+      st.answered = opt;
+      if (opt === st.ansText) {
+        SFX.correct();
+        const item = getAllSelenaItems().find(s => s.id === itemId);
+        if (item) speakText(getFullSentence(item, 3), 'en-US', STATE.ttsRate);
+        if (!STATE.todaySelenaDone.includes(itemId)) STATE.todaySelenaDone.push(itemId);
+        addStars(4, '빈칸 확장 성공!');
+      } else {
+        SFX.wrong();
+        if (!STATE.wrongSelenaIds.includes(itemId)) STATE.wrongSelenaIds.push(itemId);
+        saveState();
+      }
+      renderApp();
+    }
+
+    /* ============================================================
+       10. REVENGE REVIEW SCREEN (오답 복습함)
+       ============================================================ */
+    function renderReviewScreen() {
+      const wHanja = STATE.wrongHanjaIds.map(id => HANJA_DB.find(h => h.id === id)).filter(Boolean);
+      const wSelena = STATE.wrongSelenaIds.map(id => getAllSelenaItems().find(s => s.id === id)).filter(Boolean);
+
+      return `
+        <div class="flex items-center justify-between">
+          <button onclick="navigate('home')" class="jelly jelly-white px-3.5 py-2 text-xs sm:text-sm font-extrabold">← 모험 맵</button>
+          <span class="text-sm font-black text-rose-700">🎁 복수전 보물상자</span>
+          <span></span>
+        </div>
+
+        <div class="kid-card p-5 space-y-4">
+          <h3 class="text-lg font-black text-slate-900">🔥 다시 도전할 한자 (${wHanja.length})</h3>
+          ${wHanja.length === 0 ? '<p class="text-sm font-bold text-emerald-600">틀린 한자가 없어요! 아주 훌륭해요 ✨</p>' : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${wHanja.map(h => `
+                <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-white border border-amber-300 text-3xl font-black flex items-center justify-center">${h.char}</div>
+                    <div>
+                      <div class="font-black text-slate-900">${h.hun} ${h.eum} <span class="text-xs text-amber-700">(${h.grade}급)</span></div>
+                      <div class="text-xs text-slate-600 font-semibold">${h.words[0]?.w} (${h.words[0]?.r})</div>
+                    </div>
+                  </div>
+                  <button onclick="clearWrongHanja('${h.id}')" class="jelly jelly-emerald px-3 py-2 text-xs font-black shrink-0">복습 완료 ⭐</button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        <div class="kid-card p-5 space-y-4">
+          <h3 class="text-lg font-black text-slate-900">🎤 다시 말해볼 셀레나 문장 (${wSelena.length})</h3>
+          ${wSelena.length === 0 ? '<p class="text-sm font-bold text-emerald-600">틀린 영어 문장이 없어요! 멋져요 ✨</p>' : `
+            <div class="space-y-3">
+              ${wSelena.map(s => `
+                <div class="p-4 rounded-2xl bg-blue-50 border-2 border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="font-black text-blue-900 text-sm sm:text-base">${getFullSentence(s, 3)}</div>
+                    <div class="text-xs font-bold text-slate-600 mt-0.5">${s.ko}</div>
+                  </div>
+                  <div class="flex gap-2 shrink-0">
+                    <button onclick="speakSelena('${escapeQuotes(getFullSentence(s, 3))}', STATE.ttsRate)" class="jelly jelly-white px-3 py-2 text-xs font-extrabold">🔊 듣기</button>
+                    <button onclick="goReviewSelena('${s.id}')" class="jelly jelly-blue px-3.5 py-2 text-xs font-black">🎤 다시 말하기</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function clearWrongHanja(id) {
+      SFX.correct();
+      launchConfetti();
+      STATE.wrongHanjaIds = STATE.wrongHanjaIds.filter(x => x !== id);
+      addStars(10, '오답 복수전 성공!');
+      renderApp();
+    }
+
+    function goReviewSelena(id) {
+      const item = getAllSelenaItems().find(s => s.id === id);
+      if (!item) return;
+      const list = getSelenaListByLevel(item.level);
+      const idx = list.findIndex(x => x.id === id);
+      navigate('selena', { selenaLevel: item.level, selenaTab: 'speak', selenaIdx: Math.max(0, idx) });
+    }
+
+    /* ============================================================
+       11. MAGIC CARD BINDER & VOICE TREASURE CHEST (보물 도감)
+       ============================================================ */
+    function renderBinderScreen() {
+      const myHanja = STATE.collectedHanja.map(id => HANJA_DB.find(h => h.id === id)).filter(Boolean);
+      const mySelena = STATE.collectedSelena.map(id => getAllSelenaItems().find(s => s.id === id)).filter(Boolean);
+
+      return `
+        <div class="kid-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-black text-slate-900">🃏 내 보물 도감</h2>
+              <p class="text-xs sm:text-sm font-semibold text-slate-500">카드를 톡 누르면 반짝이며 뒤집히고 소리가 나와요!</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+            ${[
+              { id: 'hanja', label: `漢 한자 (${myHanja.length})` },
+              { id: 'selena', label: `🧩 청크 (${mySelena.length})` },
+              { id: 'voice', label: `🎤 목소리 (${STATE.voiceLogs.length})` }
+            ].map(t => `
+              <button onclick="SFX.pop(); VIEW.binderTab='${t.id}'; renderApp();"
+                class="py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
+                  VIEW.binderTab === t.id ? 'bg-white text-blue-700 shadow' : 'text-slate-600'
+                }">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          ${VIEW.binderTab === 'hanja' ? `
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              ${myHanja.map(h => `
+                <div onclick="flipCard(this, '${escapeQuotes(h.hun + ' ' + h.eum)}', 'ko-KR')" class="flip-card h-40">
+                  <div class="flip-inner">
+                    <div class="flip-front bg-gradient-to-br from-amber-100 to-orange-100 border-2 border-amber-300 p-3 flex flex-col items-center justify-center shadow-sm">
+                      <span class="text-[11px] font-extrabold text-amber-800">${h.grade}급 마법카드</span>
+                      <div class="text-6xl font-black text-slate-900 my-1">${h.char}</div>
+                      <span class="text-[11px] font-bold text-amber-700">👆 눌러서 뒤집기</span>
+                    </div>
+                    <div class="flip-back bg-gradient-to-br from-blue-600 to-indigo-600 text-white p-3 flex flex-col items-center justify-center text-center shadow-md">
+                      <div class="text-xl font-black">${h.hun} ${h.eum}</div>
+                      <div class="text-xs font-bold opacity-90 mt-1">${h.words.map(w => w.w + '(' + w.r + ')').join(' · ')}</div>
+                      <div class="text-[11px] opacity-80 mt-2">부수 ${h.radical} · ${h.strokes}획</div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${VIEW.binderTab === 'selena' ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${mySelena.map(s => `
+                <div onclick="flipCard(this, '${escapeQuotes(getFullSentence(s, 3))}', 'en-US')" class="flip-card h-40">
+                  <div class="flip-inner">
+                    <div class="flip-front bg-gradient-to-br from-sky-100 to-indigo-100 border-2 border-blue-300 p-4 flex flex-col justify-between shadow-sm">
+                      <span class="text-xs font-extrabold text-blue-800">✨ ${s.unit}</span>
+                      <div class="text-sm sm:text-base font-black text-slate-900 leading-snug">${getFullSentence(s, 3)}</div>
+                      <span class="text-xs font-bold text-blue-700">👆 눌러서 해석 & 듣기</span>
+                    </div>
+                    <div class="flip-back bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 flex flex-col justify-center items-center text-center shadow-md">
+                      <div class="text-sm sm:text-base font-black">${s.ko}</div>
+                      <div class="text-xs opacity-90 mt-2">🔊 원어민 음성 재생됨</div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${VIEW.binderTab === 'voice' ? `
+            <div class="space-y-2.5">
+              ${STATE.voiceLogs.map(v => `
+                <div class="p-3.5 rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-extrabold text-violet-700">${v.date} · 정확도 ${v.score}%</div>
+                    <div class="text-sm font-black text-slate-900 mt-0.5">${v.sentence}</div>
+                  </div>
+                  <button onclick="speakSelena('${escapeQuotes(v.sentence)}', STATE.ttsRate)" class="jelly jelly-indigo px-3.5 py-2 text-xs font-extrabold shrink-0">🔊 듣기</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function flipCard(el, text, lang) {
+      SFX.sparkle();
+      el.classList.toggle('flipped');
+      speakText(text, lang, lang.startsWith('en') ? STATE.ttsRate : 0.95);
+    }
+
+    /* ============================================================
+       12. CHARACTER DRESS-UP ROOM (캐릭터 방)
+       ============================================================ */
+    function renderRoomScreen() {
+      return `
+        <div class="kid-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row items-center gap-5 p-5 rounded-3xl bg-gradient-to-br from-sky-100 via-indigo-50 to-amber-50 border-2 border-sky-200">
+            <div class="shrink-0">${renderMascotSVG('happy', 150)}</div>
+            <div class="text-center sm:text-left space-y-2">
+              <h2 class="text-2xl font-black text-slate-900">🎒 코코의 탐험 방</h2>
+              <p class="text-sm font-bold text-slate-600">공부해서 모은 별(⭐ ${STATE.stars}개)로 멋진 탐험 장비를 모아보세요! 장착하면 영어 극장에서도 바로 변신해요.</p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
+                ${STATE.passedGrades.map(g => `<span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">🏅 한자 ${g}급 합격</span>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            ${SHOP_ITEMS.map(it => {
+              const unlocked = STATE.unlockedItems.includes(it.id);
+              const equipped = STATE.equipped[it.slot] === it.id;
+              return `
+                <div class="p-4 rounded-2xl border-2 ${equipped ? 'bg-blue-50 border-blue-400' : 'bg-white border-slate-200'} flex flex-col justify-between gap-3 text-center">
+                  <div>
+                    <div class="text-4xl mb-1">${it.icon}</div>
+                    <div class="font-black text-slate-900 text-sm sm:text-base">${it.name}</div>
+                    <div class="text-xs font-semibold text-slate-500 mt-0.5">${it.desc}</div>
+                  </div>
+                  ${equipped
+                    ? `<button onclick="unequipItem('${it.slot}')" class="jelly jelly-white py-2 text-xs font-extrabold">장착 중 (벗기)</button>`
+                    : unlocked
+                    ? `<button onclick="equipItem('${it.slot}', '${it.id}')" class="jelly jelly-blue py-2 text-xs font-black">✨ 장착하기</button>`
+                    : `<button onclick="buyItem('${it.id}')" class="jelly jelly-amber py-2 text-xs font-black">⭐ ${it.cost} 별 열기</button>`
+                  }
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function buyItem(id) {
+      const it = SHOP_ITEMS.find(x => x.id === id);
+      if (!it) return;
+      if (STATE.stars < it.cost) {
+        SFX.wrong();
+        showToast(`별이 ${it.cost - STATE.stars}개 더 필요해요! 퀴즈를 풀어볼까요? ⭐`);
+        return;
+      }
+      STATE.stars -= it.cost;
+      STATE.unlockedItems.push(id);
+      STATE.equipped[it.slot] = id;
+      SFX.fanfare();
+      launchConfetti();
+      saveState();
+      showToast(`🎉 ${it.name} 획득 및 장착 완료!`);
+      renderApp();
+    }
+
+    function equipItem(slot, id) {
+      SFX.sparkle();
+      STATE.equipped[slot] = id;
+      saveState();
+      renderApp();
+    }
+
+    function unequipItem(slot) {
+      SFX.pop();
+      STATE.equipped[slot] = null;
+      saveState();
+      renderApp();
+    }
+
+    /* ============================================================
+       13. PARENT GATE & PARENT DASHBOARD (엄마·아빠 전용)
+       ============================================================ */
+    let gateExpected = 56;
+    function openParentGate() {
+      SFX.pop();
+      const a = 6 + Math.floor(Math.random() * 4);
+      const b = 6 + Math.floor(Math.random() * 4);
+      gateExpected = a * b;
+      document.getElementById('gateMathPrompt').textContent = `${a} × ${b} = ?`;
+      document.getElementById('gateMathInput').value = '';
+      const modal = document.getElementById('parentGateModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeParentGate() {
+      const modal = document.getElementById('parentGateModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitParentGate() {
+      const val = Number(document.getElementById('gateMathInput').value);
+      if (val === gateExpected) {
+        enterParentModeDirect();
+      } else {
+        SFX.wrong();
+        showToast('정답이 아니에요. 다시 확인해 주세요!');
+      }
+    }
+
+    function enterParentModeDirect() {
+      closeParentGate();
+      navigate('parent', { parentTab: 'report' });
+    }
+
+    function renderParentScreen() {
+      const days = ['월', '화', '수', '목', '금', '토', '오늘'];
+      const maxBar = Math.max(10, ...STATE.weeklyLog);
+
+      return `
+        <div class="flex items-center justify-between gap-2 bg-slate-900 text-white p-4 rounded-2xl">
+          <div>
+            <h2 class="text-lg font-extrabold flex items-center gap-2">🔒 엄마·아빠 관리 모드</h2>
+            <p class="text-xs text-slate-300">학습 리포트 확인 · 셀레나 복습 문장 등록 · 한자 급수 설정</p>
+          </div>
+          <button onclick="navigate('home')" class="px-4 py-2 rounded-xl bg-blue-500 text-white text-xs sm:text-sm font-extrabold hover:bg-blue-400">아이 모드로 돌아가기</button>
+        </div>
+
+        <!-- Parent Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-slate-200">
+          ${[
+            { id: 'report', label: '📊 학습 리포트' },
+            { id: 'selenaReg', label: '📝 셀레나 복습 등록' },
+            { id: 'settings', label: '⚙️ 급수 · 설정' }
+          ].map(t => `
+            <button onclick="VIEW.parentTab='${t.id}'; renderApp();"
+              class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
+                VIEW.parentTab === t.id ? 'bg-slate-900 text-white shadow' : 'text-slate-600 hover:bg-slate-100'
+              }">
+              ${t.label}
+            </button>
+          `).join('')}
+        </div>
+
+        ${VIEW.parentTab === 'report' ? `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="kid-card p-4"><div class="text-xs font-bold text-slate-500">목표 한자 급수</div><div class="text-2xl font-black text-blue-700 mt-1">${STATE.targetGrade}급</div></div>
+            <div class="kid-card p-4"><div class="text-xs font-bold text-slate-500">수집한 한자</div><div class="text-2xl font-black text-amber-600 mt-1">${STATE.collectedHanja.length}자</div></div>
+            <div class="kid-card p-4"><div class="text-xs font-bold text-slate-500">완료한 셀레나 문장</div><div class="text-2xl font-black text-emerald-600 mt-1">${STATE.collectedSelena.length}문장</div></div>
+            <div class="kid-card p-4"><div class="text-xs font-bold text-slate-500">누적 오답 복습</div><div class="text-2xl font-black text-rose-600 mt-1">${STATE.wrongHanjaIds.length + STATE.wrongSelenaIds.length}개</div></div>
+          </div>
+
+          <div class="kid-card p-5 space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">주간 학습 활동 (완료 문제/활동 수)</h3>
+            <div class="grid grid-cols-7 gap-2 items-end h-36 pt-4">
+              ${STATE.weeklyLog.map((val, i) => `
+                <div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <span class="text-xs font-extrabold text-slate-600">${val}</span>
+                  <div class="w-full max-w-[36px] rounded-t-xl ${i === 6 ? 'bg-blue-600' : 'bg-sky-300'}" style="height:${Math.max(12, Math.round((val / maxBar) * 100))}%"></div>
+                  <span class="text-xs font-bold ${i === 6 ? 'text-blue-700' : 'text-slate-500'}">${days[i]}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${VIEW.parentTab === 'selenaReg' ? `
+          <div class="kid-card p-5 space-y-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900">📝 셀레나 복습 문장 등록 (문장 확장 맞춤)</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                아이가 집에서 복습하는 셀레나 교재·앱 문장을 입력하세요. 슬래시(<code class="px-1 bg-slate-100 rounded">/</code>)로 청크를 나누면 자동으로 <strong>보고·듣기 / 말하기 극장 / 청크 조립 퀴즈</strong>로 만들어집니다!
+              </p>
+            </div>
+
+            <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">단원 / 제목</label>
+                <input id="regUnit" type="text" value="셀레나 복습 · 오늘의 숙제" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">영어 문장 (청크를 / 로 구분, 생략 시 자동 분해)</label>
+                <input id="regEn" type="text" placeholder="예: I am going to / play baseball / with my dad / on Sunday" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">한글 해석</label>
+                <input id="regKo" type="text" placeholder="예: 나는 일요일에 아빠와 야구를 할 거야." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="addCustomSelenaSentence()" class="jelly jelly-blue px-5 py-2.5 text-sm font-black">+ 복습 세트에 추가</button>
+                <button onclick="fillSampleSelenaInput()" class="jelly jelly-white px-4 py-2.5 text-xs font-extrabold">✨ 예시 문장 채우기</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-extrabold text-slate-800">현재 등록된 내 복습 세트 (${STATE.customSelena.length}문장)</h4>
+                <button onclick="navigate('selena', { selenaLevel: 'custom', selenaTab: 'look', selenaIdx: 0 })" class="text-xs font-extrabold text-blue-600 underline">아이 화면에서 바로 열기 →</button>
+              </div>
+              ${STATE.customSelena.map((s, idx) => `
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-blue-700">${s.unit}</div>
+                    <div class="text-sm font-black text-slate-900 truncate">${s.chunks.map(c => '[' + c.text + ']').join(' ')}</div>
+                    <div class="text-xs text-slate-500">${s.ko}</div>
+                  </div>
+                  <button onclick="deleteCustomSelena(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-extrabold shrink-0">삭제</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Device-to-Device Share (Zero Server Needed!) -->
+            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-3">
+              <div>
+                <h4 class="text-sm font-black text-indigo-900">📲 엄마·아빠 폰 ↔ 아이 태블릿 복습 세트 옮기기</h4>
+                <p class="text-xs text-indigo-800/80 mt-0.5">별도 로그인 없이 링크나 공유 코드로 등록한 셀레나 문장을 태블릿에 바로 보낼 수 있어요.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="copySelenaShareLink()" class="jelly jelly-indigo px-4 py-2 text-xs font-black">🔗 카톡 공유 링크 복사</button>
+                <button onclick="copySelenaShareCode()" class="jelly jelly-white px-4 py-2 text-xs font-extrabold">📋 공유 코드만 복사</button>
+              </div>
+              <div class="flex gap-2">
+                <input id="importShareCodeInput" type="text" placeholder="전달받은 공유 코드 또는 링크 붙여넣기..." class="flex-1 px-3 py-2 rounded-xl border border-indigo-200 text-xs font-semibold bg-white" />
+                <button onclick="importSelenaShareFromInput()" class="jelly jelly-emerald px-4 py-2 text-xs font-black shrink-0">📥 불러오기</button>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${VIEW.parentTab === 'settings' ? `
+          <div class="kid-card p-5 space-y-5">
+            <div class="space-y-2">
+              <label class="block text-sm font-extrabold text-slate-800">기본 목표 한자 급수 (1급 ~ 8급)</label>
+              <div class="flex flex-wrap gap-2">
+                ${[8,7,6,5,4,3,2,1].map(g => `
+                  <button onclick="STATE.targetGrade=${g}; VIEW.hanjaGrade=${g}; saveState(); renderApp();"
+                    class="px-4 py-2 rounded-xl border-2 text-sm font-extrabold ${
+                      STATE.targetGrade === g ? 'bg-blue-600 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-200'
+                    }">${g}급</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label class="block text-sm font-extrabold text-slate-800">한자 검정시험 기준</label>
+                <select onchange="STATE.hanjaExamStd=this.value; saveState(); renderApp();" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-sm bg-white">
+                  <option value="한국어문회" ${STATE.hanjaExamStd === '한국어문회' ? 'selected' : ''}>한국어문회 전국한자능력검정시험</option>
+                  <option value="대한검정회" ${STATE.hanjaExamStd === '대한검정회' ? 'selected' : ''}>대한검정회 한자급수자격검정</option>
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <label class="block text-sm font-extrabold text-slate-800">하루 목표 학습량</label>
+                <select onchange="STATE.dailyGoal=Number(this.value); saveState(); renderApp();" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-sm bg-white">
+                  ${[3,5,8,10].map(n => `<option value="${n}" ${STATE.dailyGoal === n ? 'selected' : ''}>하루 ${n}개씩</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-sm font-extrabold text-slate-800">영어 원어민 기본 읽기 속도 (${STATE.ttsRate}x)</label>
+              <input type="range" min="0.7" max="1.1" step="0.05" value="${STATE.ttsRate}" oninput="STATE.ttsRate=Number(this.value); saveState(); renderApp();" class="w-full accent-blue-600" />
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 flex justify-end">
+              <button onclick="resetAllProgress()" class="px-4 py-2 rounded-xl bg-rose-100 text-rose-800 text-xs font-extrabold hover:bg-rose-200">학습 기록 초기화</button>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function fillSampleSelenaInput() {
+      document.getElementById('regUnit').value = '셀레나 문장 확장 · 12과 복습';
+      document.getElementById('regEn').value = 'I am going to / play badminton / with my brother / at the gym tomorrow';
+      document.getElementById('regKo').value = '나는 내일 체육관에서 남동생과 배드민턴을 칠 거야.';
+    }
+
+    function autoSplitChunks(sentence) {
+      if (sentence.includes('/')) {
+        return sentence.split('/').map(s => s.trim()).filter(Boolean);
+      }
+      const words = sentence.trim().split(/\s+/);
+      if (words.length <= 4) return [sentence.trim()];
+      const size = Math.ceil(words.length / Math.min(4, Math.ceil(words.length / 3)));
+      const res = [];
+      for (let i = 0; i < words.length; i += size) {
+        res.push(words.slice(i, i + size).join(' '));
+      }
+      return res;
+    }
+
+    function addCustomSelenaSentence() {
+      const unit = document.getElementById('regUnit').value.trim() || '셀레나 복습';
+      const enRaw = document.getElementById('regEn').value.trim();
+      const ko = document.getElementById('regKo').value.trim();
+      if (!enRaw || !ko) {
+        showToast('영어 문장과 한글 해석을 모두 입력해 주세요!');
+        return;
+      }
+      const parts = autoSplitChunks(enRaw);
+      const roles = ['core', 'action', 'where', 'when'];
+      const chunks = parts.map((txt, i) => ({
+        text: txt,
+        role: roles[i % roles.length],
+        ko: `청크 ${i + 1}`
+      }));
+      STATE.customSelena.unshift({
+        id: 'sc-' + Date.now(),
+        level: 'custom',
+        unit,
+        ko,
+        chunks,
+        roleplayPrompt: 'Can you say today’s Selena sentence in English?',
+        roleplayKo: '오늘 등록한 셀레나 문장을 멋지게 말해볼까?',
+        blankIdx: Math.max(0, chunks.length - 1),
+        distractors: ['at the park', 'every weekend', 'with my friends']
+      });
+      saveState();
+      SFX.correct();
+      showToast('✅ 셀레나 복습 문장이 추가되었어요!');
+      renderApp();
+    }
+
+    function deleteCustomSelena(idx) {
+      STATE.customSelena.splice(idx, 1);
+      saveState();
+      renderApp();
+    }
+
+    function resetAllProgress() {
+      if (!confirm('모든 학습 기록과 별을 초기화할까요?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      STATE = loadState();
+      VIEW.hanjaGrade = STATE.targetGrade;
+      showToast('학습 기록이 초기화되었습니다.');
+      renderApp();
+    }
+
+    function encodeSharePayload(items) {
+      const compact = items.map(s => ({
+        u: s.unit,
+        k: s.ko,
+        c: s.chunks.map(ch => ch.text)
+      }));
+      const json = JSON.stringify(compact);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSharePayload(code) {
+      let raw = (code || '').trim();
+      if (raw.includes('share=')) {
+        const m = raw.match(/[?&]share=([^&#]+)/);
+        if (m) raw = decodeURIComponent(m[1]);
+      }
+      raw = raw.replace(/-/g, '+').replace(/_/g, '/');
+      while (raw.length % 4) raw += '=';
+      const bin = atob(raw);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      const json = new TextDecoder().decode(bytes);
+      const arr = JSON.parse(json);
+      if (!Array.isArray(arr)) throw new Error('Invalid format');
+      const roles = ['core', 'action', 'where', 'when'];
+      return arr.map((it, idx) => {
+        const chunks = (it.c || []).map((txt, i) => ({
+          text: String(txt),
+          role: roles[i % roles.length],
+          ko: `청크 ${i + 1}`
+        }));
+        return {
+          id: 'sc-imp-' + Date.now() + '-' + idx,
+          level: 'custom',
+          unit: String(it.u || '셀레나 복습'),
+          ko: String(it.k || ''),
+          chunks,
+          roleplayPrompt: 'Can you say today’s Selena sentence in English?',
+          roleplayKo: '전달받은 셀레나 복습 문장을 영어로 말해볼까?',
+          blankIdx: Math.max(0, chunks.length - 1),
+          distractors: ['at the park', 'every weekend', 'with my friends']
+        };
+      });
+    }
+
+    function mergeImportedSelena(imported) {
+      const existingKeys = new Set(STATE.customSelena.map(s => s.chunks.map(c => c.text).join(' ').toLowerCase()));
+      let added = 0;
+      imported.forEach(item => {
+        const key = item.chunks.map(c => c.text).join(' ').toLowerCase();
+        if (key && !existingKeys.has(key)) {
+          STATE.customSelena.unshift(item);
+          existingKeys.add(key);
+          added++;
+        }
+      });
+      saveState();
+      return added;
+    }
+
+    function copyTextFallback(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          SFX.correct();
+          showToast(okMsg);
+        }).catch(() => {
+          window.prompt('아래 내용을 복사해서 카톡으로 보내주세요:', text);
+        });
+      } else {
+        window.prompt('아래 내용을 복사해서 카톡으로 보내주세요:', text);
+      }
+    }
+
+    function copySelenaShareLink() {
+      if (!STATE.customSelena.length) { showToast('먼저 공유할 복습 문장을 등록해 주세요!'); return; }
+      const code = encodeSharePayload(STATE.customSelena);
+      const base = window.location.origin + window.location.pathname;
+      copyTextFallback(`${base}?share=${encodeURIComponent(code)}`, '🔗 카톡 공유 링크가 복사되었어요! 태블릿에서 눌러주세요.');
+    }
+
+    function copySelenaShareCode() {
+      if (!STATE.customSelena.length) { showToast('먼저 공유할 복습 문장을 등록해 주세요!'); return; }
+      const code = encodeSharePayload(STATE.customSelena);
+      copyTextFallback(code, '📋 공유 코드가 복사되었어요!');
+    }
+
+    function importSelenaShareFromInput() {
+      const inp = document.getElementById('importShareCodeInput');
+      if (!inp || !inp.value.trim()) { showToast('공유 코드나 링크를 붙여넣어 주세요!'); return; }
+      try {
+        const items = decodeSharePayload(inp.value.trim());
+        const added = mergeImportedSelena(items);
+        SFX.fanfare();
+        launchConfetti();
+        showToast(added > 0 ? `📥 셀레나 복습 ${added}문장을 불러왔어요!` : '이미 모두 등록되어 있는 문장이에요!');
+        renderApp();
+      } catch {
+        SFX.wrong();
+        showToast('공유 코드 형식이 올바르지 않아요. 다시 확인해 주세요!');
+      }
+    }
+
+    function checkUrlShareImport() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const share = params.get('share');
+        if (!share) return;
+        const items = decodeSharePayload(share);
+        const added = mergeImportedSelena(items);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        setTimeout(() => {
+          showToast(added > 0 ? `📥 엄마·아빠가 보낸 셀레나 복습 ${added}문장을 불러왔어요!` : '📥 셀레나 복습 세트를 확인했어요!');
+        }, 400);
+      } catch {}
+    }
+
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Theme change listener for Canvas redraw safety
+    window.addEventListener('themechange', () => {
+      if (VIEW.screen === 'hanja' && VIEW.hanjaTab === 'write') initHanjaCanvas();
+    });
+
+    // Boot App
+    checkUrlShareImport();
+    renderApp();
+  </script>
+</body>
+</html>
