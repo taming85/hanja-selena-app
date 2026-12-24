@@ -1,16 +1,17 @@
-const CACHE_NAME = 'hanja-selena-v1';
-const ASSETS = [
+const CACHE_NAME = 'hanja-selena-app-v1.1.0';
+const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon.svg',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
   );
 });
 
@@ -23,14 +24,25 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Never cache external requests, version.json, or manifest.json (matches hatchuping-edu)
+  if (url.origin !== self.location.origin || url.pathname.endsWith('version.json') || url.pathname.endsWith('manifest.json')) {
+    return;
+  }
+
+  // Network-First strategy: always gets newest update automatically when online, offline fallback when disconnected!
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+        }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
   );
 });

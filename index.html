@@ -2,26 +2,59 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>한영 탐험대 — 초등 한자(1~8급) & 셀레나 영어 복습</title>
   <meta name="description" content="초등학생 맞춤 한자(1~8급, 5급 목표) & 삼성영어 셀레나 문장 확장 복습 PWA 앱" />
   <meta name="theme-color" content="#3B82F6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="한영 탐험대" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=1.1.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 0;
+      padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) 0;
       font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
       background: #F2F7FF;
       color: #1E293B;
       min-height: 100vh;
+    }
+
+    /* Hatchuping-style PWA Install Banner & OTA Update Toast */
+    .pwa-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+      border: 2px solid #93C5FD;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    }
+    .update-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 24px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563EB, #4F46E5);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.35);
     }
 
     /* 3D Jelly Tactile Buttons */
@@ -212,6 +245,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Android / Galaxy Tab Back-Button Confirm Modal Root -->
+  <div id="backConfirmRoot" class="hidden"></div>
 
   <script>
     /* ============================================================
@@ -896,7 +932,17 @@
       const wrongTotal = STATE.wrongHanjaIds.length + STATE.wrongSelenaIds.length;
       const totalFruits = Math.min(6, Math.floor((STATE.collectedHanja.length + STATE.collectedSelena.length) / 2));
 
+      const installBannerHTML = (!installBannerDismissed && !isStandalonePWA()) ? `
+        <div class="pwa-banner" id="pwaInstallBanner">
+          <span class="text-xs sm:text-sm font-extrabold text-blue-900">📲 홈 화면에 <b>앱 설치</b>하면 전체화면으로 편해요!</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button class="jelly jelly-blue px-3 py-1.5 text-xs font-black" onclick="triggerPwaInstall()">📲 앱 설치</button>
+            <button class="px-2.5 py-1.5 rounded-xl bg-white border border-blue-200 text-xs font-extrabold text-slate-500" onclick="installBannerDismissed=true; renderApp();" aria-label="닫기">✕</button>
+          </div>
+        </div>` : '';
+
       return `
+        ${installBannerHTML}
         <!-- Illustrated Adventure Island Banner -->
         <section class="relative overflow-hidden rounded-3xl border-2 border-sky-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 p-4 sm:p-6 shadow-md">
           <!-- Decorative clouds & sun -->
@@ -2706,6 +2752,23 @@
               <input type="range" min="0.7" max="1.1" step="0.05" value="${STATE.ttsRate}" oninput="STATE.ttsRate=Number(this.value); saveState(); renderApp();" class="w-full accent-blue-600" />
             </div>
 
+            <!-- Hatchuping-style PWA App Install & OTA Auto-Update Panel -->
+            <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-black text-sky-900">📲 앱 설치 & 자동 업데이트 (v${APP_VERSION})</div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${isStandalonePWA() ? 'bg-emerald-100 text-emerald-800' : 'bg-white text-sky-800 border border-sky-200'}">
+                  ${isStandalonePWA() ? '✅ 앱 모드' : '🌐 브라우저'}
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnPwaInstall" onclick="triggerPwaInstall()" class="jelly ${deferredInstallPrompt ? 'jelly-blue' : 'jelly-white'} px-3.5 py-2 text-xs font-black">📲 홈 화면에 앱 설치</button>
+                <button id="btnCheckUpdate" onclick="checkAndApplyUpdate(true)" class="jelly jelly-white px-3.5 py-2 text-xs font-extrabold">🔄 최신 버전 업데이트</button>
+              </div>
+              <div id="pwaStatusMsg" class="text-xs font-bold text-sky-900/80 leading-relaxed">
+                ${pwaStatusText || '💡 업데이트 시에도 아이의 별·한자 카드·셀레나 복습 문장·학습 기록은 100% 그대로 유지됩니다!'}
+              </div>
+            </div>
+
             <div class="pt-3 border-t border-slate-200 flex justify-end">
               <button onclick="resetAllProgress()" class="px-4 py-2 rounded-xl bg-rose-100 text-rose-800 text-xs font-extrabold hover:bg-rose-200">학습 기록 초기화</button>
             </div>
@@ -2901,10 +2964,283 @@
       } catch {}
     }
 
-    // Register PWA Service Worker
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    /* ============================================================
+       14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
+           (Identical architecture to hatchuping-edu)
+       ============================================================ */
+    const APP_VERSION = '1.1.0';
+    let deferredInstallPrompt = null;
+    let installBannerDismissed = false;
+    let pwaStatusText = '';
+
+    function isStandalonePWA() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+
+    function setPwaStatus(msg) {
+      pwaStatusText = msg;
+      const el = document.getElementById('pwaStatusMsg');
+      if (el) el.textContent = msg;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (VIEW.screen === 'home' || VIEW.screen === 'parent') renderApp();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      setPwaStatus('✅ 홈 화면에 앱 설치가 완료되었어요! 이제 앱 아이콘으로 전체화면 실행이 가능합니다!');
+      showToast('🎉 한영 탐험대 앱 설치 완료!');
+      if (VIEW.screen === 'home' || VIEW.screen === 'parent') renderApp();
+    });
+
+    async function triggerPwaInstall() {
+      SFX.pop();
+      if (isStandalonePWA()) {
+        setPwaStatus('✅ 이미 앱 모드(전체화면)로 설치되어 실행 중이에요!');
+        showToast('✅ 이미 앱 모드로 실행 중이에요!');
+        return;
+      }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice.catch(() => ({}));
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          setPwaStatus('🎉 앱 설치를 시작했어요! 잠시 후 태블릿·스마트폰 홈 화면에 한영 탐험대 아이콘이 생깁니다!');
+          showToast('🎉 앱 설치를 시작했어요!');
+        } else {
+          setPwaStatus('💡 언제든 [📲 홈 화면에 앱 설치]를 다시 눌러 설치할 수 있어요.');
+        }
+        renderApp();
+        return;
+      }
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const guide = isIOS
+        ? '📱 아이폰·아이패드 설치 방법: Safari 하단 [공유 □↑] 버튼 → [홈 화면에 추가]를 눌러주세요!'
+        : '📱 갤럭시탭·안드로이드 설치 방법: 크롬/삼성 인터넷 우측 상단 [⋮ 메뉴] → [앱 설치] 또는 [홈 화면에 추가]를 눌러주세요!';
+      setPwaStatus(guide);
+      showToast(guide);
+    }
+
+    function showUpdateToast(newVer, notes = '') {
+      let el = document.getElementById('updateToastEl');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'updateToastEl';
+        el.className = 'update-toast';
+        document.body.appendChild(el);
+      }
+      el.innerHTML = `
+        <span>✨ 새 버전(v${newVer}) 준비 완료!${notes ? ' ' + notes : ''}</span>
+        <button class="px-3 py-1 rounded-full bg-white text-blue-700 font-black text-xs shrink-0 shadow-sm" onclick="applySoftUpdateReload()">지금 업데이트</button>
+      `;
+    }
+
+    async function applySoftUpdateReload() {
+      SFX.sparkle();
+      try { saveState(); } catch (e) {}
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+      } catch (e) {}
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', String(Date.now()));
+      window.location.replace(url.toString());
+    }
+
+    async function checkAndApplyUpdate(manual = false) {
+      if (manual) setPwaStatus('🔍 최신 버전을 확인하고 있어요...');
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        if (manual) setPwaStatus(`📱 현재 로컬/미리보기 버전 v${APP_VERSION} 실행 중입니다. 웹(HTTPS)에서 열면 원터치 자동 업데이트가 동작해요!`);
+        return;
+      }
+      try {
+        const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('no version');
+        const info = await res.json();
+        if (info && info.version && info.version !== APP_VERSION) {
+          if (manual) {
+            setPwaStatus(`✨ 새 버전 v${info.version}을 발견했어요! 지금 업데이트합니다...`);
+            setTimeout(applySoftUpdateReload, 600);
+          } else {
+            showUpdateToast(info.version, info.shortNote || '');
+          }
+        } else if (manual) {
+          setPwaStatus(`✅ 이미 최신 버전(v${APP_VERSION})을 사용 중이에요!`);
+          showToast(`✅ 이미 최신 버전(v${APP_VERSION})이에요!`);
+        }
+      } catch (e) {
+        if (manual) {
+          setPwaStatus(`🔄 캐시를 새로고침하고 최신 상태로 다시 불러옵니다 (v${APP_VERSION})...`);
+          setTimeout(applySoftUpdateReload, 500);
+        }
+      }
+    }
+
+    function initServiceWorkerAndUpdates() {
+      const canUseSW = (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+      if (!canUseSW) return;
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateToast('최신', '터치 한 번으로 적용!');
+              }
+            });
+          });
+        }).catch(() => {});
+      }
+      setTimeout(() => checkAndApplyUpdate(false), 2500);
+    }
+
+    /* ============================================================
+       15. ANDROID / GALAXY TAB BACK-BUTTON CONFIRMATION GUARD
+           (Touch-safe 2-level zero-poison guard from hatchuping-edu)
+       ============================================================ */
+    let allowAppExit = false;
+    let guardLevel = 0; // 0 = base, 1 = cushion, 2 = top guard
+    let guardSeq = 0;
+
+    function hasTransientActivation() {
+      if (typeof navigator !== 'undefined' && navigator.userActivation) {
+        return !!navigator.userActivation.isActive;
+      }
+      return true;
+    }
+
+    function armBackGuardFromGesture(force = false) {
+      if (allowAppExit) return;
+      if (!force && isBackConfirmOpen()) return;
+      if (!hasTransientActivation()) return;
+      try {
+        while (guardLevel < 2) {
+          guardSeq += 1;
+          guardLevel += 1;
+          history.pushState(
+            { hyGuard: 'armed', level: guardLevel, seq: guardSeq },
+            '',
+            '#hy' + guardLevel + '-' + guardSeq
+          );
+        }
+      } catch (e) {}
+    }
+
+    function isParentGateOpen() {
+      const m = document.getElementById('parentGateModal');
+      return !!(m && !m.classList.contains('hidden'));
+    }
+
+    function isBackConfirmOpen() {
+      const b = document.getElementById('backConfirmRoot');
+      return !!(b && !b.classList.contains('hidden'));
+    }
+
+    function closeBackConfirm() {
+      const root = document.getElementById('backConfirmRoot');
+      if (root) {
+        root.classList.add('hidden');
+        root.innerHTML = '';
+      }
+      armBackGuardFromGesture(true);
+    }
+
+    function openBackConfirmModal() {
+      const root = document.getElementById('backConfirmRoot');
+      if (!root) return;
+      SFX.pop();
+
+      let title = '🔙 이전으로 돌아가시겠습니까?';
+      let desc = '모험 맵 화면으로 돌아갈까요?';
+      let yesLabel = '예 (돌아가기)';
+      let targetAction = 'home';
+
+      if (isParentGateOpen()) {
+        desc = '열려 있는 엄마·아빠 확인 창을 닫을까요?';
+        targetAction = 'closeGate';
+      } else if (VIEW.screen !== 'home') {
+        desc = '지금 화면을 멈추고 모험 맵으로 돌아갈까요?';
+        targetAction = 'home';
+      } else {
+        title = '🧭 어플을 끄시겠습니까?';
+        desc = '한영 탐험대 어플에서 나가시겠습니까?';
+        yesLabel = '예 (어플 끄기)';
+        targetAction = 'exitApp';
+      }
+
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeBackConfirm()">
+          <div class="kid-card max-w-sm w-full p-6 text-center space-y-3 bg-white">
+            <div class="text-xl font-black text-blue-700">${title}</div>
+            <div class="flex justify-center">${renderMascotSVG('idle', 104)}</div>
+            <p class="text-sm font-bold text-slate-700 leading-relaxed">${desc}</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <button class="jelly jelly-blue py-3 text-sm font-black" onclick="confirmGoBack('${targetAction}')">${yesLabel}</button>
+              <button class="jelly jelly-white py-3 text-sm font-extrabold" onclick="closeBackConfirm()">아니요</button>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden');
+    }
+
+    function confirmGoBack(action) {
+      SFX.pop();
+      const root = document.getElementById('backConfirmRoot');
+      if (root) { root.classList.add('hidden'); root.innerHTML = ''; }
+
+      if (action === 'closeGate') {
+        closeParentGate();
+        armBackGuardFromGesture(true);
+      } else if (action === 'home') {
+        navigate('home');
+        armBackGuardFromGesture(true);
+      } else if (action === 'exitApp') {
+        allowAppExit = true;
+        const stepsBack = Math.max(1, guardLevel + 1);
+        try {
+          history.go(-stepsBack);
+          setTimeout(() => { try { window.close(); } catch (e) {} }, 250);
+        } catch (e) {}
+      }
+    }
+
+    function initBackButtonGuard() {
+      try {
+        const cleanUrl = location.pathname + location.search;
+        history.replaceState({ hyGuard: 'base', level: 0, seq: 0 }, '', cleanUrl);
+      } catch (e) {}
+      guardLevel = 0;
+
+      const onActivatedGesture = () => armBackGuardFromGesture(false);
+      window.addEventListener('click', onActivatedGesture, { capture: true, passive: true });
+      window.addEventListener('touchend', onActivatedGesture, { capture: true, passive: true });
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerType !== 'mouse') armBackGuardFromGesture(false);
+      }, { capture: true, passive: true });
+      window.addEventListener('keydown', onActivatedGesture, { capture: true, passive: true });
+
+      window.addEventListener('popstate', (ev) => {
+        if (allowAppExit) return;
+        const st = ev.state;
+        const newLevel = (st && typeof st.level === 'number') ? st.level : 0;
+        const wasBack = newLevel < guardLevel;
+        guardLevel = newLevel;
+        if (!wasBack && st && st.hyGuard === 'armed' && newLevel >= 2) return;
+
+        if (!isBackConfirmOpen()) {
+          openBackConfirmModal();
+        }
       });
     }
 
@@ -2915,6 +3251,8 @@
 
     // Boot App
     checkUrlShareImport();
+    initBackButtonGuard();
+    initServiceWorkerAndUpdates();
     renderApp();
   </script>
 </body>

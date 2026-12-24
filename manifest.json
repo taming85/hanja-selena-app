@@ -1,13 +1,15 @@
 {
+  "id": "./",
   "name": "한영 탐험대 — 초등 한자 & 셀레나 영어 복습",
   "short_name": "한영 탐험대",
-  "description": "초등학생 맞춤 한자(1~8급, 5급 목표) & 삼성영어 셀레나 문장 확장 복습 앱",
-  "start_url": "./",
+  "description": "초등학생 맞춤 한자(1~8급, 5급 목표) & 삼성영어 셀레나 문장 확장 복습 PWA 앱",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#F2F7FF",
   "theme_color": "#3B82F6",
+  "lang": "ko-KR",
+  "categories": ["education", "kids", "games"],
   "icons": [
     {
       "src": "./icons/icon-192.png",
@@ -20,11 +22,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "./icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
     }
   ]
 }
