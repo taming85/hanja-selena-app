@@ -4,126 +4,258 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>한영 탐험대 — 초등 한자(1~8급) & 셀레나 영어 복습</title>
-  <meta name="description" content="초등학생 맞춤 한자(1~8급, 5급 목표) & 삼성영어 셀레나 문장 확장 복습 PWA 앱" />
-  <meta name="theme-color" content="#3B82F6" />
+  <title>한영 스터디 — 한자(1~8급) & 셀레나 영어 복습</title>
+  <meta name="description" content="한자능력검정 8급~1급 & 삼성영어 셀레나 문장 확장 복습 PWA 앱 (초등 고학년~중학생)" />
+  <meta name="theme-color" content="#0F172A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="한영 탐험대" />
-  <link rel="manifest" href="./manifest.json?v=1.1.0" />
+  <meta name="apple-mobile-web-app-title" content="한영 스터디" />
+  <link rel="manifest" href="./manifest.json?v=1.2.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root {
+      --bg: #F3F4F9;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --brand: #4F46E5;
+      --navy: #0F172A;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--navy); }
     body {
       margin: 0;
-      padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) 0;
+      padding: 0 0 env(safe-area-inset-bottom, 0px) 0;
       font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
-      background: #F2F7FF;
-      color: #1E293B;
+      background: var(--bg);
+      color: var(--ink);
       min-height: 100vh;
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
 
-    /* Hatchuping-style PWA Install Banner & OTA Update Toast */
+    /* ===== App header (dark) ===== */
+    .app-header {
+      background: var(--navy);
+      color: #fff;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+    }
+    .logo-mark {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #6366F1, #0EA5E9);
+      color: #fff; font-weight: 900; font-size: 17px; letter-spacing: -0.04em;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-mark span { font-size: 13px; margin-left: 1px; opacity: .9; }
+    .hchip {
+      display: flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 999px;
+      background: rgba(255,255,255,.1); color: #fff;
+      font-weight: 800; font-size: 12px;
+    }
+    .hbtn {
+      width: 34px; height: 34px; border-radius: 999px;
+      background: rgba(255,255,255,.1); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hbtn:hover, .hchip:hover { background: rgba(255,255,255,.18); }
+
+    /* ===== Bottom nav ===== */
+    .app-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: rgba(255,255,255,.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .nav-item {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 7px 4px; border-radius: 14px;
+      font-size: 11px; font-weight: 800; color: #94A3B8;
+      transition: color .15s, background .15s;
+    }
+    .nav-item.on { color: var(--brand); background: #EEF2FF; }
+
+    /* ===== PWA install banner & OTA toast ===== */
     .pwa-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
-      border: 2px solid #93C5FD;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 16px;
+      background: #EEF2FF; border: 1px solid #C7D2FE;
     }
     .update-toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%);
-      z-index: 60;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      max-width: calc(100vw - 24px);
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #2563EB, #4F46E5);
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 800;
-      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.35);
+      position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%); z-index: 60;
+      display: flex; align-items: center; gap: 10px;
+      max-width: calc(100vw - 24px); padding: 10px 16px; border-radius: 999px;
+      background: linear-gradient(135deg, #4F46E5, #0EA5E9); color: #fff;
+      font-size: 13px; font-weight: 800; box-shadow: 0 10px 28px rgba(79, 70, 229, 0.35);
     }
 
-    /* 3D Jelly Tactile Buttons */
+    /* ===== Buttons (flat, modern) ===== */
     .jelly {
-      border-radius: 18px;
-      border-bottom-width: 5px;
-      border-bottom-style: solid;
-      transition: transform 0.08s ease, border-bottom-width 0.08s ease, filter 0.15s ease;
-      cursor: pointer;
-      user-select: none;
+      border-radius: 14px; border: 0;
+      box-shadow: 0 1px 2px rgba(15,23,42,.12), 0 4px 10px rgba(15,23,42,.08);
+      transition: transform .08s ease, filter .15s ease, box-shadow .15s ease;
+      cursor: pointer; user-select: none;
     }
-    .jelly:hover { filter: brightness(1.03); }
-    .jelly:active {
-      transform: translateY(3px);
-      border-bottom-width: 2px;
-    }
-    .jelly-blue { background: #3B82F6; border-bottom-color: #1D4ED8; color: #FFFFFF; }
-    .jelly-amber { background: #F59E0B; border-bottom-color: #B45309; color: #FFFFFF; }
-    .jelly-emerald { background: #10B981; border-bottom-color: #047857; color: #FFFFFF; }
-    .jelly-rose { background: #F43F5E; border-bottom-color: #BE123C; color: #FFFFFF; }
-    .jelly-indigo { background: #6366F1; border-bottom-color: #4338CA; color: #FFFFFF; }
-    .jelly-white { background: #FFFFFF; border: 2px solid #CBD5E1; border-bottom-width: 5px; border-bottom-color: #94A3B8; color: #1E293B; }
+    .jelly:hover { filter: brightness(1.05); }
+    .jelly:active { transform: translateY(1px) scale(.99); box-shadow: 0 1px 2px rgba(15,23,42,.15); }
+    .jelly-blue { background: #4F46E5; color: #fff; }
+    .jelly-amber { background: #D97706; color: #fff; }
+    .jelly-emerald { background: #059669; color: #fff; }
+    .jelly-rose { background: #E11D48; color: #fff; }
+    .jelly-indigo { background: #4338CA; color: #fff; }
+    .jelly-white { background: #fff; border: 1px solid #CBD5E1; color: #1E293B; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
 
-    /* Kid Surface Cards */
+    /* ===== Surface cards ===== */
     .kid-card {
-      background: #FFFFFF;
-      border: 2px solid #DCE7F7;
-      border-radius: 24px;
-      box-shadow: 0 6px 20px rgba(30, 64, 175, 0.06);
+      background: #fff; border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: 0 1px 3px rgba(15,23,42,.05), 0 8px 24px rgba(15,23,42,.04);
     }
 
-    /* Chunk Role Pill Colors (Selena Method) */
-    .chunk-core { background: #DBEAFE; color: #1E40AF; border: 2px solid #93C5FD; border-bottom-width: 4px; border-bottom-color: #60A5FA; }
-    .chunk-action { background: #D1FAE5; color: #065F46; border: 2px solid #6EE7B7; border-bottom-width: 4px; border-bottom-color: #34D399; }
-    .chunk-where { background: #FEF3C7; color: #92400E; border: 2px solid #FCD34D; border-bottom-width: 4px; border-bottom-color: #F59E0B; }
-    .chunk-when { background: #F3E8FF; color: #6B21A8; border: 2px solid #D8B4FE; border-bottom-width: 4px; border-bottom-color: #A855F7; }
+    /* ===== Chunk role pills (Selena) ===== */
+    .chunk-core { background: #E0E7FF; color: #3730A3; border: 1px solid #A5B4FC; }
+    .chunk-action { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
+    .chunk-where { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+    .chunk-when { background: #F3E8FF; color: #6B21A8; border: 1px solid #D8B4FE; }
 
-    /* Flip Cards for Magic Binder */
+    /* ===== Common nav bits ===== */
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 8px 12px 8px 8px; border-radius: 12px;
+      background: #fff; border: 1px solid #CBD5E1; color: #334155;
+      font-weight: 800; font-size: 13px;
+    }
+    .count-chip, .unit-chip {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+    .count-chip { background: #E2E8F0; color: #475569; }
+    .unit-chip { background: #E0E7FF; color: #3730A3; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .grade-switch {
+      display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+      padding: 7px 10px; border-radius: 12px;
+      background: #FFF7ED; border: 1px solid #FDBA74; color: #9A3412; font-size: 12px;
+    }
+    .grade-switch b { font-size: 14px; font-weight: 900; }
+    .grade-switch span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; }
+    .grade-switch em { font-style: normal; font-weight: 800; background: #EA580C; color: #fff; border-radius: 8px; padding: 2px 7px; }
+
+    /* ===== Segmented tabs ===== */
+    .seg { display: grid; gap: 4px; background: #E3E6F0; padding: 4px; border-radius: 16px; }
+    .seg-btn {
+      padding: 10px 4px; border-radius: 12px; font-weight: 800; font-size: 13px;
+      color: #475569; transition: all .15s; line-height: 1.2; text-align: center;
+    }
+    .seg-btn.seg-sm { font-size: 12px; padding: 9px 2px; }
+    .seg-btn.on { background: #fff; color: #4338CA; box-shadow: 0 1px 3px rgba(15,23,42,.15); }
+    .seg-hanja .seg-btn.on { color: #B45309; }
+
+    /* ===== Home: dashboard ===== */
+    .dash {
+      border-radius: 22px; padding: 16px 16px 14px; color: #fff;
+      background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 60%, #0369A1 130%);
+      box-shadow: 0 10px 28px rgba(55,48,163,.25);
+    }
+    .dash-kicker { font-size: 11px; font-weight: 800; letter-spacing: .12em; opacity: .65; }
+    .dash-title { font-size: 20px; font-weight: 900; margin-top: 2px; }
+    .dash-chip { padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .dash-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; opacity: .95; margin-bottom: 6px; }
+    .dash-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; }
+    .dash-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FBBF24, #FB923C); }
+    .dash-bar.en i { background: linear-gradient(90deg, #38BDF8, #34D399); }
+
+    .section-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 900; color: #334155; padding: 0 2px;
+    }
+    .section-label small { font-weight: 700; color: var(--muted); font-size: 12px; }
+
+    /* ===== 2-column square card menu (hatchuping style) ===== */
+    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .menu-card {
+      position: relative; overflow: hidden; text-align: left; color: #fff;
+      aspect-ratio: 1 / 0.95; border-radius: 22px; padding: 14px; border: 0; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 6px 16px rgba(15,23,42,.14);
+      transition: transform .1s ease, filter .15s ease;
+    }
+    .menu-card:hover { filter: brightness(1.05); }
+    .menu-card:active { transform: scale(.97); }
+    .mc-glyph {
+      position: absolute; right: -4px; bottom: -18px; font-size: 104px; font-weight: 900; line-height: 1;
+      opacity: .17; pointer-events: none; user-select: none; letter-spacing: -0.06em;
+    }
+    .mc-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 20px;
+    }
+    .mc-bottom { display: flex; flex-direction: column; gap: 1px; position: relative; z-index: 1; }
+    .mc-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; opacity: .8; }
+    .mc-title { font-size: 19px; font-weight: 900; line-height: 1.2; }
+    .mc-sub { font-size: 12px; font-weight: 600; opacity: .88; }
+    .mc-badge {
+      position: absolute; top: 12px; right: 12px; min-width: 26px; height: 26px; padding: 0 8px;
+      border-radius: 999px; background: #fff; color: #0F172A; font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mc-h1 { background: linear-gradient(145deg, #F59E0B, #D97706); }
+    .mc-h2 { background: linear-gradient(145deg, #FB923C, #EA580C); }
+    .mc-h3 { background: linear-gradient(145deg, #FB7185, #E11D48); }
+    .mc-h4 { background: linear-gradient(145deg, #8B5CF6, #6D28D9); }
+    .mc-e1 { background: linear-gradient(145deg, #6366F1, #3730A3); }
+    .mc-e2 { background: linear-gradient(145deg, #0EA5E9, #0369A1); }
+    .mc-e3 { background: linear-gradient(145deg, #14B8A6, #0F766E); }
+    .mc-e4 { background: linear-gradient(145deg, #475569, #0F172A); }
+
+    @media (min-width: 720px) {
+      .menu-card { aspect-ratio: 1 / 0.72; padding: 18px; }
+      .mc-title { font-size: 22px; }
+    }
+
+    /* ===== Grade picker cards ===== */
+    .grade-card {
+      position: relative; text-align: left; border-radius: 22px; padding: 14px; cursor: pointer;
+      aspect-ratio: 1 / 0.95; display: flex; flex-direction: column; justify-content: space-between;
+      background: #fff; border: 1px solid var(--line);
+      box-shadow: 0 1px 3px rgba(15,23,42,.05), 0 8px 20px rgba(15,23,42,.05);
+      transition: transform .1s ease, border-color .15s;
+    }
+    .grade-card:active { transform: scale(.97); }
+    .grade-card.is-target { border: 2px solid #4F46E5; background: linear-gradient(160deg, #EEF2FF, #fff 60%); }
+    .grade-num { font-size: 44px; font-weight: 900; line-height: 1; color: #0F172A; letter-spacing: -0.04em; }
+    .grade-num small { font-size: 18px; margin-left: 2px; color: #64748B; }
+    .grade-desc { font-size: 13px; font-weight: 800; color: #334155; }
+    .grade-meta { font-size: 11.5px; font-weight: 700; color: #94A3B8; margin: 2px 0 8px; }
+    .grade-bar { height: 6px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+    .grade-bar i { display: block; height: 100%; background: linear-gradient(90deg, #6366F1, #0EA5E9); border-radius: 999px; }
+    .chip-on, .chip-ok { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 9px; }
+    .chip-on { background: #4F46E5; color: #fff; }
+    .chip-ok { background: #FEF3C7; color: #92400E; }
+    @media (min-width: 720px) { .grade-card { aspect-ratio: 1 / 0.68; } }
+
+    /* ===== Flip cards (collection) ===== */
     .flip-card { perspective: 900px; cursor: pointer; }
     .flip-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-style: preserve-3d;
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d;
     }
     .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
-    .flip-front, .flip-back {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      border-radius: 20px;
-    }
+    .flip-front, .flip-back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 18px; }
     .flip-back { transform: rotateY(180deg); }
 
-    /* Mascot & Mic Animations */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
+    /* ===== Animations ===== */
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
     @keyframes bounceHappy {
       0%, 100% { transform: translateY(0) scale(1); }
-      35% { transform: translateY(-14px) scale(1.06); }
-      70% { transform: translateY(-4px) scale(0.98); }
+      35% { transform: translateY(-10px) scale(1.05); }
+      70% { transform: translateY(-3px) scale(0.99); }
     }
-    @keyframes micPulse {
-      0% { transform: scale(1); opacity: 0.75; }
-      100% { transform: scale(1.55); opacity: 0; }
-    }
+    @keyframes micPulse { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(1.55); opacity: 0; } }
     @keyframes confettiFall {
       0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
       100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
@@ -131,39 +263,25 @@
     .mascot-float { animation: floatSlow 3.2s ease-in-out infinite; }
     .mascot-happy { animation: bounceHappy 0.65s ease-in-out 2; }
     .mic-ring {
-      position: absolute;
-      inset: -6px;
-      border-radius: 999px;
-      border: 4px solid #F43F5E;
-      animation: micPulse 1.3s cubic-bezier(0, 0, 0.2, 1) infinite;
-      pointer-events: none;
+      position: absolute; inset: -6px; border-radius: 999px; border: 3px solid #F43F5E;
+      animation: micPulse 1.3s cubic-bezier(0, 0, 0.2, 1) infinite; pointer-events: none;
     }
 
-    /* Hide Scrollbars cleanly for horizontal pill bars */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Hanja Stroke Canvas */
+    /* ===== Hanja stroke canvas ===== */
     #hanjaCanvas {
-      touch-action: none;
-      cursor: crosshair;
-      border-radius: 20px;
-      background: #FFFDF7;
-      border: 3px solid #F59E0B;
-      box-shadow: inset 0 2px 10px rgba(180, 83, 9, 0.08);
+      touch-action: none; cursor: crosshair; border-radius: 18px; background: #FFFDF7;
+      border: 2px solid #F59E0B; box-shadow: inset 0 2px 10px rgba(180, 83, 9, 0.08);
     }
 
-    /* Speech Bubble Pointer */
+    /* ===== Speech bubble pointer ===== */
     .speech-bubble::after {
-      content: "";
-      position: absolute;
-      bottom: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 10px 10px 0 10px;
-      border-style: solid;
-      border-color: #FFFFFF transparent transparent transparent;
+      content: ""; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+      border-width: 10px 10px 0 10px; border-style: solid; border-color: #FFFFFF transparent transparent transparent;
     }
+
   </style>
 </head>
 <body class="antialiased">
@@ -175,32 +293,30 @@
     <div id="toastMsg" class="px-5 py-2.5 rounded-full bg-slate-900 text-white font-bold text-sm shadow-xl flex items-center gap-2 whitespace-nowrap"></div>
   </div>
 
-  <!-- Main App Shell -->
-  <div class="max-w-4xl mx-auto min-h-screen flex flex-col pb-24 sm:pb-24">
+    <!-- Main App Shell -->
+  <div class="max-w-3xl mx-auto min-h-screen flex flex-col pb-32 sm:pb-32">
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-[#F2F7FF]/95 backdrop-blur border-b-2 border-[#DCE7F7] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+    <header class="app-header sticky top-0 z-30 px-3 sm:px-5 pb-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button onclick="navigate('home')" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">
-          🧭
-        </button>
+        <button onclick="navigate('home')" class="logo-mark" aria-label="홈">漢<span>A</span></button>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight truncate">한영 탐험대</h1>
-          <p id="headerSubtitle" class="text-xs font-semibold text-slate-500 truncate">초4 맞춤 · 한자 5급 & 셀레나 확장</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">한영 스터디</h1>
+          <p id="headerSubtitle" class="text-xs font-semibold text-slate-400 truncate">한자 5급 · 셀레나 문장 확장</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="px-2.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-xs sm:text-sm flex items-center gap-1" title="모은 별">
-          <span>⭐</span><span id="starCount">0</span>
+        <div class="hchip" title="모은 별">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="1.5" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span id="starCount">0</span>
         </div>
-        <div class="hidden sm:flex px-2.5 py-1.5 rounded-full bg-orange-100 border border-orange-300 text-orange-800 font-extrabold text-xs sm:text-sm items-center gap-1" title="연속 학습">
-          <span>🔥</span><span id="streakCount">1</span>일
+        <div class="hchip hidden sm:flex" title="연속 학습">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <span id="streakCount">1</span>일
         </div>
-        <button id="muteBtn" onclick="toggleSound()" class="w-9 h-9 rounded-full bg-white border-2 border-slate-200 flex items-center justify-center text-base hover:bg-slate-50" title="효과음 켜기/끄기">
-          🔊
-        </button>
-        <button onclick="openParentGate()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center gap-1 hover:bg-slate-700 shadow-sm">
-          <span>🔒</span><span class="hidden xs:inline sm:inline">엄마·아빠</span>
+        <button id="muteBtn" onclick="toggleSound()" class="hbtn" title="효과음 켜기/끄기"></button>
+        <button onclick="openParentGate()" class="hbtn" title="부모님 메뉴" aria-label="부모님 메뉴">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </button>
       </div>
     </header>
@@ -209,20 +325,24 @@
     <main id="appMain" class="flex-1 px-3 sm:px-5 pt-4 space-y-4"></main>
   </div>
 
-  <!-- Kid Mode Bottom Navigation (Max 3 Iconic Tabs) -->
-  <nav id="kidNav" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t-2 border-[#DCE7F7] px-3 py-2">
-    <div class="max-w-xl mx-auto grid grid-cols-3 gap-2">
-      <button id="nav-home" onclick="navigate('home')" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl font-extrabold text-xs transition-all">
-        <span class="text-2xl leading-none mb-0.5">🗺️</span>
-        <span>모험 맵</span>
+  <!-- Bottom Navigation (4 tabs) -->
+  <nav id="kidNav" class="app-nav">
+    <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
+      <button id="nav-home" onclick="navigate('home')" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>홈</span>
       </button>
-      <button id="nav-binder" onclick="navigate('binder')" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl font-extrabold text-xs transition-all">
-        <span class="text-2xl leading-none mb-0.5">🃏</span>
-        <span>보물 도감</span>
+      <button id="nav-grades" onclick="navigate('grades')" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
+        <span>급수 선택</span>
       </button>
-      <button id="nav-room" onclick="navigate('room')" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl font-extrabold text-xs transition-all">
-        <span class="text-2xl leading-none mb-0.5">🎒</span>
-        <span>캐릭터 방</span>
+      <button id="nav-binder" onclick="navigate('binder')" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="18" x="3" y="3" rx="2"/><path d="M17 7h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8"/></svg>
+        <span>카드 도감</span>
+      </button>
+      <button id="nav-room" onclick="navigate('room')" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>프로필</span>
       </button>
     </div>
   </nav>
@@ -774,8 +894,8 @@
       const mb = document.getElementById('muteBtn');
       if (sc) sc.textContent = STATE.stars;
       if (st) st.textContent = STATE.streak;
-      if (sub) sub.textContent = `초4 맞춤 · 한자 ${STATE.targetGrade}급 & 셀레나 문장 확장`;
-      if (mb) mb.textContent = STATE.soundOn ? '🔊' : '🔇';
+      if (sub) sub.textContent = `한자 ${STATE.targetGrade}급 · 셀레나 문장 확장`;
+      if (mb) mb.innerHTML = icon(STATE.soundOn ? 'volume' : 'volumeX', 18);
     }
 
     function toggleSound() {
@@ -856,7 +976,7 @@
        6. ROUTING & SCREEN CONTROLLERS
        ============================================================ */
     let VIEW = {
-      screen: 'home', // 'home' | 'hanja' | 'selena' | 'review' | 'binder' | 'room' | 'parent'
+      screen: 'home', // 'home' | 'grades' | 'hanja' | 'selena' | 'review' | 'binder' | 'room' | 'parent'
       // Hanja screen state
       hanjaGrade: STATE.targetGrade,
       hanjaTab: 'learn', // 'learn' | 'write' | 'quiz' | 'exam'
@@ -896,13 +1016,11 @@
     function updateNavHighlight() {
       const kidNav = document.getElementById('kidNav');
       kidNav.style.display = VIEW.screen === 'parent' ? 'none' : 'block';
-      ['home', 'binder', 'room'].forEach(tab => {
+      ['home', 'grades', 'binder', 'room'].forEach(tab => {
         const el = document.getElementById('nav-' + tab);
         if (!el) return;
         const active = VIEW.screen === tab || (tab === 'home' && ['hanja', 'selena', 'review'].includes(VIEW.screen));
-        el.className = `nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl font-extrabold text-xs transition-all ${
-          active ? 'bg-blue-100 text-blue-700 scale-[1.02]' : 'text-slate-500 hover:bg-slate-100'
-        }`;
+        el.className = 'nav-item' + (active ? ' on' : '');
       });
     }
 
@@ -916,6 +1034,7 @@
         if (VIEW.hanjaTab === 'write') setTimeout(initHanjaCanvas, 30);
       }
       else if (VIEW.screen === 'selena') main.innerHTML = renderSelenaScreen();
+      else if (VIEW.screen === 'grades') main.innerHTML = renderGradesScreen();
       else if (VIEW.screen === 'review') main.innerHTML = renderReviewScreen();
       else if (VIEW.screen === 'binder') main.innerHTML = renderBinderScreen();
       else if (VIEW.screen === 'room') main.innerHTML = renderRoomScreen();
@@ -923,146 +1042,171 @@
     }
 
     /* ============================================================
-       7. HOME SCREEN: ADVENTURE MAP & TODAY'S MISSION
+       7. HOME SCREEN: TODAY DASHBOARD & 2-COLUMN CARD MENU
        ============================================================ */
+    /* Minimal stroke icon set (lucide-style) */
+    function icon(name, size = 22, sw = 2) {
+      const P = {
+        mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
+        book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+        notebook: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9.5 12.5 5 5"/><path d="m14.5 12.5-5 5"/>',
+        chevronLeft: '<path d="m15 18-6-6 6-6"/>',
+        volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+        volumeX: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
+        award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+        pen: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+        puzzle: '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>'
+      };
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${P[name] || ''}</svg>`;
+    }
+
+    function menuCard(c) {
+      return `
+        <button onclick="${c.onclick}" class="menu-card ${c.cls}">
+          ${c.badge ? `<span class="mc-badge">${c.badge}</span>` : ''}
+          <span class="mc-glyph">${c.glyph || ''}</span>
+          <span class="mc-icon">${c.icon}</span>
+          <span class="mc-bottom">
+            <span class="mc-tag">${c.tag}</span>
+            <span class="mc-title">${c.title}</span>
+            <span class="mc-sub">${c.sub}</span>
+          </span>
+        </button>`;
+    }
+
+    /* Direct entry helpers used by home cards */
+    function openHanja(tab, grade) {
+      SFX.pop();
+      stopRecognition();
+      VIEW.screen = 'hanja';
+      VIEW.hanjaGrade = grade || STATE.targetGrade;
+      VIEW.hanjaTab = tab;
+      VIEW.hanjaIdx = 0;
+      VIEW.hanjaQuiz = null;
+      VIEW.hanjaExam = null;
+      if (tab === 'quiz') startHanjaQuiz();
+      if (tab === 'exam') startHanjaExam();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSelena(tab, level) {
+      SFX.pop();
+      stopRecognition();
+      VIEW.screen = 'selena';
+      VIEW.selenaLevel = level || 'expansion';
+      VIEW.selenaTab = tab;
+      VIEW.selenaIdx = 0;
+      VIEW.selenaStep = 3;
+      VIEW.selenaLastEval = null;
+      VIEW.selenaLastTranscript = '';
+      VIEW.selenaHintCount = 0;
+      VIEW.selenaBuildSelected = [];
+      VIEW.selenaQuizState = null;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function renderHomeScreen() {
       const hDone = STATE.todayHanjaDone.length;
       const sDone = STATE.todaySelenaDone.length;
       const goal = STATE.dailyGoal;
       const wrongTotal = STATE.wrongHanjaIds.length + STATE.wrongSelenaIds.length;
-      const totalFruits = Math.min(6, Math.floor((STATE.collectedHanja.length + STATE.collectedSelena.length) / 2));
+      const hPct = Math.min(100, Math.round((hDone / goal) * 100));
+      const sPct = Math.min(100, Math.round((sDone / goal) * 100));
+      const g = STATE.targetGrade;
 
       const installBannerHTML = (!installBannerDismissed && !isStandalonePWA()) ? `
         <div class="pwa-banner" id="pwaInstallBanner">
-          <span class="text-xs sm:text-sm font-extrabold text-blue-900">📲 홈 화면에 <b>앱 설치</b>하면 전체화면으로 편해요!</span>
+          <span class="text-xs sm:text-sm font-extrabold text-indigo-900">홈 화면에 <b>앱 설치</b>하면 전체화면으로 편하게 쓸 수 있어요</span>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button class="jelly jelly-blue px-3 py-1.5 text-xs font-black" onclick="triggerPwaInstall()">📲 앱 설치</button>
-            <button class="px-2.5 py-1.5 rounded-xl bg-white border border-blue-200 text-xs font-extrabold text-slate-500" onclick="installBannerDismissed=true; renderApp();" aria-label="닫기">✕</button>
+            <button class="jelly jelly-blue px-3 py-1.5 text-xs font-black" onclick="triggerPwaInstall()">앱 설치</button>
+            <button class="px-2.5 py-1.5 rounded-xl bg-white border border-indigo-200 text-xs font-extrabold text-slate-500" onclick="installBannerDismissed=true; renderApp();" aria-label="닫기">✕</button>
           </div>
         </div>` : '';
 
+      const hanjaCards = [
+        { onclick: "openHanja('learn')", cls: 'mc-h1', tag: `HANJA · ${g}급`, title: '한자 학습', sub: '훈음·단어·부수 보고 듣기', icon: '漢', glyph: '學' },
+        { onclick: "openHanja('write')", cls: 'mc-h2', tag: 'WRITING', title: '따라 쓰기', sub: '획순 가이드로 손글씨', icon: icon('pen', 22), glyph: '筆' },
+        { onclick: "openHanja('quiz')", cls: 'mc-h3', tag: 'QUIZ', title: '한자 퀴즈', sub: '훈음·단어 4지선다', icon: '?', glyph: '問' },
+        { onclick: "openHanja('exam')", cls: 'mc-h4', tag: 'MOCK EXAM', title: '모의고사', sub: `${g}급 8문항 실전`, icon: icon('award', 22), glyph: '試' }
+      ];
+      const englishCards = [
+        { onclick: "openSelena('look')", cls: 'mc-e1', tag: 'SELENA · CHUNK', title: '문장 확장', sub: '청크로 길게 늘려 보기', icon: icon('book', 22), glyph: 'Aa' },
+        { onclick: "openSelena('speak')", cls: 'mc-e2', tag: 'SPEAKING', title: '말하기', sub: '따라 말하고 점수 확인', icon: icon('mic', 22), glyph: 'Hi' },
+        { onclick: "openSelena('quiz')", cls: 'mc-e3', tag: 'CHUNK QUIZ', title: '청크 퀴즈', sub: '조립 · 듣기 · 빈칸', icon: icon('puzzle', 22), glyph: 'A+B' },
+        { onclick: "navigate('review')", cls: 'mc-e4', tag: 'REVIEW', title: '오답 노트', sub: wrongTotal > 0 ? '틀린 문제 다시 도전' : '오답이 없어요', icon: icon('notebook', 22), glyph: '✓', badge: wrongTotal > 0 ? wrongTotal : '' }
+      ];
+
       return `
         ${installBannerHTML}
-        <!-- Illustrated Adventure Island Banner -->
-        <section class="relative overflow-hidden rounded-3xl border-2 border-sky-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 p-4 sm:p-6 shadow-md">
-          <!-- Decorative clouds & sun -->
-          <div class="absolute top-3 right-5 text-3xl opacity-80 select-none">☀️</div>
-          <div class="absolute top-6 left-1/3 text-2xl opacity-60 select-none">☁️</div>
 
-          <div class="relative z-10 flex flex-col sm:flex-row items-center gap-4">
-            <div class="shrink-0 flex flex-col items-center">
-              ${renderMascotSVG(hDone >= goal && sDone >= goal ? 'happy' : 'idle', 124)}
-              <span class="mt-1 px-3 py-0.5 rounded-full bg-white/90 text-blue-800 text-xs font-extrabold shadow-sm">탐험 파트너 코코</span>
-            </div>
-            <div class="flex-1 text-center sm:text-left space-y-2">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-slate-800 text-xs font-extrabold shadow-sm">
-                <span>🎯 오늘의 탐험 목표</span>
-                <span class="text-blue-600">한자 ${Math.min(hDone, goal)}/${goal} · 영어 ${Math.min(sDone, goal)}/${goal}</span>
-              </div>
-              <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
-                오늘도 신나게 <span class="text-blue-700">${STATE.targetGrade}급 한자</span>랑<br class="sm:hidden" /> <span class="text-emerald-700">셀레나 영어</span> 모험을 떠날까?
-              </h2>
-              <!-- Adventure Growing Tree Badges -->
-              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
-                <div class="px-3 py-1.5 rounded-2xl bg-white/85 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-1.5">
-                  <span>🌳 성장 나무 열매</span>
-                  <span class="tracking-widest">${'🍎'.repeat(Math.max(1, totalFruits))}${'⚪'.repeat(Math.max(0, 6 - Math.max(1, totalFruits)))}</span>
-                </div>
-                <div class="px-3 py-1.5 rounded-2xl bg-white/85 border border-amber-200 text-xs font-bold text-amber-800">
-                  🏅 수집 카드 ${STATE.collectedHanja.length + STATE.collectedSelena.length}장
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Two Hero Quest Cards (One Clear Action Each) -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Hanja Quest -->
-          <div class="kid-card p-5 flex flex-col justify-between gap-4 bg-gradient-to-br from-white to-amber-50/70">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">한자능력검정 8급~1급</span>
-                <span class="text-xs font-extrabold text-amber-700">오늘 ${hDone}/${goal}자</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="w-14 h-14 rounded-2xl bg-amber-400 text-white font-black text-3xl flex items-center justify-center shadow-inner shrink-0">漢</div>
-                <div>
-                  <h3 class="text-xl font-black text-slate-900">한자 탐험대</h3>
-                  <p class="text-sm font-semibold text-slate-600">현재 <strong class="text-blue-700">${STATE.targetGrade}급</strong> · 보고·쓰고·퀴즈·모의고사</p>
-                </div>
-              </div>
-              <div class="w-full h-3 rounded-full bg-amber-100 overflow-hidden">
-                <div class="h-full bg-amber-500 rounded-full transition-all" style="width:${Math.min(100, Math.round((hDone / goal) * 100))}%"></div>
-              </div>
-            </div>
-            <button onclick="navigate('hanja', { hanjaGrade: STATE.targetGrade, hanjaTab: 'learn', hanjaIdx: 0 })" class="jelly jelly-amber w-full py-3.5 text-base font-black flex items-center justify-center gap-2">
-              <span>🚀</span><span>${STATE.targetGrade}급 한자 시작하기</span>
-            </button>
-          </div>
-
-          <!-- Selena English Quest -->
-          <div class="kid-card p-5 flex flex-col justify-between gap-4 bg-gradient-to-br from-white to-blue-50/70">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full bg-blue-100 border border-blue-300 text-blue-900 text-xs font-extrabold">삼성영어 셀레나 스타일</span>
-                <span class="text-xs font-extrabold text-blue-700">오늘 ${sDone}/${goal}문장</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="w-14 h-14 rounded-2xl bg-blue-500 text-white font-black text-2xl flex items-center justify-center shadow-inner shrink-0">🎤</div>
-                <div>
-                  <h3 class="text-xl font-black text-slate-900">셀레나 영어 극장</h3>
-                  <p class="text-sm font-semibold text-slate-600"><strong class="text-emerald-700">문장 확장</strong> · 보고·말하고·청크 퀴즈</p>
-                </div>
-              </div>
-              <div class="w-full h-3 rounded-full bg-blue-100 overflow-hidden">
-                <div class="h-full bg-blue-500 rounded-full transition-all" style="width:${Math.min(100, Math.round((sDone / goal) * 100))}%"></div>
-              </div>
-            </div>
-            <button onclick="navigate('selena', { selenaLevel: 'expansion', selenaTab: 'look', selenaIdx: 0, selenaStep: 3 })" class="jelly jelly-blue w-full py-3.5 text-base font-black flex items-center justify-center gap-2">
-              <span>🎙️</span><span>문장 확장 복습하기</span>
-            </button>
-          </div>
-        </section>
-
-        <!-- Revenge Treasure Chest (Wrong Answer Review) -->
-        <section class="kid-card p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 bg-gradient-to-r from-rose-50 via-white to-violet-50 border-rose-200">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white text-2xl flex items-center justify-center shadow shrink-0">🎁</div>
+        <!-- Today dashboard -->
+        <section class="dash">
+          <div class="flex items-start justify-between gap-2">
             <div>
-              <h3 class="text-base sm:text-lg font-black text-slate-900">복수전 보물상자 (오답 복습)</h3>
-              <p class="text-xs sm:text-sm font-semibold text-slate-600">
-                ${wrongTotal > 0 ? `다시 도전할 문제 <strong>${wrongTotal}개</strong>가 기다려요! 성공하면 보너스 ⭐+10` : '오답이 하나도 없어요! 완벽한 탐험가예요 ✨'}
-              </p>
+              <div class="dash-kicker">TODAY</div>
+              <div class="dash-title">오늘의 학습 목표</div>
+            </div>
+            <div class="dash-chip">연속 ${STATE.streak}일 · 카드 ${STATE.collectedHanja.length + STATE.collectedSelena.length}장</div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 mt-4">
+            <div>
+              <div class="dash-label"><span>한자 ${g}급</span><span>${Math.min(hDone, goal)} / ${goal}</span></div>
+              <div class="dash-bar"><i style="width:${hPct}%"></i></div>
+            </div>
+            <div>
+              <div class="dash-label"><span>영어 문장</span><span>${Math.min(sDone, goal)} / ${goal}</span></div>
+              <div class="dash-bar en"><i style="width:${sPct}%"></i></div>
             </div>
           </div>
-          <button onclick="navigate('review')" class="jelly ${wrongTotal > 0 ? 'jelly-rose' : 'jelly-emerald'} px-5 py-3 text-sm font-black w-full sm:w-auto shrink-0">
-            ${wrongTotal > 0 ? `⚡ 복수전 도전 (${wrongTotal})` : '🏆 오답함 보기'}
-          </button>
         </section>
 
-        <!-- Quick Grade & Selena Shortcut Strip -->
-        <section class="kid-card p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-700">⚡ 한자 급수 바로가기 (8급 → 1급)</h3>
-            <span class="text-xs font-bold text-slate-500">${STATE.hanjaExamStd} 기준</span>
-          </div>
-          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            ${[8,7,6,5,4,3,2,1].map(g => `
-              <button onclick="navigate('hanja', { hanjaGrade: ${g}, hanjaTab: 'learn', hanjaIdx: 0 })"
-                class="shrink-0 px-3.5 py-2 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition-all ${
-                  g === STATE.targetGrade
-                    ? 'bg-blue-600 text-white border-blue-700 shadow-sm'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50'
-                }">
-                ${g}급${g === STATE.targetGrade ? ' ★' : ''}${STATE.passedGrades.includes(g) ? ' 🏅' : ''}
-              </button>
-            `).join('')}
-          </div>
+        <section class="space-y-2.5">
+          <div class="section-label"><span>한자 · 한국어문회 기준</span><small>목표 ${g}급</small></div>
+          <div class="menu-grid">${hanjaCards.map(menuCard).join('')}</div>
+        </section>
+
+        <section class="space-y-2.5">
+          <div class="section-label"><span>영어 · 삼성영어 셀레나 복습</span><small>문장 확장</small></div>
+          <div class="menu-grid">${englishCards.map(menuCard).join('')}</div>
         </section>
       `;
     }
 
+    /* Grade picker: 8급 ~ 1급 as 2-column cards */
+    function renderGradesScreen() {
+      const cards = [8, 7, 6, 5, 4, 3, 2, 1].map(g => {
+        const list = getHanjaListForGrade(g);
+        const got = list.filter(h => STATE.collectedHanja.includes(h.id)).length;
+        const pct = list.length ? Math.round((got / list.length) * 100) : 0;
+        const isTarget = g === STATE.targetGrade;
+        const passed = STATE.passedGrades.includes(g);
+        return `
+          <button onclick="openHanja('learn', ${g})" class="grade-card ${isTarget ? 'is-target' : ''}">
+            <div class="flex items-start justify-between gap-1">
+              <span class="grade-num">${g}<small>급</small></span>
+              <span class="flex flex-col items-end gap-1">
+                ${isTarget ? '<span class="chip-on">목표</span>' : ''}
+                ${passed ? '<span class="chip-ok">합격</span>' : ''}
+              </span>
+            </div>
+            <div>
+              <div class="grade-desc">${GRADE_META[g].desc}</div>
+              <div class="grade-meta">앱 수록 ${list.length}자 · 수집 ${got}자</div>
+              <div class="grade-bar"><i style="width:${pct}%"></i></div>
+            </div>
+          </button>`;
+      }).join('');
+
+      return `
+        <div>
+          <h2 class="text-xl font-black text-slate-900">한자 급수 선택</h2>
+          <p class="text-xs sm:text-sm font-semibold text-slate-500 mt-0.5">${STATE.hanjaExamStd} 기준 · 8급부터 1급까지 · 현재 목표는 ${STATE.targetGrade}급이에요</p>
+        </div>
+        <div class="menu-grid">${cards}</div>
+      `;
+    }
     /* ============================================================
        8. HANJA LEARNING STUDIO (8급~1급, 4-Step Loop + Mock Exam)
        ============================================================ */
@@ -1079,41 +1223,22 @@
       return `
         <!-- Header Row -->
         <div class="flex items-center justify-between gap-2">
-          <button onclick="navigate('home')" class="jelly jelly-white px-3.5 py-2 text-xs sm:text-sm font-extrabold">← 모험 맵</button>
-          <div class="text-center">
-            <span class="px-3 py-1 rounded-full border text-xs font-extrabold ${meta.color}">${meta.label} · ${meta.desc}</span>
-          </div>
-          <span class="text-xs font-extrabold text-slate-500">${VIEW.hanjaIdx + 1} / ${list.length}</span>
-        </div>
-
-        <!-- 8급 ~ 1급 Difficulty Selector -->
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">
-          ${[8,7,6,5,4,3,2,1].map(g => `
-            <button onclick="selectHanjaGrade(${g})"
-              class="shrink-0 px-3.5 py-2 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition-all ${
-                VIEW.hanjaGrade === g
-                  ? 'bg-amber-500 text-white border-amber-600 shadow'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-amber-300'
-              }">
-              ${g}급${g === STATE.targetGrade ? ' ★' : ''}
-            </button>
-          `).join('')}
+          <button onclick="navigate('home')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>홈</span></button>
+          <button onclick="navigate('grades')" class="grade-switch">
+            <b>${meta.label}</b><span>${meta.desc}</span><em>변경</em>
+          </button>
+          <span class="count-chip">${VIEW.hanjaIdx + 1} / ${list.length}</span>
         </div>
 
         <!-- 4-Step Learning Tabs -->
-        <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#DCE7F7]">
+        <div class="seg seg-hanja grid-cols-4">
           ${[
-            { id: 'learn', icon: '👀', label: '보고 듣기' },
-            { id: 'write', icon: '✍️', label: '따라 쓰기' },
-            { id: 'quiz', icon: '🧩', label: '퀴즈' },
-            { id: 'exam', icon: '🏆', label: '모의고사' }
+            { id: 'learn', label: '보고 듣기' },
+            { id: 'write', label: '따라 쓰기' },
+            { id: 'quiz', label: '퀴즈' },
+            { id: 'exam', label: '모의고사' }
           ].map(t => `
-            <button onclick="switchHanjaTab('${t.id}')"
-              class="py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition-all ${
-                VIEW.hanjaTab === t.id ? 'bg-amber-500 text-white shadow' : 'text-slate-600 hover:bg-amber-50'
-              }">
-              <span>${t.icon}</span><span>${t.label}</span>
-            </button>
+            <button onclick="switchHanjaTab('${t.id}')" class="seg-btn ${VIEW.hanjaTab === t.id ? 'on' : ''}">${t.label}</button>
           `).join('')}
         </div>
 
@@ -1596,7 +1721,7 @@
       if (!list.length) {
         return `
           <div class="flex items-center justify-between">
-            <button onclick="navigate('home')" class="jelly jelly-white px-3.5 py-2 text-xs font-extrabold">← 모험 맵</button>
+            <button onclick="navigate('home')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>홈</span></button>
           </div>
           <div class="kid-card p-6 text-center space-y-3">
             <div class="text-4xl">📝</div>
@@ -1612,38 +1737,26 @@
       return `
         <!-- Top Row -->
         <div class="flex items-center justify-between gap-2">
-          <button onclick="navigate('home')" class="jelly jelly-white px-3.5 py-2 text-xs sm:text-sm font-extrabold">← 모험 맵</button>
-          <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-300 text-xs font-extrabold">${item.unit}</span>
-          <span class="text-xs font-extrabold text-slate-500">${VIEW.selenaIdx + 1} / ${list.length}</span>
+          <button onclick="navigate('home')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>홈</span></button>
+          <span class="unit-chip">${item.unit}</span>
+          <span class="count-chip">${VIEW.selenaIdx + 1} / ${list.length}</span>
         </div>
 
         <!-- Selena Level Selector -->
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">
+        <div class="seg grid-cols-4">
           ${Object.entries(SELENA_LEVELS).map(([k, info]) => `
-            <button onclick="selectSelenaLevel('${k}')"
-              class="shrink-0 px-3.5 py-2 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition-all ${
-                VIEW.selenaLevel === k
-                  ? 'bg-blue-600 text-white border-blue-700 shadow'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
-              }">
-              ${info.label}
-            </button>
+            <button onclick="selectSelenaLevel('${k}')" class="seg-btn seg-sm ${VIEW.selenaLevel === k ? 'on' : ''}">${({expansion:'문장 확장', basic:'베이직', phonics:'파닉스', custom:'내 세트'})[k] || info.label}</button>
           `).join('')}
         </div>
 
         <!-- 3-Step Review Loop Tabs -->
-        <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#DCE7F7]">
+        <div class="seg grid-cols-3">
           ${[
-            { id: 'look', icon: '👀', label: '1. 보고 듣기' },
-            { id: 'speak', icon: '🎤', label: '2. 말하기 극장' },
-            { id: 'quiz', icon: '🧩', label: '3. 문제 풀기' }
+            { id: 'look', label: '보고 듣기' },
+            { id: 'speak', label: '말하기' },
+            { id: 'quiz', label: '문제 풀기' }
           ].map(t => `
-            <button onclick="switchSelenaTab('${t.id}')"
-              class="py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all ${
-                VIEW.selenaTab === t.id ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:bg-blue-50'
-              }">
-              <span>${t.icon}</span><span>${t.label}</span>
-            </button>
+            <button onclick="switchSelenaTab('${t.id}')" class="seg-btn ${VIEW.selenaTab === t.id ? 'on' : ''}">${t.label}</button>
           `).join('')}
         </div>
 
@@ -1824,7 +1937,7 @@
           ? '힌트: ' + hintChunks.map(c => c.text).join(' / ') + (hintChunks.length < item.chunks.length ? ' ...' : '')
           : '막히면 아래 [💡 청크 힌트] 버튼을 눌러보세요!';
       } else {
-        bubbleTitle = '코코와 미니 롤플레이 🎭';
+        bubbleTitle = '미니 롤플레이 🎭';
         bubbleMain = `<span class="text-indigo-700">"${item.roleplayPrompt}"</span>`;
         bubbleSub = item.roleplayKo;
         audioPrompt = item.roleplayPrompt;
@@ -2334,13 +2447,13 @@
 
       return `
         <div class="flex items-center justify-between">
-          <button onclick="navigate('home')" class="jelly jelly-white px-3.5 py-2 text-xs sm:text-sm font-extrabold">← 모험 맵</button>
-          <span class="text-sm font-black text-rose-700">🎁 복수전 보물상자</span>
+          <button onclick="navigate('home')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>홈</span></button>
+          <span class="text-sm font-black text-slate-800">오답 노트</span>
           <span></span>
         </div>
 
         <div class="kid-card p-5 space-y-4">
-          <h3 class="text-lg font-black text-slate-900">🔥 다시 도전할 한자 (${wHanja.length})</h3>
+          <h3 class="text-lg font-black text-slate-900">다시 도전할 한자 (${wHanja.length})</h3>
           ${wHanja.length === 0 ? '<p class="text-sm font-bold text-emerald-600">틀린 한자가 없어요! 아주 훌륭해요 ✨</p>' : `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               ${wHanja.map(h => `
@@ -2360,7 +2473,7 @@
         </div>
 
         <div class="kid-card p-5 space-y-4">
-          <h3 class="text-lg font-black text-slate-900">🎤 다시 말해볼 셀레나 문장 (${wSelena.length})</h3>
+          <h3 class="text-lg font-black text-slate-900">다시 말해볼 셀레나 문장 (${wSelena.length})</h3>
           ${wSelena.length === 0 ? '<p class="text-sm font-bold text-emerald-600">틀린 영어 문장이 없어요! 멋져요 ✨</p>' : `
             <div class="space-y-3">
               ${wSelena.map(s => `
@@ -2408,21 +2521,19 @@
         <div class="kid-card p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-xl font-black text-slate-900">🃏 내 보물 도감</h2>
-              <p class="text-xs sm:text-sm font-semibold text-slate-500">카드를 톡 누르면 반짝이며 뒤집히고 소리가 나와요!</p>
+              <h2 class="text-xl font-black text-slate-900">카드 도감</h2>
+              <p class="text-xs sm:text-sm font-semibold text-slate-500">카드를 누르면 뒤집히며 뜻과 발음이 재생돼요.</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+          <div class="seg grid-cols-3">
             ${[
-              { id: 'hanja', label: `漢 한자 (${myHanja.length})` },
-              { id: 'selena', label: `🧩 청크 (${mySelena.length})` },
-              { id: 'voice', label: `🎤 목소리 (${STATE.voiceLogs.length})` }
+              { id: 'hanja', label: `한자 (${myHanja.length})` },
+              { id: 'selena', label: `청크 (${mySelena.length})` },
+              { id: 'voice', label: `녹음 기록 (${STATE.voiceLogs.length})` }
             ].map(t => `
               <button onclick="SFX.pop(); VIEW.binderTab='${t.id}'; renderApp();"
-                class="py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all ${
-                  VIEW.binderTab === t.id ? 'bg-white text-blue-700 shadow' : 'text-slate-600'
-                }">
+                class="seg-btn ${VIEW.binderTab === t.id ? 'on' : ''}">
                 ${t.label}
               </button>
             `).join('')}
@@ -2434,9 +2545,9 @@
                 <div onclick="flipCard(this, '${escapeQuotes(h.hun + ' ' + h.eum)}', 'ko-KR')" class="flip-card h-40">
                   <div class="flip-inner">
                     <div class="flip-front bg-gradient-to-br from-amber-100 to-orange-100 border-2 border-amber-300 p-3 flex flex-col items-center justify-center shadow-sm">
-                      <span class="text-[11px] font-extrabold text-amber-800">${h.grade}급 마법카드</span>
+                      <span class="text-[11px] font-extrabold text-amber-800">${h.grade}급 카드</span>
                       <div class="text-6xl font-black text-slate-900 my-1">${h.char}</div>
-                      <span class="text-[11px] font-bold text-amber-700">👆 눌러서 뒤집기</span>
+                      <span class="text-[11px] font-bold text-amber-700">탭하여 뒤집기</span>
                     </div>
                     <div class="flip-back bg-gradient-to-br from-blue-600 to-indigo-600 text-white p-3 flex flex-col items-center justify-center text-center shadow-md">
                       <div class="text-xl font-black">${h.hun} ${h.eum}</div>
@@ -2457,7 +2568,7 @@
                     <div class="flip-front bg-gradient-to-br from-sky-100 to-indigo-100 border-2 border-blue-300 p-4 flex flex-col justify-between shadow-sm">
                       <span class="text-xs font-extrabold text-blue-800">✨ ${s.unit}</span>
                       <div class="text-sm sm:text-base font-black text-slate-900 leading-snug">${getFullSentence(s, 3)}</div>
-                      <span class="text-xs font-bold text-blue-700">👆 눌러서 해석 & 듣기</span>
+                      <span class="text-xs font-bold text-blue-700">탭하여 해석 · 듣기</span>
                     </div>
                     <div class="flip-back bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 flex flex-col justify-center items-center text-center shadow-md">
                       <div class="text-sm sm:text-base font-black">${s.ko}</div>
@@ -2501,8 +2612,8 @@
           <div class="flex flex-col sm:flex-row items-center gap-5 p-5 rounded-3xl bg-gradient-to-br from-sky-100 via-indigo-50 to-amber-50 border-2 border-sky-200">
             <div class="shrink-0">${renderMascotSVG('happy', 150)}</div>
             <div class="text-center sm:text-left space-y-2">
-              <h2 class="text-2xl font-black text-slate-900">🎒 코코의 탐험 방</h2>
-              <p class="text-sm font-bold text-slate-600">공부해서 모은 별(⭐ ${STATE.stars}개)로 멋진 탐험 장비를 모아보세요! 장착하면 영어 극장에서도 바로 변신해요.</p>
+              <h2 class="text-2xl font-black text-slate-900">프로필 · 아바타 꾸미기</h2>
+              <p class="text-sm font-bold text-slate-600">공부해서 모은 별(⭐ ${STATE.stars}개)로 아이템을 열고 아바타를 꾸며 보세요.</p>
               <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
                 ${STATE.passedGrades.map(g => `<span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">🏅 한자 ${g}급 합격</span>`).join('')}
               </div>
@@ -2968,7 +3079,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '1.1.0';
+    const APP_VERSION = '1.2.0';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -2992,7 +3103,7 @@
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       setPwaStatus('✅ 홈 화면에 앱 설치가 완료되었어요! 이제 앱 아이콘으로 전체화면 실행이 가능합니다!');
-      showToast('🎉 한영 탐험대 앱 설치 완료!');
+      showToast('🎉 한영 스터디 앱 설치 완료!');
       if (VIEW.screen === 'home' || VIEW.screen === 'parent') renderApp();
     });
 
@@ -3008,7 +3119,7 @@
         const choice = await deferredInstallPrompt.userChoice.catch(() => ({}));
         deferredInstallPrompt = null;
         if (choice && choice.outcome === 'accepted') {
-          setPwaStatus('🎉 앱 설치를 시작했어요! 잠시 후 태블릿·스마트폰 홈 화면에 한영 탐험대 아이콘이 생깁니다!');
+          setPwaStatus('🎉 앱 설치를 시작했어요! 잠시 후 태블릿·스마트폰 홈 화면에 한영 스터디 아이콘이 생깁니다!');
           showToast('🎉 앱 설치를 시작했어요!');
         } else {
           setPwaStatus('💡 언제든 [📲 홈 화면에 앱 설치]를 다시 눌러 설치할 수 있어요.');
@@ -3161,7 +3272,7 @@
       SFX.pop();
 
       let title = '🔙 이전으로 돌아가시겠습니까?';
-      let desc = '모험 맵 화면으로 돌아갈까요?';
+      let desc = '홈 화면으로 돌아갈까요?';
       let yesLabel = '예 (돌아가기)';
       let targetAction = 'home';
 
@@ -3169,11 +3280,11 @@
         desc = '열려 있는 엄마·아빠 확인 창을 닫을까요?';
         targetAction = 'closeGate';
       } else if (VIEW.screen !== 'home') {
-        desc = '지금 화면을 멈추고 모험 맵으로 돌아갈까요?';
+        desc = '지금 화면을 멈추고 홈으로 돌아갈까요?';
         targetAction = 'home';
       } else {
         title = '🧭 어플을 끄시겠습니까?';
-        desc = '한영 탐험대 어플에서 나가시겠습니까?';
+        desc = '한영 스터디 어플에서 나가시겠습니까?';
         yesLabel = '예 (어플 끄기)';
         targetAction = 'exitApp';
       }
