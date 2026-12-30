@@ -1,7 +1,8 @@
-const CACHE_NAME = 'hanja-selena-app-v1.2.0';
+const CACHE_NAME = 'hanja-selena-app-v1.3.0';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './battle.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
