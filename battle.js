@@ -5,20 +5,20 @@
    ============================================================ */
 
 const BATTLE_TYPES = {
-  attack:  { label: '공격',     color: '#EF4444', bg: 'from-rose-500 to-red-600',      chip: 'bg-rose-100 text-rose-800 border-rose-300',      glyph: '攻' },
-  defense: { label: '방어',     color: '#3B82F6', bg: 'from-blue-500 to-indigo-600',   chip: 'bg-blue-100 text-blue-800 border-blue-300',      glyph: '防' },
-  pierce:  { label: '충격·관통', color: '#F97316', bg: 'from-orange-500 to-amber-600',  chip: 'bg-orange-100 text-orange-800 border-orange-300', glyph: '衝' },
-  destroy: { label: '파괴',     color: '#DC2626', bg: 'from-red-600 to-rose-800',      chip: 'bg-red-100 text-red-900 border-red-300',         glyph: '破' },
-  fire:    { label: '화염',     color: '#EA580C', bg: 'from-orange-500 to-red-600',    chip: 'bg-amber-100 text-amber-900 border-amber-300',   glyph: '火' },
-  water:   { label: '수·빙',    color: '#0284C7', bg: 'from-sky-500 to-cyan-600',      chip: 'bg-sky-100 text-sky-900 border-sky-300',         glyph: '水' },
-  thunder: { label: '번개',     color: '#EAB308', bg: 'from-amber-400 to-yellow-600',  chip: 'bg-yellow-100 text-yellow-900 border-yellow-300', glyph: '雷' },
-  wind:    { label: '바람',     color: '#10B981', bg: 'from-emerald-500 to-teal-600',  chip: 'bg-emerald-100 text-emerald-900 border-emerald-300', glyph: '風' },
-  earth:   { label: '대지·강철', color: '#78716C', bg: 'from-stone-500 to-slate-700',   chip: 'bg-stone-200 text-stone-800 border-stone-400',   glyph: '山' },
-  light:   { label: '빛',       color: '#F59E0B', bg: 'from-yellow-400 to-amber-500',  chip: 'bg-amber-100 text-amber-800 border-amber-300',   glyph: '光' },
-  dark:    { label: '어둠',     color: '#4F46E5', bg: 'from-indigo-700 to-slate-900',  chip: 'bg-indigo-100 text-indigo-900 border-indigo-300', glyph: '暗' },
-  control: { label: '봉인·속박', color: '#7C3AED', bg: 'from-violet-600 to-purple-800', chip: 'bg-violet-100 text-violet-900 border-violet-300', glyph: '封' },
-  evade:   { label: '회피·반사', color: '#06B6D4', bg: 'from-cyan-500 to-teal-700',     chip: 'bg-cyan-100 text-cyan-900 border-cyan-300',      glyph: '鏡' },
-  heal:    { label: '회복·각성', color: '#16A34A', bg: 'from-green-500 to-emerald-700', chip: 'bg-green-100 text-green-900 border-green-300',   glyph: '生' }
+  attack:  { label: '공격',     color: '#B93815', bg: 'from-[#B93815] to-[#7F240D]', chip: 'bg-[#FBF0EC] text-[#8F2A10] border-[#E7C2B6]', glyph: '攻' },
+  defense: { label: '방어',     color: '#1E40AF', bg: 'from-[#1E40AF] to-[#172D73]', chip: 'bg-[#EEF2FA] text-[#1E3A8A] border-[#C7D4EC]', glyph: '防' },
+  pierce:  { label: '충격·관통', color: '#9A4A0B', bg: 'from-[#B45309] to-[#78350F]', chip: 'bg-[#FBF2E6] text-[#854D0E] border-[#E6CEB2]', glyph: '衝' },
+  destroy: { label: '파괴',     color: '#991B1B', bg: 'from-[#991B1B] to-[#611111]', chip: 'bg-[#FBECEC] text-[#7F1D1D] border-[#E5BFC0]', glyph: '破' },
+  fire:    { label: '화염',     color: '#C2410C', bg: 'from-[#C2410C] to-[#7C2D12]', chip: 'bg-[#FDF0EA] text-[#9A3412] border-[#E9C5B5]', glyph: '火' },
+  water:   { label: '수·빙',    color: '#0E5E7A', bg: 'from-[#0E5E7A] to-[#0B3F52]', chip: 'bg-[#EAF3F6] text-[#0C4A60] border-[#BBD4DE]', glyph: '水' },
+  thunder: { label: '번개',     color: '#9A5B06', bg: 'from-[#9A5B06] to-[#6B3E04]', chip: 'bg-[#FBF3E4] text-[#7C4904] border-[#E6D0AB]', glyph: '雷' },
+  wind:    { label: '바람',     color: '#0F6B63', bg: 'from-[#0F6B63] to-[#0B4A45]', chip: 'bg-[#EAF4F3] text-[#0D534D] border-[#B8D7D4]', glyph: '風' },
+  earth:   { label: '대지·강철', color: '#44403C', bg: 'from-[#57534E] to-[#2E2A27]', chip: 'bg-[#F1EFEC] text-[#3F3A36] border-[#D3CEC7]', glyph: '山' },
+  light:   { label: '빛',       color: '#8C6208', bg: 'from-[#A16207] to-[#6B4105]', chip: 'bg-[#FBF4E4] text-[#784A06] border-[#E5D3AD]', glyph: '光' },
+  dark:    { label: '어둠',     color: '#1E293B', bg: 'from-[#273142] to-[#11151C]', chip: 'bg-[#ECEFF3] text-[#1E293B] border-[#C8CFD8]', glyph: '暗' },
+  control: { label: '봉인·속박', color: '#3F4A59', bg: 'from-[#475569] to-[#1E293B]', chip: 'bg-[#EEF1F5] text-[#334155] border-[#C9D1DC]', glyph: '封' },
+  evade:   { label: '회피·반사', color: '#115E59', bg: 'from-[#115E59] to-[#0B3B38]', chip: 'bg-[#E9F3F2] text-[#0F4D49] border-[#B7D4D1]', glyph: '鏡' },
+  heal:    { label: '회복·각성', color: '#166534', bg: 'from-[#166534] to-[#0E4022]', chip: 'bg-[#EBF4EE] text-[#14532D] border-[#BBD6C4]', glyph: '生' }
 };
 
 /* Ordered counter graph: key = incoming move type, value = ordered best counter types */
@@ -47,7 +47,7 @@ const BATTLE_BOSSES = [
     hp: 80,
     reward: 25,
     grades: [8, 7, 6],
-    accent: 'from-sky-600 to-indigo-700',
+    accent: 'from-[#0E5E7A] to-[#0B394A]',
     glyph: '龍',
     intro: '청룡 수호자 등장! 어떤 한자로 덤벼올지 보여줘!',
     winLine: '크윽, 대단한 한자 실력이군! 네 승리다!',
@@ -60,7 +60,7 @@ const BATTLE_BOSSES = [
     hp: 100,
     reward: 40,
     grades: [6, 5, 4],
-    accent: 'from-amber-600 to-rose-700',
+    accent: 'from-[#B93815] to-[#7A230C]',
     glyph: '虎',
     intro: '백호 검객이 상대한다! 5급 한자로 승부를 내보자!',
     winLine: '완벽한 반격이었다! 너를 5급 한자 고수로 인정한다!',
@@ -73,7 +73,7 @@ const BATTLE_BOSSES = [
     hp: 130,
     reward: 60,
     grades: [5, 4, 3, 2],
-    accent: 'from-violet-700 to-slate-900',
+    accent: 'from-[#2A303C] to-[#111419]',
     glyph: '魔',
     intro: '흑암 마왕의 영역에 온 걸 환영한다! 최강의 한자를 외쳐보아라!',
     winLine: '이럴 수가! 내 어둠을 한자로 깨뜨리다니, 네가 최강이다!',
@@ -1684,21 +1684,20 @@ function renderBattleSetup() {
     <section class="battle-hero">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <div class="text-[11px] font-extrabold tracking-widest uppercase text-amber-300">VOICE HANJA BATTLE</div>
-          <h2 class="text-2xl font-black text-white mt-1">말로 겨루는 한자 싸움</h2>
-          <p class="text-xs sm:text-sm font-semibold text-slate-300 mt-1.5 leading-relaxed">
+          <h2 class="text-2xl font-black text-white">말로 겨루는 한자 싸움</h2>
+          <p class="text-xs sm:text-sm font-medium text-stone-300 mt-2 leading-relaxed">
             "방어! 막을 방, 막을 어!" → "충격파!" → "파괴! 깨뜨릴 파, 무너질 괴!"<br/>
             한자어와 훈음을 함께 외치면 완창 크리티컬 보너스!
           </p>
         </div>
-        <div class="battle-hero-glyph">戰</div>
+        <div class="battle-hero-glyph hanja-serif">戰</div>
       </div>
       <div class="grid grid-cols-2 gap-2.5 mt-4">
         <div class="px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-bold flex items-center justify-between">
-          <span class="text-slate-300">릴레이 최고</span><span class="font-black text-amber-300">${bestRelay}턴</span>
+          <span class="text-stone-300">릴레이 최고</span><span class="font-black text-[#F5C58A] tabular-nums">${bestRelay}턴</span>
         </div>
         <div class="px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-bold flex items-center justify-between">
-          <span class="text-slate-300">보스 격파</span><span class="font-black text-emerald-300">${bossWins}승</span>
+          <span class="text-stone-300">보스 격파</span><span class="font-black text-[#9EE3DB] tabular-nums">${bossWins}승</span>
         </div>
       </div>
     </section>
@@ -1708,7 +1707,7 @@ function renderBattleSetup() {
       <div class="grid grid-cols-2 gap-3">
         <button onclick="setBattleMode('relay')" class="battle-mode-card ${BATTLE.mode === 'relay' ? 'on' : ''}">
           <div class="flex items-center justify-between">
-            <span class="text-2xl font-black text-indigo-600">∞</span>
+            <span class="text-2xl font-black text-[#0F6B63]">∞</span>
             ${BATTLE.mode === 'relay' ? '<span class="chip-on">선택됨</span>' : ''}
           </div>
           <div>
@@ -1719,7 +1718,7 @@ function renderBattleSetup() {
 
         <button onclick="setBattleMode('boss')" class="battle-mode-card ${BATTLE.mode === 'boss' ? 'on' : ''}">
           <div class="flex items-center justify-between">
-            <span class="text-2xl font-black text-rose-600">劍</span>
+            <span class="text-2xl font-black text-[#B93815] hanja-serif">劍</span>
             ${BATTLE.mode === 'boss' ? '<span class="chip-on">선택됨</span>' : ''}
           </div>
           <div>
@@ -1737,17 +1736,17 @@ function renderBattleSetup() {
           ${BATTLE_BOSSES.map((b, i) => `
             <button onclick="setBattleBoss(${i})" class="p-3 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2 ${
               BATTLE.bossIdx === i
-                ? 'bg-slate-900 text-white border-indigo-500 ring-2 ring-indigo-400'
-                : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300'
+                ? 'bg-[#171A21] text-white border-[#B93815] ring-2 ring-[#B93815]/40'
+                : 'bg-white text-slate-800 border-[#E5E2D9] hover:border-[#CBC5B8]'
             }">
               <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-br ${b.accent} text-white font-black text-lg flex items-center justify-center">${b.glyph}</span>
-                <span class="text-[11px] font-extrabold ${BATTLE.bossIdx === i ? 'text-amber-300' : 'text-amber-600'}">★+${b.reward}</span>
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br ${b.accent} text-white font-black text-lg hanja-serif flex items-center justify-center">${b.glyph}</span>
+                <span class="text-[11px] font-extrabold tabular-nums ${BATTLE.bossIdx === i ? 'text-[#F5C58A]' : 'text-[#9A5B06]'}">★+${b.reward}</span>
               </div>
               <div>
                 <div class="font-black text-sm leading-tight">${b.name}</div>
-                <div class="text-[11px] font-semibold mt-0.5 ${BATTLE.bossIdx === i ? 'text-slate-300' : 'text-slate-500'}">${b.title}</div>
-                <div class="text-[11px] font-extrabold mt-1 ${BATTLE.bossIdx === i ? 'text-rose-300' : 'text-rose-600'}">HP ${b.hp}</div>
+                <div class="text-[11px] font-semibold mt-0.5 ${BATTLE.bossIdx === i ? 'text-stone-300' : 'text-slate-500'}">${b.title}</div>
+                <div class="text-[11px] font-extrabold mt-1 tabular-nums ${BATTLE.bossIdx === i ? 'text-[#F2A690]' : 'text-[#B93815]'}">HP ${b.hp}</div>
               </div>
             </button>
           `).join('')}
@@ -1766,22 +1765,22 @@ function renderBattleSetup() {
           <button onclick="setBattleFirstTurn('ai')" class="seg-btn seg-sm ${BATTLE.firstTurn === 'ai' ? 'on' : ''}">AI 선공</button>
         </div>
       </div>
-      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#ECE9E1]">
         <div>
           <div class="text-sm font-black text-slate-900">연속 음성 자동 진행</div>
           <div class="text-xs font-semibold text-slate-500">상대 반격이 끝나면 자동으로 마이크가 켜져요</div>
         </div>
         <button onclick="toggleBattleAutoListen()" class="px-3.5 py-1.5 rounded-full text-xs font-black transition-all ${
-          BATTLE.autoListen ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
+          BATTLE.autoListen ? 'bg-[#15181E] text-white' : 'bg-[#EAE7DF] text-slate-600'
         }">${BATTLE.autoListen ? 'ON · 자동' : 'OFF · 수동'}</button>
       </div>
-      <div class="text-[11.5px] font-semibold text-slate-500 bg-slate-50 rounded-xl px-3 py-2">
+      <div class="text-[11.5px] font-semibold text-slate-600 bg-[#F6F5F0] rounded-xl px-3 py-2 border border-[#ECE9E1]">
         음성 명령어: <b>"힌트"</b>(추천 한자) · <b>"다시"</b>(다시 듣기) · <b>"잠깐"</b>(일시정지) · <b>"그만"</b>(종료)
       </div>
     </section>
 
-    <button onclick="startBattleGame()" class="jelly jelly-blue w-full py-4 text-base font-black flex items-center justify-center gap-2">
-      ${icon('mic', 20)}<span>음성 한자 배틀 시작!</span>
+    <button onclick="startBattleGame()" class="jelly jelly-rose w-full py-4 text-base font-black flex items-center justify-center gap-2">
+      ${icon('mic', 20)}<span>음성 한자 배틀 시작</span>
     </button>
   `;
 }
@@ -1818,10 +1817,10 @@ function renderBattleArena() {
     <div class="flex items-center justify-between gap-1.5">
       <button onclick="endBattleGame('stopped')" class="back-btn shrink-0">${icon('chevronLeft', 16, 2.5)}<span>종료</span></button>
       <div class="flex items-center gap-1.5 min-w-0">
-        <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold whitespace-nowrap">${BATTLE.mode === 'boss' ? boss.name : '무한 릴레이'}</span>
-        <span class="count-chip whitespace-nowrap">${BATTLE.turn}턴${BATTLE.combo >= 2 ? ` · ${BATTLE.combo}연속` : ''}</span>
+        <span class="px-2.5 py-1 rounded-full bg-[#FBF0EC] text-[#B93815] text-xs font-extrabold whitespace-nowrap">${BATTLE.mode === 'boss' ? boss.name : '무한 릴레이'}</span>
+        <span class="count-chip whitespace-nowrap tabular-nums">${BATTLE.turn}턴${BATTLE.combo >= 2 ? ` · ${BATTLE.combo}연속` : ''}</span>
       </div>
-      <button onclick="${isPaused ? 'resumeBattleGame()' : 'pauseBattleGame()'}" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-slate-700 shrink-0">
+      <button onclick="${isPaused ? 'resumeBattleGame()' : 'pauseBattleGame()'}" class="px-3 py-1.5 rounded-xl bg-white border border-[#DCD8CD] text-xs font-extrabold text-slate-800 shrink-0">
         ${isPaused ? '계속' : '일시정지'}
       </button>
     </div>
@@ -1832,14 +1831,14 @@ function renderBattleArena() {
       <div class="battle-side">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-gradient-to-br ${BATTLE.mode === 'boss' ? boss.accent : 'from-indigo-500 to-violet-700'} text-white font-black text-lg flex items-center justify-center shrink-0">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-br ${BATTLE.mode === 'boss' ? boss.accent : 'from-[#2A303C] to-[#111419]'} text-white font-black text-lg hanja-serif flex items-center justify-center shrink-0">
               ${BATTLE.mode === 'boss' ? boss.glyph : '對'}
             </span>
             <div class="min-w-0">
               <div class="text-xs font-black text-white truncate">${BATTLE.mode === 'boss' ? boss.name : '한자 AI 라이벌'}</div>
               ${BATTLE.mode === 'boss'
-                ? `<div class="text-[11px] font-bold text-rose-300">HP ${BATTLE.bossHp} / ${BATTLE.bossMaxHp}</div>`
-                : `<div class="text-[11px] font-bold text-slate-400">등장 한자 ${BATTLE.encountered.length}개</div>`}
+                ? `<div class="text-[11px] font-bold text-[#F2A690] tabular-nums">HP ${BATTLE.bossHp} / ${BATTLE.bossMaxHp}</div>`
+                : `<div class="text-[11px] font-bold text-stone-400 tabular-nums">등장 한자 ${BATTLE.encountered.length}개</div>`}
             </div>
           </div>
           ${aiMove ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${aiType.chip}">${aiType.label}${aiMove.grade ? ` · ${aiMove.grade}급` : ''}</span>` : ''}
@@ -1852,14 +1851,14 @@ function renderBattleArena() {
         <div class="mt-3 flex items-center gap-3">
           ${aiMove ? `
             <div class="battle-hanja-tile overflow-hidden bg-gradient-to-br ${aiType.bg} ${isSpeaking ? 'battle-pop' : ''}">
-              <div class="${battleTileFontClass(aiMove.hanja)} font-black text-white">${aiMove.hanja}</div>
+              <div class="${battleTileFontClass(aiMove.hanja)} hanja-serif font-black text-white">${aiMove.hanja}</div>
             </div>
             <div class="min-w-0 flex-1">
-              ${renderBattleMoveMeta(aiMove, 'text-amber-300')}
-              <div class="text-xs sm:text-sm font-semibold text-slate-200 mt-1 leading-snug">"${BATTLE.lastAiLine}"</div>
+              ${renderBattleMoveMeta(aiMove, 'text-[#F5C58A]')}
+              <div class="text-xs sm:text-sm font-medium text-stone-200 mt-1 leading-snug">"${BATTLE.lastAiLine}"</div>
             </div>
           ` : `
-            <div class="w-full py-3 px-3.5 rounded-2xl bg-white/10 text-center text-sm font-bold text-slate-200">
+            <div class="w-full py-3 px-3.5 rounded-2xl bg-white/10 text-center text-sm font-bold text-stone-200">
               "${BATTLE.lastAiLine || '먼저 공격할 한자나 한자어를 외쳐보세요!'}"
             </div>
           `}
@@ -1874,7 +1873,7 @@ function renderBattleArena() {
             : 'VS'}
         </span>
         ${BATTLE.clashInfo && BATTLE.clashInfo.bonusText
-          ? `<span class="text-[11px] font-extrabold text-amber-300">${BATTLE.clashInfo.bonusText}</span>`
+          ? `<span class="text-[11px] font-extrabold text-[#F5C58A]">${BATTLE.clashInfo.bonusText}</span>`
           : ''}
       </div>
 
@@ -1882,10 +1881,10 @@ function renderBattleArena() {
       <div class="battle-side player">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-sm flex items-center justify-center">나</span>
+            <span class="w-8 h-8 rounded-xl bg-[#0F6B63] text-white font-black text-sm flex items-center justify-center">나</span>
             <div>
               <div class="text-xs font-black text-white">내 한자</div>
-              ${BATTLE.mode === 'boss' ? `<div class="text-[11px] font-bold text-emerald-300">HP ${BATTLE.playerHp} / ${BATTLE.playerMaxHp}</div>` : ''}
+              ${BATTLE.mode === 'boss' ? `<div class="text-[11px] font-bold text-[#9EE3DB] tabular-nums">HP ${BATTLE.playerHp} / ${BATTLE.playerMaxHp}</div>` : ''}
             </div>
           </div>
           ${pMove ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${pType.chip}">${pType.label}${pMove.grade ? ` · ${pMove.grade}급` : ''}</span>` : ''}
@@ -1898,14 +1897,14 @@ function renderBattleArena() {
         <div class="mt-3 flex items-center gap-3">
           ${pMove ? `
             <div class="battle-hanja-tile overflow-hidden bg-gradient-to-br ${pType.bg} ${BATTLE.phase === 'clash' ? 'battle-pop' : ''}">
-              <div class="${battleTileFontClass(pMove.hanja)} font-black text-white">${pMove.hanja}</div>
+              <div class="${battleTileFontClass(pMove.hanja)} hanja-serif font-black text-white">${pMove.hanja}</div>
             </div>
             <div class="min-w-0 flex-1">
-              ${renderBattleMoveMeta(pMove, 'text-sky-300')}
-              <div class="text-xs font-semibold text-slate-300 mt-1">내 음성: "${BATTLE.lastSpokenRaw}"</div>
+              ${renderBattleMoveMeta(pMove, 'text-[#9EE3DB]')}
+              <div class="text-xs font-medium text-stone-300 mt-1">내 음성: "${BATTLE.lastSpokenRaw}"</div>
             </div>
           ` : `
-            <div class="w-full py-2.5 px-3 rounded-xl bg-white/5 text-center text-xs font-bold text-slate-400">
+            <div class="w-full py-2.5 px-3 rounded-xl bg-white/5 text-center text-xs font-bold text-stone-400">
               예시: "방어! 막을 방, 막을 어!" · "충격파!" · "파괴!" · "불 화!"
             </div>
           `}
@@ -1917,18 +1916,18 @@ function renderBattleArena() {
     <section class="kid-card p-4 space-y-3">
       <div class="flex items-center gap-3">
         <button onclick="${isPaused ? 'resumeBattleGame()' : 'startBattleListening()'}"
-          class="relative w-16 h-16 rounded-full shrink-0 flex items-center justify-center text-white shadow-lg transition-transform active:scale-95 ${
-            micLive ? 'bg-rose-500' : isSpeaking ? 'bg-indigo-600' : 'bg-slate-800'
+          class="relative w-16 h-16 rounded-full shrink-0 flex items-center justify-center text-white transition-transform active:scale-95 ${
+            micLive ? 'bg-[#B93815]' : isSpeaking ? 'bg-[#0F6B63]' : 'bg-[#15181E]'
           }" aria-label="말하기">
           ${micLive ? '<span class="mic-ring"></span>' : ''}
           ${icon('mic', 28)}
         </button>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-black ${micLive ? 'text-rose-600' : isSpeaking ? 'text-indigo-700' : 'text-slate-800'}">
+            <span class="text-sm font-black ${micLive ? 'text-[#B93815]' : isSpeaking ? 'text-[#0F6B63]' : 'text-slate-900'}">
               ${micLive ? '지금 외쳐보세요!' : isSpeaking ? '상대 반격 중 (탭하면 끼어들기)' : isPaused ? '일시정지됨' : (BATTLE.micDenied || !BATTLE.micSupported) ? '입력창·힌트로 대결 (마이크 탭 재시도)' : '마이크를 눌러 말하세요'}
             </span>
-            <button id="battleFlushBtn" onclick="flushBattleSpeechBuffer()" class="${BATTLE.interimText ? '' : 'hidden'} px-2.5 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-black shrink-0">바로 발동</button>
+            <button id="battleFlushBtn" onclick="flushBattleSpeechBuffer()" class="${BATTLE.interimText ? '' : 'hidden'} px-2.5 py-1 rounded-lg bg-[#B93815] text-white text-[11px] font-black shrink-0">바로 발동</button>
           </div>
           <div id="battleLiveTranscript" class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5 truncate">
             ${BATTLE.interimText ? `"${BATTLE.interimText}"` : BATTLE.statusText}
@@ -1937,21 +1936,21 @@ function renderBattleArena() {
       </div>
 
       <div class="grid grid-cols-4 gap-1.5">
-        <button onclick="triggerBattleHint(false)" class="py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold">힌트</button>
-        <button onclick="repeatBattleAiLine()" class="py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold">다시 듣기</button>
-        <button onclick="toggleBattleTextInput()" class="py-2 rounded-xl ${BATTLE.showTextInput ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 text-slate-700 border-slate-200'} border text-xs font-extrabold">직접 입력</button>
-        <button onclick="toggleBattleLog()" class="py-2 rounded-xl ${BATTLE.showLog ? 'bg-slate-800 text-white border-slate-800' : 'bg-slate-100 text-slate-700 border-slate-200'} border text-xs font-extrabold">기록 (${BATTLE.history.length})</button>
+        <button onclick="triggerBattleHint(false)" class="py-2 rounded-xl bg-[#FBF4E6] border border-[#E6D2AE] text-[#7C4904] text-xs font-extrabold">힌트</button>
+        <button onclick="repeatBattleAiLine()" class="py-2 rounded-xl bg-[#F6F5F0] border border-[#E2DFD6] text-slate-700 text-xs font-extrabold">다시 듣기</button>
+        <button onclick="toggleBattleTextInput()" class="py-2 rounded-xl ${BATTLE.showTextInput ? 'bg-[#15181E] text-white border-[#15181E]' : 'bg-[#F6F5F0] text-slate-700 border-[#E2DFD6]'} border text-xs font-extrabold">직접 입력</button>
+        <button onclick="toggleBattleLog()" class="py-2 rounded-xl ${BATTLE.showLog ? 'bg-[#15181E] text-white border-[#15181E]' : 'bg-[#F6F5F0] text-slate-700 border-[#E2DFD6]'} border text-xs font-extrabold">기록 (${BATTLE.history.length})</button>
       </div>
 
       ${BATTLE.showHints && hints.length ? `
-        <div class="p-3 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2">
-          <div class="text-xs font-extrabold text-amber-900">지금 반격하기 좋은 추천 한자 (말하거나 눌러서 발동!)</div>
+        <div class="p-3 rounded-2xl bg-[#FBF4E6] border border-[#E6D2AE] space-y-2">
+          <div class="text-xs font-extrabold text-[#7C4904]">지금 반격하기 좋은 추천 한자 (말하거나 눌러서 발동)</div>
           <div class="grid grid-cols-3 gap-2">
             ${hints.map(h => `
               <button onclick="pickBattleHintMove('${escapeQuotes(h.isCompound ? (h.word + ' ' + h.hunEum.replace(/ · /g, ' ')) : h.hunEum)}')"
-                class="p-2 rounded-xl bg-white border border-amber-300 text-center hover:bg-amber-100 transition-all overflow-hidden">
-                <div class="${h.hanja.length >= 3 ? 'text-base' : h.hanja.length === 2 ? 'text-xl' : 'text-2xl'} font-black text-slate-900 leading-none">${h.hanja}</div>
-                <div class="text-[11px] font-extrabold text-amber-800 mt-1 truncate">${h.isCompound ? h.word : h.hunEum}</div>
+                class="p-2 rounded-xl bg-white border border-[#E2D0B0] text-center hover:bg-[#FAF1DF] transition-all overflow-hidden">
+                <div class="${h.hanja.length >= 3 ? 'text-base' : h.hanja.length === 2 ? 'text-xl' : 'text-2xl'} hanja-serif font-black text-[#15181E] leading-none">${h.hanja}</div>
+                <div class="text-[11px] font-extrabold text-[#9A5B06] mt-1 truncate">${h.isCompound ? h.word : h.hunEum}</div>
                 <div class="text-[10px] font-bold text-slate-500 truncate">${h.isCompound ? h.hunEum : (h.grade ? h.grade + '급' : '')}</div>
               </button>
             `).join('')}
@@ -1962,20 +1961,20 @@ function renderBattleArena() {
       ${BATTLE.showTextInput ? `
         <form onsubmit="event.preventDefault(); submitBattleTextInput();" class="flex gap-2">
           <input id="battleTextInput" type="text" placeholder="예: 방어 막을 방 막을 어 / 충격파 / 파괴 / 불 화"
-            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-indigo-500" />
-          <button type="submit" class="jelly jelly-blue px-4 py-2.5 text-xs font-black shrink-0">발동!</button>
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-[#D4CFC3] text-sm font-bold focus:outline-none focus:border-[#15181E]" />
+          <button type="submit" class="jelly jelly-rose px-4 py-2.5 text-xs font-black shrink-0">발동</button>
         </form>
       ` : ''}
 
       ${BATTLE.showLog ? `
-        <div class="max-h-48 overflow-y-auto space-y-1.5 pt-2 border-t border-slate-100">
+        <div class="max-h-48 overflow-y-auto space-y-1.5 pt-2 border-t border-[#ECE9E1]">
           ${BATTLE.history.length ? BATTLE.history.map(item => `
             <div class="px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2 ${
-              item.who === 'player' ? 'bg-indigo-50 text-indigo-950' : 'bg-slate-100 text-slate-800'
+              item.who === 'player' ? 'bg-[#EAF4F3] text-[#0D534D]' : 'bg-[#F3F1EB] text-slate-800'
             }">
               <div class="min-w-0">
                 <span class="font-black">${item.who === 'player' ? '나' : 'AI'}</span>
-                <span class="font-black text-sm mx-1">${item.hanja}</span>
+                <span class="font-black text-sm hanja-serif mx-1">${item.hanja}</span>
                 <span class="font-bold">${item.word} (${item.hunEum})</span>
               </div>
               <span class="text-[10px] font-extrabold shrink-0 text-slate-500">${BATTLE_TYPES[item.type]?.label || ''}</span>
@@ -1999,22 +1998,22 @@ function renderBattleSummary() {
 
   return `
     <section class="battle-hero text-center space-y-2">
-      <div class="text-xs font-extrabold tracking-widest uppercase ${isWin ? 'text-amber-300' : 'text-sky-300'}">
-        ${isWin ? 'VICTORY' : isLose ? 'CHALLENGE AGAIN' : 'BATTLE REPORT'}
+      <div class="text-xs font-extrabold ${isWin ? 'text-[#F5C58A]' : 'text-[#9EE3DB]'}">
+        ${isWin ? '승리' : isLose ? '재도전' : '대결 결과'}
       </div>
       <h2 class="text-2xl font-black text-white">${headline}</h2>
       <div class="grid grid-cols-3 gap-2 pt-3">
         <div class="p-2.5 rounded-xl bg-white/10">
-          <div class="text-[11px] font-bold text-slate-300">총 턴 수</div>
-          <div class="text-xl font-black text-white mt-0.5">${BATTLE.turn}턴</div>
+          <div class="text-[11px] font-bold text-stone-300">총 턴 수</div>
+          <div class="text-xl font-black text-white mt-0.5 tabular-nums">${BATTLE.turn}턴</div>
         </div>
         <div class="p-2.5 rounded-xl bg-white/10">
-          <div class="text-[11px] font-bold text-slate-300">최대 상성 콤보</div>
-          <div class="text-xl font-black text-amber-300 mt-0.5">${BATTLE.maxCombo}</div>
+          <div class="text-[11px] font-bold text-stone-300">최대 상성 콤보</div>
+          <div class="text-xl font-black text-[#F5C58A] mt-0.5 tabular-nums">${BATTLE.maxCombo}</div>
         </div>
         <div class="p-2.5 rounded-xl bg-white/10">
-          <div class="text-[11px] font-bold text-slate-300">획득한 별</div>
-          <div class="text-xl font-black text-emerald-300 mt-0.5">+${BATTLE.starsEarned}</div>
+          <div class="text-[11px] font-bold text-stone-300">획득한 별</div>
+          <div class="text-xl font-black text-[#9EE3DB] mt-0.5 tabular-nums">+${BATTLE.starsEarned}</div>
         </div>
       </div>
     </section>
@@ -2030,14 +2029,14 @@ function renderBattleSummary() {
             const tm = BATTLE_TYPES[h.type] || BATTLE_TYPES.attack;
             return `
               <button onclick="speakEncounteredCard('${escapeQuotes(h.hunEum)}', '${escapeQuotes(h.word)}')"
-                class="p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-left transition-all flex items-center gap-2.5 overflow-hidden">
+                class="p-3 rounded-2xl border border-[#E5E2D9] bg-[#FBFAF6] hover:border-[#B93815]/50 text-left transition-all flex items-center gap-2.5 overflow-hidden">
                 <div class="w-12 h-12 rounded-xl overflow-hidden bg-gradient-to-br ${tm.bg} text-white font-black flex items-center justify-center shrink-0 px-0.5 text-center">
-                  <span class="${battleTileFontClass(h.hanja, true)}">${h.hanja}</span>
+                  <span class="${battleTileFontClass(h.hanja, true)} hanja-serif">${h.hanja}</span>
                 </div>
                 <div class="min-w-0">
                   <div class="font-black text-slate-900 text-sm truncate">${h.word}</div>
                   <div class="text-[11px] font-bold text-slate-600 truncate">${h.hunEum}</div>
-                  <div class="text-[10px] font-extrabold text-slate-400 mt-0.5">${tm.label}${h.grade ? ` · ${h.grade}급` : ''}</div>
+                  <div class="text-[10px] font-extrabold text-slate-500 mt-0.5">${tm.label}${h.grade ? ` · ${h.grade}급` : ''}</div>
                 </div>
               </button>
             `;
@@ -2047,7 +2046,7 @@ function renderBattleSummary() {
     </section>
 
     <div class="grid grid-cols-2 gap-3">
-      <button onclick="startBattleGame()" class="jelly jelly-blue py-3.5 text-sm font-black">다시 대결하기</button>
+      <button onclick="startBattleGame()" class="jelly jelly-rose py-3.5 text-sm font-black">다시 대결하기</button>
       <button onclick="navigate('hanjaHub')" class="jelly jelly-white py-3.5 text-sm font-extrabold">한자 메뉴로</button>
     </div>
   `;

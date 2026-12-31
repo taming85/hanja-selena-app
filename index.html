@@ -6,26 +6,46 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>한영 스터디 — 한자(1~8급) & 셀레나 영어 복습</title>
   <meta name="description" content="한자능력검정 8급~1급 & 삼성영어 셀레나 문장 확장 복습 PWA 앱 (초등 고학년~중학생)" />
-  <meta name="theme-color" content="#0F172A" />
+  <meta name="theme-color" content="#F6F5F0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="한영 스터디" />
-  <link rel="manifest" href="./manifest.json?v=1.5.0" />
+  <link rel="manifest" href="./manifest.json?v=1.6.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    /* ============================================================
+       TASTE SYSTEM — 한지(Paper) · 먹(Ink) · 주홍 낙관(Seal) · 청자(Celadon)
+       Calm editorial study studio for upper elementary to high school
+       ============================================================ */
     :root {
-      --bg: #F3F4F9;
-      --ink: #0F172A;
-      --muted: #64748B;
-      --line: #E2E8F0;
-      --brand: #4F46E5;
-      --navy: #0F172A;
+      --bg: #F6F5F0;
+      --surface: #FFFFFF;
+      --surface-2: #ECEAE2;
+      --ink: #15181E;
+      --ink-2: #4A515E;
+      --muted: #6A707C;
+      --line: rgba(21, 24, 30, 0.09);
+      --line-strong: rgba(21, 24, 30, 0.16);
+      --seal: #B93815;
+      --seal-soft: #FBF0EC;
+      --celadon: #0F6B63;
+      --celadon-soft: #EBF5F3;
+      --ochre: #9A5B06;
+      --ochre-soft: #FAF2E6;
+      --shadow-sm: 0 1px 2px rgba(21, 24, 30, 0.04);
+      --shadow-md: 0 2px 6px rgba(21, 24, 30, 0.04), 0 10px 26px rgba(21, 24, 30, 0.045);
+      --serif-hanja: "Noto Serif KR", "Batang", "AppleMyungjo", serif;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { background: var(--navy); }
+    html { background: var(--bg); }
     body {
       margin: 0;
       padding: 0 0 env(safe-area-inset-bottom, 0px) 0;
@@ -33,209 +53,264 @@
       background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
       word-break: keep-all;
       overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
     }
+    .hanja-serif { font-family: var(--serif-hanja); }
 
-    /* ===== App header (dark) ===== */
+    /* ===== App header (quiet frosted paper) ===== */
     .app-header {
-      background: var(--navy);
-      color: #fff;
+      background: rgba(246, 245, 240, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
       padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
     }
     .logo-mark {
-      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
-      background: linear-gradient(135deg, #6366F1, #0EA5E9);
-      color: #fff; font-weight: 900; font-size: 17px; letter-spacing: -0.04em;
+      position: relative;
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+      background: var(--ink);
+      color: #fff; font-family: var(--serif-hanja); font-weight: 900; font-size: 19px;
       display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm);
     }
-    .logo-mark span { font-size: 13px; margin-left: 1px; opacity: .9; }
+    .logo-mark::after {
+      content: ""; position: absolute; right: 4px; bottom: 4px;
+      width: 6px; height: 6px; border-radius: 999px; background: var(--seal);
+    }
     .hchip {
       display: flex; align-items: center; gap: 5px;
-      padding: 6px 10px; border-radius: 999px;
-      background: rgba(255,255,255,.1); color: #fff;
-      font-weight: 800; font-size: 12px;
+      padding: 6px 11px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line);
+      color: var(--ink); font-weight: 700; font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: var(--shadow-sm);
     }
     .hbtn {
-      width: 34px; height: 34px; border-radius: 999px;
-      background: rgba(255,255,255,.1); color: #fff;
+      width: 35px; height: 35px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line);
+      color: var(--ink-2);
       display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: background .15s, color .15s;
     }
-    .hbtn:hover, .hchip:hover { background: rgba(255,255,255,.18); }
+    .hbtn:hover, .hchip:hover { background: var(--surface-2); color: var(--ink); }
 
-    /* ===== Bottom nav ===== */
+    /* ===== Bottom nav (minimal hairline) ===== */
     .app-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: rgba(255,255,255,.96); backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--line);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     }
     .nav-item {
       position: relative;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 7px 4px; border-radius: 14px;
-      font-size: 11px; font-weight: 800; color: #94A3B8;
-      transition: color .15s, background .15s;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 7px 4px 5px; border-radius: 12px;
+      font-size: 11px; font-weight: 700; color: #8A909B;
+      transition: color .15s ease;
     }
-    .nav-item.on { color: var(--brand); background: #EEF2FF; }
+    .nav-item::before {
+      content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 0; height: 2.5px; border-radius: 999px; background: var(--ink);
+      transition: width .2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-item.on { color: var(--ink); }
+    .nav-item.on::before { width: 20px; }
 
     /* ===== PWA install banner & OTA toast ===== */
     .pwa-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 14px; border-radius: 16px;
-      background: #EEF2FF; border: 1px solid #C7D2FE;
+      padding: 11px 14px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-sm);
     }
     .update-toast {
       position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%); z-index: 60;
       display: flex; align-items: center; gap: 10px;
       max-width: calc(100vw - 24px); padding: 10px 16px; border-radius: 999px;
-      background: linear-gradient(135deg, #4F46E5, #0EA5E9); color: #fff;
-      font-size: 13px; font-weight: 800; box-shadow: 0 10px 28px rgba(79, 70, 229, 0.35);
+      background: var(--ink); color: #fff;
+      font-size: 13px; font-weight: 700; box-shadow: 0 12px 32px rgba(21, 24, 30, 0.28);
     }
 
-    /* ===== Buttons (flat, modern) ===== */
+    /* ===== Primary & secondary tactile controls (no jelly 3D) ===== */
     .jelly {
-      border-radius: 14px; border: 0;
-      box-shadow: 0 1px 2px rgba(15,23,42,.12), 0 4px 10px rgba(15,23,42,.08);
-      transition: transform .08s ease, filter .15s ease, box-shadow .15s ease;
+      border-radius: 12px; border: 1px solid transparent;
+      transition: transform .08s ease, background .15s ease, opacity .15s ease;
       cursor: pointer; user-select: none;
+      letter-spacing: -0.01em;
     }
-    .jelly:hover { filter: brightness(1.05); }
-    .jelly:active { transform: translateY(1px) scale(.99); box-shadow: 0 1px 2px rgba(15,23,42,.15); }
-    .jelly-blue { background: #4F46E5; color: #fff; }
-    .jelly-amber { background: #D97706; color: #fff; }
-    .jelly-emerald { background: #059669; color: #fff; }
-    .jelly-rose { background: #E11D48; color: #fff; }
-    .jelly-indigo { background: #4338CA; color: #fff; }
-    .jelly-white { background: #fff; border: 1px solid #CBD5E1; color: #1E293B; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
+    .jelly:hover:not(:disabled) { opacity: 0.92; }
+    .jelly:active:not(:disabled) { transform: scale(0.985); }
+    .jelly-blue { background: var(--ink); color: #fff; }
+    .jelly-amber { background: var(--ochre); color: #fff; }
+    .jelly-emerald { background: var(--celadon); color: #fff; }
+    .jelly-rose { background: var(--seal); color: #fff; }
+    .jelly-indigo { background: #273043; color: #fff; }
+    .jelly-white {
+      background: var(--surface); border: 1px solid var(--line-strong);
+      color: var(--ink); box-shadow: var(--shadow-sm);
+    }
+    .jelly-white:hover:not(:disabled) { background: var(--bg); opacity: 1; }
 
     /* ===== Surface cards ===== */
     .kid-card {
-      background: #fff; border: 1px solid var(--line); border-radius: 20px;
-      box-shadow: 0 1px 3px rgba(15,23,42,.05), 0 8px 24px rgba(15,23,42,.04);
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; box-shadow: var(--shadow-md);
     }
 
-    /* ===== Chunk role pills (Selena) ===== */
-    .chunk-core { background: #E0E7FF; color: #3730A3; border: 1px solid #A5B4FC; }
-    .chunk-action { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
-    .chunk-where { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
-    .chunk-when { background: #F3E8FF; color: #6B21A8; border: 1px solid #D8B4FE; }
+    /* ===== Chunk role pills (Selena — restrained tonal chips) ===== */
+    .chunk-core   { background: #ECEAE2; color: #15181E; border: 1px solid rgba(21,24,30,0.14); }
+    .chunk-action { background: #EBF5F3; color: #0F6B63; border: 1px solid rgba(15,107,99,0.22); }
+    .chunk-where  { background: #FAF2E6; color: #8A5205; border: 1px solid rgba(154,91,6,0.22); }
+    .chunk-when   { background: #FBF0EC; color: #A63212; border: 1px solid rgba(185,56,21,0.2); }
 
     /* ===== Common nav bits ===== */
     .back-btn {
       display: inline-flex; align-items: center; gap: 2px;
-      padding: 8px 12px 8px 8px; border-radius: 12px;
-      background: #fff; border: 1px solid #CBD5E1; color: #334155;
-      font-weight: 800; font-size: 13px;
+      padding: 7px 12px 7px 8px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-2);
+      font-weight: 700; font-size: 13px;
+      box-shadow: var(--shadow-sm);
     }
     .count-chip, .unit-chip {
-      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
-    .count-chip { background: #E2E8F0; color: #475569; }
-    .unit-chip { background: #E0E7FF; color: #3730A3; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .count-chip { background: var(--surface-2); color: var(--ink-2); }
+    .unit-chip { background: var(--surface); border: 1px solid var(--line); color: var(--ink); max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .grade-switch {
       display: inline-flex; align-items: center; gap: 6px; min-width: 0;
-      padding: 7px 10px; border-radius: 12px;
-      background: #FFF7ED; border: 1px solid #FDBA74; color: #9A3412; font-size: 12px;
+      padding: 6px 10px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink); font-size: 12px;
     }
-    .grade-switch b { font-size: 14px; font-weight: 900; }
-    .grade-switch span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; }
-    .grade-switch em { font-style: normal; font-weight: 800; background: #EA580C; color: #fff; border-radius: 8px; padding: 2px 7px; }
+    .grade-switch b { font-size: 13.5px; font-weight: 800; color: var(--seal); }
+    .grade-switch span { font-weight: 600; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 126px; }
+    .grade-switch em { font-style: normal; font-weight: 700; background: var(--ink); color: #fff; border-radius: 6px; padding: 2px 7px; font-size: 11px; }
 
     /* ===== Segmented tabs ===== */
-    .seg { display: grid; gap: 4px; background: #E3E6F0; padding: 4px; border-radius: 16px; }
+    .seg { display: grid; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 13px; }
     .seg-btn {
-      padding: 10px 4px; border-radius: 12px; font-weight: 800; font-size: 13px;
-      color: #475569; transition: all .15s; line-height: 1.2; text-align: center;
+      padding: 9px 4px; border-radius: 9px; font-weight: 700; font-size: 13px;
+      color: var(--ink-2); transition: all .15s ease; line-height: 1.2; text-align: center;
     }
-    .seg-btn.seg-sm { font-size: 12px; padding: 9px 2px; }
-    .seg-btn.on { background: #fff; color: #4338CA; box-shadow: 0 1px 3px rgba(15,23,42,.15); }
-    .seg-hanja .seg-btn.on { color: #B45309; }
+    .seg-btn.seg-sm { font-size: 12px; padding: 8px 2px; }
+    .seg-btn.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(21,24,30,0.1); }
+    .seg-hanja .seg-btn.on { color: var(--seal); }
 
-    /* ===== Home: dashboard ===== */
+    /* ===== Home: quiet matte charcoal dashboard ===== */
     .dash {
-      border-radius: 22px; padding: 16px 16px 14px; color: #fff;
-      background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 60%, #0369A1 130%);
-      box-shadow: 0 10px 28px rgba(55,48,163,.25);
+      border-radius: 20px; padding: 20px 20px 18px; color: #F8F7F4;
+      background: #171A21;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 10px 28px rgba(21, 24, 30, 0.16);
     }
-    .dash-kicker { font-size: 11px; font-weight: 800; letter-spacing: .12em; opacity: .65; }
-    .dash-title { font-size: 20px; font-weight: 900; margin-top: 2px; }
-    .dash-chip { padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 12px; font-weight: 800; white-space: nowrap; }
-    .dash-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; opacity: .95; margin-bottom: 6px; }
-    .dash-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; }
-    .dash-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FBBF24, #FB923C); }
-    .dash-bar.en i { background: linear-gradient(90deg, #38BDF8, #34D399); }
+    .dash-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .dash-sub { font-size: 12.5px; font-weight: 500; color: rgba(248,247,244,0.62); margin-top: 2px; }
+    .dash-chip {
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+      font-size: 11.5px; font-weight: 600; color: rgba(248,247,244,0.88); white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .dash-label {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 12.5px; font-weight: 600; color: rgba(248,247,244,0.82); margin-bottom: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dash-label strong { font-size: 15px; font-weight: 800; color: #fff; }
+    .dash-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .dash-bar i { display: block; height: 100%; border-radius: 999px; background: #E05A2B; transition: width .35s ease; }
+    .dash-bar.en i { background: #26A69A; }
 
     .section-label {
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 13px; font-weight: 900; color: #334155; padding: 0 2px;
+      font-size: 13.5px; font-weight: 800; color: var(--ink); padding: 0 2px;
+      letter-spacing: -0.015em;
     }
-    .section-label small { font-weight: 700; color: var(--muted); font-size: 12px; }
+    .section-label small { font-weight: 600; color: var(--muted); font-size: 12px; }
 
-    /* ===== 2-column square card menu (hatchuping style) ===== */
+    /* ===== 2-column square editorial cards (clean material surfaces) ===== */
     .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .menu-card {
-      position: relative; overflow: hidden; text-align: left; color: #fff;
-      aspect-ratio: 1 / 0.95; border-radius: 22px; padding: 14px; border: 0; cursor: pointer;
+      position: relative; overflow: hidden; text-align: left; color: var(--ink);
+      background: var(--surface); border: 1px solid var(--line);
+      aspect-ratio: 1 / 0.96; border-radius: 18px; padding: 16px; cursor: pointer;
       display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 6px 16px rgba(15,23,42,.14);
-      transition: transform .1s ease, filter .15s ease;
+      box-shadow: var(--shadow-md);
+      transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
     }
-    .menu-card:hover { filter: brightness(1.05); }
-    .menu-card:active { transform: scale(.97); }
+    .menu-card:hover { border-color: var(--line-strong); box-shadow: 0 4px 12px rgba(21,24,30,0.06), 0 12px 28px rgba(21,24,30,0.06); }
+    .menu-card:active { transform: scale(.975); }
     .mc-glyph {
-      position: absolute; right: -4px; bottom: -18px; font-size: 104px; font-weight: 900; line-height: 1;
-      opacity: .17; pointer-events: none; user-select: none; letter-spacing: -0.06em;
+      position: absolute; right: 6px; bottom: -14px;
+      font-family: var(--serif-hanja); font-size: 86px; font-weight: 900; line-height: 1;
+      color: var(--ink); opacity: 0.045; pointer-events: none; user-select: none; letter-spacing: -0.04em;
     }
     .mc-icon {
-      width: 44px; height: 44px; border-radius: 14px;
-      background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 20px;
+      width: 42px; height: 42px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif-hanja); font-weight: 900; font-size: 20px;
+      background: var(--surface-2); color: var(--ink);
     }
-    .mc-bottom { display: flex; flex-direction: column; gap: 1px; position: relative; z-index: 1; }
-    .mc-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; opacity: .8; }
-    .mc-title { font-size: 19px; font-weight: 900; line-height: 1.2; }
-    .mc-sub { font-size: 12px; font-weight: 600; opacity: .88; }
+    .mc-bottom { display: flex; flex-direction: column; gap: 3px; position: relative; z-index: 1; }
+    .mc-title { font-size: 18px; font-weight: 800; line-height: 1.25; color: var(--ink); letter-spacing: -0.02em; }
+    .mc-sub { font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.38; }
     .mc-badge {
-      position: absolute; top: 12px; right: 12px; min-width: 26px; height: 26px; padding: 0 8px;
-      border-radius: 999px; background: #fff; color: #0F172A; font-size: 12px; font-weight: 900;
+      position: absolute; top: 14px; right: 14px; height: 23px; padding: 0 8px;
+      border-radius: 999px; background: var(--surface-2); color: var(--ink-2);
+      font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
       display: flex; align-items: center; justify-content: center;
     }
-    .mc-h1 { background: linear-gradient(145deg, #F59E0B, #D97706); }
-    .mc-h2 { background: linear-gradient(145deg, #FB923C, #EA580C); }
-    .mc-h3 { background: linear-gradient(145deg, #FB7185, #E11D48); }
-    .mc-h4 { background: linear-gradient(145deg, #8B5CF6, #6D28D9); }
-    .mc-e1 { background: linear-gradient(145deg, #6366F1, #3730A3); }
-    .mc-e2 { background: linear-gradient(145deg, #0EA5E9, #0369A1); }
-    .mc-e3 { background: linear-gradient(145deg, #14B8A6, #0F766E); }
-    .mc-e4 { background: linear-gradient(145deg, #475569, #0F172A); }
+
+    /* Tonal material accents — restrained, never rainbow */
+    .mc-h1 .mc-icon, .mc-h2 .mc-icon, .mc-h3 .mc-icon, .mc-h4 .mc-icon { background: var(--ochre-soft); color: var(--ochre); }
+    .mc-h1 .mc-glyph, .mc-h2 .mc-glyph, .mc-h3 .mc-glyph, .mc-h4 .mc-glyph { color: var(--ochre); opacity: 0.065; }
+    .mc-e1 .mc-icon, .mc-e2 .mc-icon, .mc-e3 .mc-icon { background: var(--celadon-soft); color: var(--celadon); }
+    .mc-e1 .mc-glyph, .mc-e2 .mc-glyph, .mc-e3 .mc-glyph { color: var(--celadon); opacity: 0.065; }
+    .mc-e4 .mc-icon { background: var(--surface-2); color: var(--ink); }
+    .mc-e4 .mc-badge { background: var(--seal-soft); color: var(--seal); }
+
+    /* Focal interactive card: Voice Hanja Battle (single dark/vermilion highlight) */
+    .mc-b1 { background: #191516; border-color: rgba(185,56,21,0.35); color: #fff; }
+    .mc-b1 .mc-title { color: #fff; }
+    .mc-b1 .mc-sub { color: rgba(255,255,255,0.68); }
+    .mc-b1 .mc-icon { background: var(--seal); color: #fff; }
+    .mc-b1 .mc-glyph { color: #fff; opacity: 0.08; }
+    .mc-b1 .mc-badge { background: rgba(255,255,255,0.14); color: #fff; }
+    .mc-b2 .mc-icon { background: var(--seal-soft); color: var(--seal); }
+    .mc-b2 .mc-glyph { color: var(--seal); opacity: 0.07; }
 
     @media (min-width: 720px) {
-      .menu-card { aspect-ratio: 1 / 0.72; padding: 18px; }
-      .mc-title { font-size: 22px; }
+      .menu-card { aspect-ratio: 1 / 0.72; padding: 20px; }
+      .mc-title { font-size: 20px; }
     }
 
     /* ===== Grade picker cards ===== */
     .grade-card {
-      position: relative; text-align: left; border-radius: 22px; padding: 14px; cursor: pointer;
-      aspect-ratio: 1 / 0.95; display: flex; flex-direction: column; justify-content: space-between;
-      background: #fff; border: 1px solid var(--line);
-      box-shadow: 0 1px 3px rgba(15,23,42,.05), 0 8px 20px rgba(15,23,42,.05);
+      position: relative; text-align: left; border-radius: 18px; padding: 15px; cursor: pointer;
+      aspect-ratio: 1 / 0.94; display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--line);
+      box-shadow: var(--shadow-md);
       transition: transform .1s ease, border-color .15s;
     }
-    .grade-card:active { transform: scale(.97); }
-    .grade-card.is-target { border: 2px solid #4F46E5; background: linear-gradient(160deg, #EEF2FF, #fff 60%); }
-    .grade-num { font-size: 44px; font-weight: 900; line-height: 1; color: #0F172A; letter-spacing: -0.04em; }
-    .grade-num small { font-size: 18px; margin-left: 2px; color: #64748B; }
-    .grade-desc { font-size: 13px; font-weight: 800; color: #334155; }
-    .grade-meta { font-size: 11.5px; font-weight: 700; color: #94A3B8; margin: 2px 0 8px; }
-    .grade-bar { height: 6px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
-    .grade-bar i { display: block; height: 100%; background: linear-gradient(90deg, #6366F1, #0EA5E9); border-radius: 999px; }
-    .chip-on, .chip-ok { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 9px; }
-    .chip-on { background: #4F46E5; color: #fff; }
-    .chip-ok { background: #FEF3C7; color: #92400E; }
+    .grade-card:active { transform: scale(.975); }
+    .grade-card.is-target { border: 1.5px solid var(--seal); background: linear-gradient(165deg, var(--seal-soft), #fff 60%); }
+    .grade-num { font-family: var(--serif-hanja); font-size: 40px; font-weight: 900; line-height: 1; color: var(--ink); letter-spacing: -0.04em; }
+    .grade-num small { font-family: "Pretendard", sans-serif; font-size: 16px; margin-left: 2px; color: var(--muted); font-weight: 700; }
+    .grade-desc { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .grade-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); margin: 3px 0 8px; }
+    .grade-bar { height: 5px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .grade-bar i { display: block; height: 100%; background: var(--seal); border-radius: 999px; }
+    .chip-on, .chip-ok { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+    .chip-on { background: var(--seal); color: #fff; }
+    .chip-ok { background: var(--ochre-soft); color: var(--ochre); }
     @media (min-width: 720px) { .grade-card { aspect-ratio: 1 / 0.68; } }
 
     /* ===== Flip cards (collection) ===== */
@@ -245,7 +320,7 @@
       transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d;
     }
     .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
-    .flip-front, .flip-back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 18px; }
+    .flip-front, .flip-back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px; }
     .flip-back { transform: rotateY(180deg); }
 
     /* ===== Animations ===== */
@@ -255,7 +330,7 @@
       35% { transform: translateY(-10px) scale(1.05); }
       70% { transform: translateY(-3px) scale(0.99); }
     }
-    @keyframes micPulse { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(1.55); opacity: 0; } }
+    @keyframes micPulse { 0% { transform: scale(1); opacity: 0.65; } 100% { transform: scale(1.52); opacity: 0; } }
     @keyframes confettiFall {
       0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
       100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
@@ -263,17 +338,17 @@
     .mascot-float { animation: floatSlow 3.2s ease-in-out infinite; }
     .mascot-happy { animation: bounceHappy 0.65s ease-in-out 2; }
     .mic-ring {
-      position: absolute; inset: -6px; border-radius: 999px; border: 3px solid #F43F5E;
+      position: absolute; inset: -6px; border-radius: 999px; border: 2.5px solid var(--seal);
       animation: micPulse 1.3s cubic-bezier(0, 0, 0.2, 1) infinite; pointer-events: none;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* ===== Hanja stroke canvas ===== */
+    /* ===== Hanja stroke canvas (rice paper) ===== */
     #hanjaCanvas {
-      touch-action: none; cursor: crosshair; border-radius: 18px; background: #FFFDF7;
-      border: 2px solid #F59E0B; box-shadow: inset 0 2px 10px rgba(180, 83, 9, 0.08);
+      touch-action: none; cursor: crosshair; border-radius: 16px; background: #FFFEFA;
+      border: 1.5px solid rgba(154, 91, 6, 0.35); box-shadow: inset 0 2px 12px rgba(21, 24, 30, 0.04);
     }
 
     /* ===== Speech bubble pointer ===== */
@@ -282,41 +357,43 @@
       border-width: 10px 10px 0 10px; border-style: solid; border-color: #FFFFFF transparent transparent transparent;
     }
 
-    /* ===== Voice Hanja Battle Arena ===== */
-    .mc-b1 { background: linear-gradient(145deg, #E11D48, #9F1239); }
-    .mc-b2 { background: linear-gradient(145deg, #4F46E5, #1E1B4B); }
+    /* ===== Voice Hanja Battle Arena (matte charcoal ink) ===== */
     .battle-hero {
-      position: relative; overflow: hidden; border-radius: 22px; padding: 18px;
-      background: linear-gradient(135deg, #0F172A 0%, #312E81 60%, #9F1239 145%);
-      box-shadow: 0 10px 28px rgba(15, 23, 42, .25);
+      position: relative; overflow: hidden; border-radius: 20px; padding: 20px;
+      background: #171A21;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 12px 30px rgba(21, 24, 30, .18);
     }
     .battle-hero-glyph {
-      font-size: 64px; font-weight: 900; line-height: 1; color: rgba(255,255,255,.16);
-      user-select: none; flex-shrink: 0;
+      font-family: var(--serif-hanja); font-size: 68px; font-weight: 900; line-height: 1;
+      color: rgba(255,255,255,.1); user-select: none; flex-shrink: 0;
     }
     .battle-mode-card {
-      text-align: left; border-radius: 20px; padding: 14px; cursor: pointer;
-      min-height: 122px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-      background: #fff; border: 1.5px solid var(--line);
-      box-shadow: 0 2px 8px rgba(15,23,42,.05); transition: transform .1s ease, border-color .15s;
+      text-align: left; border-radius: 18px; padding: 15px; cursor: pointer;
+      min-height: 120px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--line);
+      box-shadow: var(--shadow-md); transition: transform .1s ease, border-color .15s;
     }
     .battle-mode-card:active { transform: scale(.98); }
-    .battle-mode-card.on { border: 2px solid #4F46E5; background: linear-gradient(160deg, #EEF2FF, #fff 60%); }
+    .battle-mode-card.on { border: 1.5px solid var(--ink); background: #FFFFFF; box-shadow: 0 0 0 3px rgba(21,24,30,0.06), var(--shadow-md); }
     .battle-stage {
-      border-radius: 22px; padding: 14px;
-      background: linear-gradient(165deg, #0F172A 0%, #1E293B 55%, #1E1B4B 100%);
-      box-shadow: 0 12px 30px rgba(15, 23, 42, .28);
+      border-radius: 20px; padding: 14px;
+      background: #14171D;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 12px 32px rgba(21, 24, 30, .2);
       display: flex; flex-direction: column; gap: 10px;
     }
     .battle-side {
-      border-radius: 18px; padding: 12px;
-      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+      border-radius: 14px; padding: 13px;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
     }
-    .battle-side.player { background: rgba(16, 185, 129, .08); border-color: rgba(52, 211, 153, .22); }
+    .battle-side.player { background: rgba(15, 107, 99, .14); border-color: rgba(45, 212, 191, .2); }
     .battle-hanja-tile {
-      width: 68px; height: 68px; border-radius: 18px; flex-shrink: 0;
+      width: 68px; height: 68px; border-radius: 14px; flex-shrink: 0;
+      font-family: var(--serif-hanja);
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 16px rgba(0,0,0,.28); padding: 4px; text-align: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,.3); padding: 4px; text-align: center;
+      border: 1px solid rgba(255,255,255,0.14);
     }
     .battle-vs-row {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -324,23 +401,23 @@
     }
     .battle-vs-badge {
       padding: 4px 14px; border-radius: 999px;
-      background: rgba(255,255,255,.14); color: #F8FAFC;
-      font-size: 12px; font-weight: 900; letter-spacing: .04em;
+      background: rgba(255,255,255,.1); color: #F8F7F4;
+      font-size: 12px; font-weight: 800; letter-spacing: .02em;
     }
     .battle-vs-badge.crit {
-      background: linear-gradient(90deg, #F59E0B, #EF4444); color: #fff;
-      box-shadow: 0 4px 14px rgba(239, 68, 68, .45);
+      background: var(--seal); color: #fff;
+      box-shadow: 0 4px 14px rgba(185, 56, 21, .42);
     }
-    .hp-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+    .hp-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
     .hp-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
-    .hp-fill.boss { background: linear-gradient(90deg, #FB7185, #EF4444); }
-    .hp-fill.player { background: linear-gradient(90deg, #34D399, #10B981); }
+    .hp-fill.boss { background: #E05A2B; }
+    .hp-fill.player { background: #26A69A; }
     @keyframes battlePop {
-      0% { transform: scale(0.75); opacity: 0.4; }
-      60% { transform: scale(1.08); opacity: 1; }
+      0% { transform: scale(0.84); opacity: 0.5; }
+      65% { transform: scale(1.05); opacity: 1; }
       100% { transform: scale(1); }
     }
-    .battle-pop { animation: battlePop .35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .battle-pop { animation: battlePop .32s cubic-bezier(0.22, 1, 0.36, 1); }
 
   </style>
 </head>
@@ -358,25 +435,25 @@
     <!-- Top Header -->
     <header class="app-header sticky top-0 z-30 px-3 sm:px-5 pb-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button onclick="navigate('home')" class="logo-mark" aria-label="홈">漢<span>A</span></button>
+        <button onclick="navigate('home')" class="logo-mark" aria-label="홈">漢</button>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">한영 스터디</h1>
-          <p id="headerSubtitle" class="text-xs font-semibold text-slate-400 truncate">한자 5급 · 셀레나 문장 확장</p>
+          <h1 class="text-[16px] sm:text-[17px] font-extrabold text-[#15181E] leading-tight truncate tracking-[-0.02em]">한영 스터디</h1>
+          <p id="headerSubtitle" class="text-[11.5px] font-semibold text-[#6A707C] truncate">한자 5급 · 셀레나 문장 확장</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div class="hchip" title="모은 별">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="1.5" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="#B45309" stroke="#B45309" stroke-width="1.5" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <span id="starCount">0</span>
         </div>
         <div class="hchip hidden sm:flex" title="연속 학습">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="#B93815" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
           <span id="streakCount">1</span>일
         </div>
-        <button id="muteBtn" onclick="toggleSound()" class="hbtn" title="효과음 켜기/끄기"></button>
+        <button id="muteBtn" onclick="toggleSound()" class="hbtn" title="효과음 켜기/끄기" aria-label="효과음 켜기/끄기"></button>
         <button onclick="openParentGate()" class="hbtn" title="부모님 메뉴" aria-label="부모님 메뉴">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </button>
       </div>
     </header>
@@ -1215,7 +1292,6 @@
           <span class="mc-glyph">${c.glyph || ''}</span>
           <span class="mc-icon">${c.icon}</span>
           <span class="mc-bottom">
-            <span class="mc-tag">${c.tag}</span>
             <span class="mc-title">${c.title}</span>
             <span class="mc-sub">${c.sub}</span>
           </span>
@@ -1272,47 +1348,47 @@
 
       const installBannerHTML = (!installBannerDismissed && !isStandalonePWA()) ? `
         <div class="pwa-banner" id="pwaInstallBanner">
-          <span class="text-xs sm:text-sm font-extrabold text-indigo-900">홈 화면에 <b>앱 설치</b>하면 전체화면으로 편하게 쓸 수 있어요</span>
+          <span class="text-xs sm:text-[13px] font-bold text-[#15181E]">홈 화면에 <b>앱 설치</b>하면 전체화면으로 쓸 수 있어요</span>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button class="jelly jelly-blue px-3 py-1.5 text-xs font-black" onclick="triggerPwaInstall()">앱 설치</button>
-            <button class="px-2.5 py-1.5 rounded-xl bg-white border border-indigo-200 text-xs font-extrabold text-slate-500" onclick="installBannerDismissed=true; renderApp();" aria-label="닫기">✕</button>
+            <button class="jelly jelly-blue px-3 py-1.5 text-xs font-bold" onclick="triggerPwaInstall()">설치</button>
+            <button class="px-2 py-1.5 rounded-lg bg-[#ECEAE2] text-xs font-bold text-[#4A515E]" onclick="installBannerDismissed=true; renderApp();" aria-label="닫기">✕</button>
           </div>
         </div>` : '';
 
       const hubCards = [
-        { onclick: "navigate('hanjaHub')", cls: 'mc-h1', tag: `HANJA · ${g}급`, title: '한자 공부', sub: '학습 · 쓰기 · 퀴즈 · 모의고사', icon: '漢', glyph: '學', badge: `${g}급` },
-        { onclick: "openBattle('relay')", cls: 'mc-b1', tag: 'VOICE BATTLE', title: '한자 배틀', sub: '음성 릴레이 · 보스 대결', icon: icon('swords', 22), glyph: '戰', badge: bestRelay > 0 ? `${bestRelay}턴` : '음성' },
-        { onclick: "navigate('englishHub')", cls: 'mc-e1', tag: 'SELENA ENGLISH', title: '셀레나 영어', sub: '문장 확장 · 말하기 · 퀴즈', icon: icon('book', 22), glyph: 'Aa' },
-        { onclick: "navigate('vault')", cls: 'mc-e4', tag: 'MY VAULT', title: '내 보관함', sub: wrongTotal > 0 ? `오답 ${wrongTotal}개 · 도감 · 프로필` : '오답 노트 · 도감 · 프로필', icon: icon('notebook', 22), glyph: '藏', badge: wrongTotal > 0 ? `오답 ${wrongTotal}` : '' }
+        { onclick: "openBattle('relay')", cls: 'mc-b1', title: '한자 배틀', sub: '음성으로 주거니 받거니 대결', icon: icon('swords', 20, 1.9), glyph: '戰', badge: bestRelay > 0 ? `최고 ${bestRelay}턴` : '음성' },
+        { onclick: "navigate('hanjaHub')", cls: 'mc-h1', title: '한자 공부', sub: '학습 · 쓰기 · 퀴즈 · 모의고사', icon: '漢', glyph: '學', badge: `${g}급` },
+        { onclick: "navigate('englishHub')", cls: 'mc-e1', title: '셀레나 영어', sub: '문장 확장 · 말하기 · 퀴즈', icon: icon('book', 20, 1.9), glyph: 'Aa' },
+        { onclick: "navigate('vault')", cls: 'mc-e4', title: '내 보관함', sub: wrongTotal > 0 ? `오답 ${wrongTotal}개 · 도감 · 프로필` : '오답 노트 · 도감 · 프로필', icon: icon('notebook', 20, 1.9), glyph: '藏', badge: wrongTotal > 0 ? `오답 ${wrongTotal}` : '' }
       ];
 
       return `
         ${installBannerHTML}
 
-        <!-- Today dashboard -->
+        <!-- Today study summary (matte charcoal anchor) -->
         <section class="dash">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="dash-kicker">TODAY</div>
               <div class="dash-title">오늘의 학습 목표</div>
+              <div class="dash-sub">연속 ${STATE.streak}일 학습 중 · 수집 카드 ${STATE.collectedHanja.length + STATE.collectedSelena.length}장</div>
             </div>
-            <div class="dash-chip">연속 ${STATE.streak}일 · 카드 ${STATE.collectedHanja.length + STATE.collectedSelena.length}장</div>
+            <div class="dash-chip">${g}급 준비</div>
           </div>
-          <div class="grid grid-cols-2 gap-4 mt-4">
+          <div class="grid grid-cols-2 gap-4 mt-5">
             <div>
-              <div class="dash-label"><span>한자 ${g}급</span><span>${Math.min(hDone, goal)} / ${goal}</span></div>
+              <div class="dash-label"><span>한자 ${g}급</span><strong>${Math.min(hDone, goal)} / ${goal}</strong></div>
               <div class="dash-bar"><i style="width:${hPct}%"></i></div>
             </div>
             <div>
-              <div class="dash-label"><span>영어 문장</span><span>${Math.min(sDone, goal)} / ${goal}</span></div>
+              <div class="dash-label"><span>셀레나 영어</span><strong>${Math.min(sDone, goal)} / ${goal}</strong></div>
               <div class="dash-bar en"><i style="width:${sPct}%"></i></div>
             </div>
           </div>
         </section>
 
         <!-- Clean 2x2 Category Hub -->
-        <section class="space-y-2.5">
-          <div class="section-label"><span>학습 카테고리</span><small>원하는 과목을 선택하세요</small></div>
+        <section class="space-y-2.5 pt-1">
+          <div class="section-label"><span>학습 메뉴</span><small>과목을 골라 바로 시작하세요</small></div>
           <div class="menu-grid">${hubCards.map(menuCard).join('')}</div>
         </section>
       `;
@@ -1328,27 +1404,27 @@
       const bossWins = STATE.battleBossWins || 0;
 
       const studyCards = [
-        { onclick: `openHanja('learn', ${g})`, cls: 'mc-h1', tag: `${g}급 · STEP 1`, title: '한자 학습', sub: '훈음 · 단어 · 부수 보기', icon: '漢', glyph: '學' },
-        { onclick: `openHanja('write', ${g})`, cls: 'mc-h2', tag: `${g}급 · STEP 2`, title: '따라 쓰기', sub: '획순 가이드 손글씨', icon: icon('pen', 22), glyph: '筆' },
-        { onclick: `openHanja('quiz', ${g})`, cls: 'mc-h3', tag: `${g}급 · STEP 3`, title: '한자 퀴즈', sub: '훈음 · 반의어 · 빈칸', icon: '?', glyph: '問' },
-        { onclick: `openHanja('exam', ${g})`, cls: 'mc-h4', tag: `${g}급 · STEP 4`, title: '모의고사', sub: `${g}급 8문항 실전 해설`, icon: icon('award', 22), glyph: '試' }
+        { onclick: `openHanja('learn', ${g})`, cls: 'mc-h1', title: '한자 학습', sub: '훈음 · 단어 · 부수 보기', icon: '漢', glyph: '學' },
+        { onclick: `openHanja('write', ${g})`, cls: 'mc-h2', title: '따라 쓰기', sub: '획순 가이드 손글씨', icon: icon('pen', 20, 1.9), glyph: '筆' },
+        { onclick: `openHanja('quiz', ${g})`, cls: 'mc-h3', title: '한자 퀴즈', sub: '훈음 · 반대자 · 빈칸', icon: '?', glyph: '問' },
+        { onclick: `openHanja('exam', ${g})`, cls: 'mc-h4', title: '모의고사', sub: `${g}급 8문항 실전 해설`, icon: icon('award', 20, 1.9), glyph: '試' }
       ];
       const battleCards = [
-        { onclick: "openBattle('relay')", cls: 'mc-b1', tag: 'VOICE RELAY', title: '무한 한자 싸움', sub: '음성으로 끝없이 대결', icon: icon('mic', 22), glyph: '戰', badge: bestRelay > 0 ? `${bestRelay}턴` : '' },
-        { onclick: "openBattle('boss')", cls: 'mc-b2', tag: 'BOSS BATTLE', title: '보스 배틀', sub: '상성 · 훈음 크리티컬', icon: icon('swords', 22), glyph: '破', badge: bossWins > 0 ? `${bossWins}승` : 'HP' }
+        { onclick: "openBattle('relay')", cls: 'mc-b1', title: '무한 한자 싸움', sub: '음성으로 끝없이 대결', icon: icon('mic', 20, 1.9), glyph: '戰', badge: bestRelay > 0 ? `${bestRelay}턴` : '' },
+        { onclick: "openBattle('boss')", cls: 'mc-b2', title: '보스 배틀', sub: '상성 · 훈음 크리티컬', icon: icon('swords', 20, 1.9), glyph: '破', badge: bossWins > 0 ? `${bossWins}승` : 'HP' }
       ];
 
       return `
         <!-- Active Grade Card -->
         <section class="kid-card p-4 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white font-black text-xl flex items-center justify-center shrink-0">${g}급</div>
+            <div class="w-12 h-12 rounded-xl bg-[#FBF0EC] text-[#B93815] hanja-serif font-black text-xl flex items-center justify-center shrink-0">${g}級</div>
             <div class="min-w-0">
-              <div class="text-sm sm:text-base font-black text-slate-900 truncate">${meta.desc}</div>
-              <div class="text-xs font-bold text-slate-500">${STATE.hanjaExamStd} 기준 · 수록 ${list.length}자 중 ${got}자 수집</div>
+              <div class="text-[15px] font-extrabold text-[#15181E] truncate">${g}급 · ${meta.desc}</div>
+              <div class="text-xs font-medium text-[#6A707C] mt-0.5">${STATE.hanjaExamStd} 기준 · 수록 ${list.length}자 중 ${got}자 수집</div>
             </div>
           </div>
-          <button onclick="navigate('grades')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-black shrink-0">8~1급 변경</button>
+          <button onclick="navigate('grades')" class="px-3.5 py-2 rounded-[10px] bg-[#15181E] text-white text-xs font-bold shrink-0">급수 변경</button>
         </section>
 
         <section class="space-y-2.5">
@@ -1370,21 +1446,21 @@
       const list = getSelenaListByLevel(lv);
 
       const enCards = [
-        { onclick: `openSelena('look', '${lv}')`, cls: 'mc-e1', tag: 'STEP 1 · CHUNK', title: '보고 듣기', sub: '1~3단계 문장 확장 보기', icon: icon('book', 22), glyph: 'Aa' },
-        { onclick: `openSelena('speak', '${lv}')`, cls: 'mc-e2', tag: 'STEP 2 · VOICE', title: '말하기 연습', sub: '따라 말하고 발음 점수', icon: icon('mic', 22), glyph: 'Hi' },
-        { onclick: `openSelena('quiz', '${lv}', 'build')`, cls: 'mc-e3', tag: 'STEP 3 · BUILD', title: '청크 조립', sub: '어순대로 블록 맞추기', icon: icon('puzzle', 22), glyph: 'A+B' },
-        { onclick: `openSelena('quiz', '${lv}', 'listen')`, cls: 'mc-h4', tag: 'STEP 4 · QUIZ', title: '듣기 · 빈칸', sub: '원어민 듣고 핵심 채우기', icon: icon('headphones', 22), glyph: 'Q' }
+        { onclick: `openSelena('look', '${lv}')`, cls: 'mc-e1', title: '보고 듣기', sub: '1~3단계 문장 확장 보기', icon: icon('book', 20, 1.9), glyph: 'Aa' },
+        { onclick: `openSelena('speak', '${lv}')`, cls: 'mc-e2', title: '말하기 연습', sub: '따라 말하고 발음 점수', icon: icon('mic', 20, 1.9), glyph: 'Hi' },
+        { onclick: `openSelena('quiz', '${lv}', 'build')`, cls: 'mc-e3', title: '청크 조립', sub: '어순대로 블록 맞추기', icon: icon('puzzle', 20, 1.9), glyph: 'A+B' },
+        { onclick: `openSelena('quiz', '${lv}', 'listen')`, cls: 'mc-e3', title: '듣기 · 빈칸', sub: '원어민 듣고 핵심 채우기', icon: icon('headphones', 20, 1.9), glyph: 'Q' }
       ];
 
       return `
         <!-- Course Selector -->
         <section class="kid-card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base sm:text-lg font-black text-slate-900">삼성영어 셀레나 복습</h2>
-              <p class="text-xs font-semibold text-slate-500 mt-0.5">${info.desc} (${list.length}문장)</p>
+            <div class="min-w-0">
+              <h2 class="text-[16px] font-extrabold text-[#15181E]">삼성영어 셀레나 복습</h2>
+              <p class="text-xs font-medium text-[#6A707C] mt-0.5">${info.desc} (${list.length}문장)</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold shrink-0">${info.badge}</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#EBF5F3] text-[#0F6B63] text-[11px] font-bold shrink-0">${info.badge}</span>
           </div>
           <div class="seg grid-cols-4">
             ${Object.entries(SELENA_LEVELS).map(([k]) => `
@@ -1837,14 +1913,14 @@
       return `
         <div class="kid-card p-5 sm:p-6 space-y-5 text-center">
           <div class="flex items-center justify-between">
-            <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">${q.badge}</span>
-            <span class="text-xs font-extrabold text-amber-700">연속 정답 ${streak}</span>
+            <span class="px-3 py-1 rounded-full bg-[#ECEAE2] text-[#15181E] text-xs font-bold">${q.badge}</span>
+            <span class="text-xs font-bold text-[#9A5B06] tabular-nums">연속 정답 ${streak}</span>
           </div>
 
-          <p class="text-base sm:text-lg font-extrabold text-slate-800">${q.prompt}</p>
+          <p class="text-base sm:text-lg font-extrabold text-[#15181E]">${q.prompt}</p>
 
-          <div class="py-6 px-4 rounded-3xl bg-amber-50 border-2 border-amber-200 inline-block min-w-[200px]">
-            <div class="${q.type === 'huneum' ? 'text-7xl' : 'text-4xl'} font-black text-slate-900">${q.display}</div>
+          <div class="py-7 px-6 rounded-2xl bg-[#FFFEFA] border border-[rgba(21,24,30,0.12)] inline-block min-w-[210px]">
+            <div class="hanja-serif ${q.type === 'huneum' ? 'text-7xl' : 'text-4xl'} font-black text-[#15181E]">${q.display}</div>
           </div>
 
           <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
@@ -1856,7 +1932,7 @@
               }
               return `
                 <button onclick="answerHanjaQuiz('${o.id}')" ${answered ? 'disabled' : ''}
-                  class="jelly ${cls} py-4 px-3 ${o.big ? 'text-4xl' : 'text-lg'} font-black">
+                  class="jelly ${cls} py-4 px-3 ${o.big ? 'hanja-serif text-4xl font-black' : 'text-lg font-bold'}">
                   ${o.label}
                 </button>
               `;
@@ -1954,26 +2030,26 @@
       return `
         <div class="kid-card p-5 sm:p-6 space-y-5 text-center">
           <div class="flex items-center justify-between">
-            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">${VIEW.hanjaGrade}급 모의고사 · ${q.badge}</span>
-            <span class="text-sm font-black text-blue-700">${ex.idx + 1} / ${ex.questions.length}</span>
+            <span class="px-3 py-1 rounded-full bg-[#FBF0EC] text-[#B93815] text-xs font-extrabold">${VIEW.hanjaGrade}급 모의고사 · ${q.badge}</span>
+            <span class="text-sm font-black text-slate-900 tabular-nums">${ex.idx + 1} / ${ex.questions.length}</span>
           </div>
-          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full bg-amber-500 transition-all" style="width:${Math.round(((ex.idx) / ex.questions.length) * 100)}%"></div>
+          <div class="w-full h-2 rounded-full bg-[#EFECE4] overflow-hidden">
+            <div class="h-full bg-[#B93815] transition-all" style="width:${Math.round(((ex.idx) / ex.questions.length) * 100)}%"></div>
           </div>
-          <p class="text-base sm:text-lg font-extrabold text-slate-800">${q.prompt}</p>
-          <div class="py-5 px-6 rounded-3xl bg-slate-50 border-2 border-slate-200 inline-block min-w-[180px]">
-            <div class="${q.type === 'huneum' ? 'text-7xl' : 'text-3xl'} font-black text-slate-900">${q.display}</div>
+          <p class="text-base sm:text-lg font-extrabold text-slate-900">${q.prompt}</p>
+          <div class="py-5 px-6 rounded-2xl bg-[#FBFAF6] border border-[#DDD8CD] inline-block min-w-[180px]">
+            <div class="${q.type === 'huneum' ? 'text-7xl hanja-serif' : 'text-3xl'} font-black text-[#15181E]">${q.display}</div>
           </div>
           <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
             ${q.options.map(o => {
-              let cls = 'jelly-white hover:bg-amber-50';
+              let cls = 'jelly-white';
               if (answered) {
                 if (o.id === q.answerId) cls = 'jelly-emerald';
                 else if (o.id === answered) cls = 'jelly-rose';
-                else cls = 'jelly-white opacity-70';
+                else cls = 'jelly-white opacity-60';
               }
               return `
-                <button onclick="answerExam('${o.id}')" ${answered ? 'disabled' : ''} class="jelly ${cls} py-4 px-3 ${o.big ? 'text-4xl' : 'text-lg'} font-black">
+                <button onclick="answerExam('${o.id}')" ${answered ? 'disabled' : ''} class="jelly ${cls} py-4 px-3 ${o.big ? 'text-4xl hanja-serif' : 'text-lg'} font-black">
                   ${o.label}
                 </button>
               `;
@@ -2856,15 +2932,15 @@
           ${wHanja.length === 0 ? '<p class="text-sm font-bold text-emerald-600">틀린 한자가 없어요! 아주 훌륭해요 ✨</p>' : `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               ${wHanja.map(h => `
-                <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-white border border-amber-300 text-3xl font-black flex items-center justify-center">${h.char}</div>
-                    <div>
-                      <div class="font-black text-slate-900">${h.hun} ${h.eum} <span class="text-xs text-amber-700">(${h.grade}급)</span></div>
-                      <div class="text-xs text-slate-600 font-semibold">${h.words[0]?.w} (${h.words[0]?.r})</div>
+                <div class="p-3.5 rounded-2xl bg-[#FBF4E6] border border-[#E6D2AE] flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-xl bg-white border border-[#E2D0B0] text-3xl hanja-serif font-black text-[#15181E] flex items-center justify-center shrink-0">${h.char}</div>
+                    <div class="min-w-0">
+                      <div class="font-black text-slate-900 truncate">${h.hun} ${h.eum} <span class="text-xs text-[#9A5B06]">(${h.grade}급)</span></div>
+                      <div class="text-xs text-slate-600 font-semibold truncate">${h.words[0]?.w} (${h.words[0]?.r})</div>
                     </div>
                   </div>
-                  <button onclick="clearWrongHanja('${h.id}')" class="jelly jelly-emerald px-3 py-2 text-xs font-black shrink-0">복습 완료 ⭐</button>
+                  <button onclick="clearWrongHanja('${h.id}')" class="jelly jelly-emerald px-3 py-2 text-xs font-black shrink-0">복습 완료</button>
                 </div>
               `).join('')}
             </div>
@@ -2873,12 +2949,12 @@
 
         <div class="kid-card p-5 space-y-4">
           <h3 class="text-lg font-black text-slate-900">다시 말해볼 셀레나 문장 (${wSelena.length})</h3>
-          ${wSelena.length === 0 ? '<p class="text-sm font-bold text-emerald-600">틀린 영어 문장이 없어요! 멋져요 ✨</p>' : `
+          ${wSelena.length === 0 ? '<p class="text-sm font-bold text-[#0F6B63]">틀린 영어 문장이 없어요! 멋져요.</p>' : `
             <div class="space-y-3">
               ${wSelena.map(s => `
-                <div class="p-4 rounded-2xl bg-blue-50 border-2 border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="p-4 rounded-2xl bg-[#EEF5F4] border border-[#C6DDD9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <div class="font-black text-blue-900 text-sm sm:text-base">${getFullSentence(s, 3)}</div>
+                    <div class="font-black text-[#0D4A44] text-sm sm:text-base">${getFullSentence(s, 3)}</div>
                     <div class="text-xs font-bold text-slate-600 mt-0.5">${s.ko}</div>
                   </div>
                   <div class="flex gap-2 shrink-0">
@@ -3481,7 +3557,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '1.5.0';
+    const APP_VERSION = '1.6.0';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -3768,8 +3844,8 @@
       if (VIEW.screen === 'hanja' && VIEW.hanjaTab === 'write') initHanjaCanvas();
     });
   </script>
-  <script src="./tts.js?v=1.5.0"></script>
-  <script src="./battle.js?v=1.5.0"></script>
+  <script src="./tts.js?v=1.6.0"></script>
+  <script src="./battle.js?v=1.6.0"></script>
   <script>
     // Boot App
     checkUrlShareImport();
