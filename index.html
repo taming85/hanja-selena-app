@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="한영 스터디" />
-  <link rel="manifest" href="./manifest.json?v=1.3.0" />
+  <link rel="manifest" href="./manifest.json?v=1.4.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -385,24 +385,24 @@
     <main id="appMain" class="flex-1 px-3 sm:px-5 pt-4 space-y-4"></main>
   </div>
 
-  <!-- Bottom Navigation (4 tabs) -->
+  <!-- Bottom Navigation (4 clean categories) -->
   <nav id="kidNav" class="app-nav">
     <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
       <button id="nav-home" onclick="navigate('home')" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>홈</span>
       </button>
-      <button id="nav-grades" onclick="navigate('grades')" class="nav-item">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
-        <span>급수 선택</span>
+      <button id="nav-hanjaHub" onclick="navigate('hanjaHub')" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h6"/><path d="M12 7v6"/><path d="M9 11h6"/></svg>
+        <span>한자</span>
       </button>
-      <button id="nav-binder" onclick="navigate('binder')" class="nav-item">
+      <button id="nav-englishHub" onclick="navigate('englishHub')" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>
+        <span>영어</span>
+      </button>
+      <button id="nav-vault" onclick="navigate('vault')" class="nav-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="18" x="3" y="3" rx="2"/><path d="M17 7h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8"/></svg>
-        <span>카드 도감</span>
-      </button>
-      <button id="nav-room" onclick="navigate('room')" class="nav-item">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>프로필</span>
+        <span>보관함</span>
       </button>
     </div>
   </nav>
@@ -583,7 +583,7 @@
       { id: 'h7-5', grade: 7, char: '家', hun: '집', eum: '가', radical: '宀', strokes: 10, hint: '지붕(宀) 아래 소중한 돼지(豕)를 키우던 옛날 집이에요.', words: [{ w: '家族', r: '가족', m: '한집에 사는 식구' }, { w: '家庭', r: '가정', m: '집안' }], blank: { term: '( )族', ans: '家', read: '가족' } },
       { id: 'h7-6', grade: 7, char: '國', hun: '나라', eum: '국', radical: '囗', strokes: 11, hint: '국경(囗) 안을 무기로 지키는 백성들의 땅이에요.', words: [{ w: '韓國', r: '한국', m: '우리나라' }, { w: '國語', r: '국어', m: '나라의 말' }], blank: { term: '韓( )', ans: '國', read: '한국' } },
       { id: 'h7-7', grade: 7, char: '春', hun: '봄', eum: '춘', radical: '日', strokes: 9, hint: '따뜻한 해(日) 아래 새싹들이 쑥쑥 자라는 계절!', words: [{ w: '春風', r: '춘풍', m: '봄바람' }, { w: '靑春', r: '청춘', m: '푸른 봄처럼 젊은 시절' }], antonym: '秋(가을 추)', blank: { term: '( )夏秋冬', ans: '春', read: '춘하추동' } },
-      { id: 'h7-8', grade: 7, char: '冬', hun: '겨울', eum: '동', radical: '冫', strokes: 5, hint: '아래의 두 점(冫)이 꽁꽁 언 얼음을 나타내요.', words: [{ w: '冬眠', r: '동면', m: '겨울잠' }, { w: '冬季', r: '동계', m: '겨울철' }], antonym: '夏(여름 하)', blank: { term: '春( )秋( )', ans: '冬', read: '겨울 동' } },
+      { id: 'h7-8', grade: 7, char: '冬', hun: '겨울', eum: '동', radical: '冫', strokes: 5, hint: '아래의 두 점(冫)이 꽁꽁 언 얼음을 나타내요.', words: [{ w: '冬眠', r: '동면', m: '겨울잠' }, { w: '冬季', r: '동계', m: '겨울철' }], antonym: '夏(여름 하)', blank: { term: '春夏秋( )', ans: '冬', read: '춘하추동' } },
 
       // 6급 (8자)
       { id: 'h6-1', grade: 6, char: '科', hun: '과목', eum: '과', radical: '禾', strokes: 9, hint: '벼(禾)를 말(斗)로 재어 종류별로 나눈다는 뜻이에요.', words: [{ w: '科學', r: '과학', m: '자연 현상을 탐구하는 학문' }, { w: '科目', r: '과목', m: '배우는 영역' }], blank: { term: '( )學', ans: '科', read: '과학' } },
@@ -1086,26 +1086,76 @@
       selenaQuizState: null,
       // Binder & Parent
       binderTab: 'hanja', // 'hanja' | 'selena' | 'voice'
+      vaultTab: 'review', // 'review' | 'binder' | 'room'
       parentTab: 'report' // 'report' | 'selenaReg' | 'settings'
     };
+
+    /* Shared 3-second explanation reading lock for all quizzes & exams */
+    let quizLockTimer = null;
+    function clearQuizLockTimer() {
+      if (quizLockTimer) {
+        clearInterval(quizLockTimer);
+        quizLockTimer = null;
+      }
+    }
+
+    function startQuizNextLock(targetObj, btnId, doneLabel) {
+      clearQuizLockTimer();
+      targetObj.lockLeft = 3;
+      quizLockTimer = setInterval(() => {
+        targetObj.lockLeft = Math.max(0, (targetObj.lockLeft || 0) - 1);
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          if (targetObj.lockLeft > 0) {
+            btn.disabled = true;
+            btn.textContent = `해설을 읽어보세요 (${targetObj.lockLeft}초)`;
+          } else {
+            btn.disabled = false;
+            btn.className = btn.className.replace('bg-slate-300 text-slate-500 cursor-not-allowed', 'jelly-blue');
+            btn.textContent = doneLabel;
+          }
+        }
+        if (targetObj.lockLeft <= 0) {
+          clearQuizLockTimer();
+          if (!btn) renderApp();
+        }
+      }, 1000);
+    }
 
     function navigate(screen, opts = {}) {
       SFX.pop();
       stopRecognition();
+      clearQuizLockTimer();
       if (typeof stopBattleVoice === 'function') stopBattleVoice();
+      if (['review', 'binder', 'room'].includes(screen)) {
+        VIEW.vaultTab = screen;
+        screen = 'vault';
+      }
       VIEW.screen = screen;
       Object.assign(VIEW, opts);
       renderApp();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function switchVaultTab(tab) {
+      SFX.pop();
+      VIEW.vaultTab = tab;
+      renderApp();
+    }
+
     function updateNavHighlight() {
       const kidNav = document.getElementById('kidNav');
       kidNav.style.display = VIEW.screen === 'parent' ? 'none' : 'block';
-      ['home', 'grades', 'binder', 'room'].forEach(tab => {
+      const activeMap = {
+        home: ['home'],
+        hanjaHub: ['hanjaHub', 'hanja', 'grades', 'battle'],
+        englishHub: ['englishHub', 'selena'],
+        vault: ['vault', 'review', 'binder', 'room']
+      };
+      ['home', 'hanjaHub', 'englishHub', 'vault'].forEach(tab => {
         const el = document.getElementById('nav-' + tab);
         if (!el) return;
-        const active = VIEW.screen === tab || (tab === 'home' && ['hanja', 'selena', 'review', 'battle'].includes(VIEW.screen));
+        const active = (activeMap[tab] || []).includes(VIEW.screen);
         el.className = 'nav-item' + (active ? ' on' : '');
       });
     }
@@ -1115,6 +1165,9 @@
       updateNavHighlight();
       const main = document.getElementById('appMain');
       if (VIEW.screen === 'home') main.innerHTML = renderHomeScreen();
+      else if (VIEW.screen === 'hanjaHub') main.innerHTML = renderHanjaHubScreen();
+      else if (VIEW.screen === 'englishHub') main.innerHTML = renderEnglishHubScreen();
+      else if (VIEW.screen === 'vault') main.innerHTML = renderVaultScreen();
       else if (VIEW.screen === 'battle') main.innerHTML = renderBattleScreen();
       else if (VIEW.screen === 'hanja') {
         main.innerHTML = renderHanjaScreen();
@@ -1122,14 +1175,11 @@
       }
       else if (VIEW.screen === 'selena') main.innerHTML = renderSelenaScreen();
       else if (VIEW.screen === 'grades') main.innerHTML = renderGradesScreen();
-      else if (VIEW.screen === 'review') main.innerHTML = renderReviewScreen();
-      else if (VIEW.screen === 'binder') main.innerHTML = renderBinderScreen();
-      else if (VIEW.screen === 'room') main.innerHTML = renderRoomScreen();
       else if (VIEW.screen === 'parent') main.innerHTML = renderParentScreen();
     }
 
     /* ============================================================
-       7. HOME SCREEN: TODAY DASHBOARD & 2-COLUMN CARD MENU
+       7. HOME & CATEGORY HUBS (CLEAN 4-CATEGORY ARCHITECTURE)
        ============================================================ */
     /* Minimal stroke icon set (lucide-style) */
     function icon(name, size = 22, sw = 2) {
@@ -1144,7 +1194,8 @@
         pen: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
         puzzle: '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>',
         swords: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/>',
-        zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'
+        zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        headphones: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>'
       };
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${P[name] || ''}</svg>`;
     }
@@ -1163,13 +1214,14 @@
         </button>`;
     }
 
-    /* Direct entry helpers used by home cards */
+    /* Direct entry helpers */
     function openHanja(tab, grade) {
       SFX.pop();
       stopRecognition();
+      clearQuizLockTimer();
       if (typeof stopBattleVoice === 'function') stopBattleVoice();
       VIEW.screen = 'hanja';
-      VIEW.hanjaGrade = grade || STATE.targetGrade;
+      VIEW.hanjaGrade = grade || VIEW.hanjaGrade || STATE.targetGrade;
       VIEW.hanjaTab = tab;
       VIEW.hanjaIdx = 0;
       VIEW.hanjaQuiz = null;
@@ -1180,13 +1232,15 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openSelena(tab, level) {
+    function openSelena(tab, level, quizMode) {
       SFX.pop();
       stopRecognition();
+      clearQuizLockTimer();
       if (typeof stopBattleVoice === 'function') stopBattleVoice();
       VIEW.screen = 'selena';
-      VIEW.selenaLevel = level || 'expansion';
+      VIEW.selenaLevel = level || VIEW.selenaLevel || 'expansion';
       VIEW.selenaTab = tab;
+      if (quizMode) VIEW.selenaQuizMode = quizMode;
       VIEW.selenaIdx = 0;
       VIEW.selenaStep = 3;
       VIEW.selenaLastEval = null;
@@ -1207,7 +1261,6 @@
       const sPct = Math.min(100, Math.round((sDone / goal) * 100));
       const g = STATE.targetGrade;
       const bestRelay = STATE.battleBestRelay || 0;
-      const bossWins = STATE.battleBossWins || 0;
 
       const installBannerHTML = (!installBannerDismissed && !isStandalonePWA()) ? `
         <div class="pwa-banner" id="pwaInstallBanner">
@@ -1218,21 +1271,11 @@
           </div>
         </div>` : '';
 
-      const battleCards = [
-        { onclick: "openBattle('relay')", cls: 'mc-b1', tag: 'VOICE RELAY', title: '한자 배틀', sub: '음성으로 끝없이 한자 싸움', icon: icon('mic', 22), glyph: '戰', badge: bestRelay > 0 ? `${bestRelay}턴` : 'NEW' },
-        { onclick: "openBattle('boss')", cls: 'mc-b2', tag: 'BOSS BATTLE', title: '보스 배틀', sub: '상성·훈음 크리티컬 HP 대결', icon: icon('swords', 22), glyph: '破', badge: bossWins > 0 ? `${bossWins}승` : 'HP' }
-      ];
-      const hanjaCards = [
-        { onclick: "openHanja('learn')", cls: 'mc-h1', tag: `HANJA · ${g}급`, title: '한자 학습', sub: '훈음·단어·부수 보고 듣기', icon: '漢', glyph: '學' },
-        { onclick: "openHanja('write')", cls: 'mc-h2', tag: 'WRITING', title: '따라 쓰기', sub: '획순 가이드로 손글씨', icon: icon('pen', 22), glyph: '筆' },
-        { onclick: "openHanja('quiz')", cls: 'mc-h3', tag: 'QUIZ', title: '한자 퀴즈', sub: '훈음·단어 4지선다', icon: '?', glyph: '問' },
-        { onclick: "openHanja('exam')", cls: 'mc-h4', tag: 'MOCK EXAM', title: '모의고사', sub: `${g}급 8문항 실전`, icon: icon('award', 22), glyph: '試' }
-      ];
-      const englishCards = [
-        { onclick: "openSelena('look')", cls: 'mc-e1', tag: 'SELENA · CHUNK', title: '문장 확장', sub: '청크로 길게 늘려 보기', icon: icon('book', 22), glyph: 'Aa' },
-        { onclick: "openSelena('speak')", cls: 'mc-e2', tag: 'SPEAKING', title: '말하기', sub: '따라 말하고 점수 확인', icon: icon('mic', 22), glyph: 'Hi' },
-        { onclick: "openSelena('quiz')", cls: 'mc-e3', tag: 'CHUNK QUIZ', title: '청크 퀴즈', sub: '조립 · 듣기 · 빈칸', icon: icon('puzzle', 22), glyph: 'A+B' },
-        { onclick: "navigate('review')", cls: 'mc-e4', tag: 'REVIEW', title: '오답 노트', sub: wrongTotal > 0 ? '틀린 문제 다시 도전' : '오답이 없어요', icon: icon('notebook', 22), glyph: '✓', badge: wrongTotal > 0 ? wrongTotal : '' }
+      const hubCards = [
+        { onclick: "navigate('hanjaHub')", cls: 'mc-h1', tag: `HANJA · ${g}급`, title: '한자 공부', sub: '학습 · 쓰기 · 퀴즈 · 모의고사', icon: '漢', glyph: '學', badge: `${g}급` },
+        { onclick: "openBattle('relay')", cls: 'mc-b1', tag: 'VOICE BATTLE', title: '한자 배틀', sub: '음성 릴레이 · 보스 대결', icon: icon('swords', 22), glyph: '戰', badge: bestRelay > 0 ? `${bestRelay}턴` : '음성' },
+        { onclick: "navigate('englishHub')", cls: 'mc-e1', tag: 'SELENA ENGLISH', title: '셀레나 영어', sub: '문장 확장 · 말하기 · 퀴즈', icon: icon('book', 22), glyph: 'Aa' },
+        { onclick: "navigate('vault')", cls: 'mc-e4', tag: 'MY VAULT', title: '내 보관함', sub: wrongTotal > 0 ? `오답 ${wrongTotal}개 · 도감 · 프로필` : '오답 노트 · 도감 · 프로필', icon: icon('notebook', 22), glyph: '藏', badge: wrongTotal > 0 ? `오답 ${wrongTotal}` : '' }
       ];
 
       return `
@@ -1259,20 +1302,114 @@
           </div>
         </section>
 
+        <!-- Clean 2x2 Category Hub -->
         <section class="space-y-2.5">
-          <div class="section-label"><span>음성 한자 배틀 · 주거니 받거니</span><small>연속 음성 대결</small></div>
+          <div class="section-label"><span>학습 카테고리</span><small>원하는 과목을 선택하세요</small></div>
+          <div class="menu-grid">${hubCards.map(menuCard).join('')}</div>
+        </section>
+      `;
+    }
+
+    /* Category 1: Hanja Hub (Grade bar + 2x2 Study + 2x1 Voice Battle) */
+    function renderHanjaHubScreen() {
+      const g = VIEW.hanjaGrade || STATE.targetGrade;
+      const meta = GRADE_META[g];
+      const list = getHanjaListForGrade(g);
+      const got = list.filter(h => STATE.collectedHanja.includes(h.id)).length;
+      const bestRelay = STATE.battleBestRelay || 0;
+      const bossWins = STATE.battleBossWins || 0;
+
+      const studyCards = [
+        { onclick: `openHanja('learn', ${g})`, cls: 'mc-h1', tag: `${g}급 · STEP 1`, title: '한자 학습', sub: '훈음 · 단어 · 부수 보기', icon: '漢', glyph: '學' },
+        { onclick: `openHanja('write', ${g})`, cls: 'mc-h2', tag: `${g}급 · STEP 2`, title: '따라 쓰기', sub: '획순 가이드 손글씨', icon: icon('pen', 22), glyph: '筆' },
+        { onclick: `openHanja('quiz', ${g})`, cls: 'mc-h3', tag: `${g}급 · STEP 3`, title: '한자 퀴즈', sub: '훈음 · 반의어 · 빈칸', icon: '?', glyph: '問' },
+        { onclick: `openHanja('exam', ${g})`, cls: 'mc-h4', tag: `${g}급 · STEP 4`, title: '모의고사', sub: `${g}급 8문항 실전 해설`, icon: icon('award', 22), glyph: '試' }
+      ];
+      const battleCards = [
+        { onclick: "openBattle('relay')", cls: 'mc-b1', tag: 'VOICE RELAY', title: '무한 한자 싸움', sub: '음성으로 끝없이 대결', icon: icon('mic', 22), glyph: '戰', badge: bestRelay > 0 ? `${bestRelay}턴` : '' },
+        { onclick: "openBattle('boss')", cls: 'mc-b2', tag: 'BOSS BATTLE', title: '보스 배틀', sub: '상성 · 훈음 크리티컬', icon: icon('swords', 22), glyph: '破', badge: bossWins > 0 ? `${bossWins}승` : 'HP' }
+      ];
+
+      return `
+        <!-- Active Grade Card -->
+        <section class="kid-card p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white font-black text-xl flex items-center justify-center shrink-0">${g}급</div>
+            <div class="min-w-0">
+              <div class="text-sm sm:text-base font-black text-slate-900 truncate">${meta.desc}</div>
+              <div class="text-xs font-bold text-slate-500">${STATE.hanjaExamStd} 기준 · 수록 ${list.length}자 중 ${got}자 수집</div>
+            </div>
+          </div>
+          <button onclick="navigate('grades')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-black shrink-0">8~1급 변경</button>
+        </section>
+
+        <section class="space-y-2.5">
+          <div class="section-label"><span>급수 공부</span><small>현재 ${g}급</small></div>
+          <div class="menu-grid">${studyCards.map(menuCard).join('')}</div>
+        </section>
+
+        <section class="space-y-2.5">
+          <div class="section-label"><span>음성 한자 배틀</span><small>말로 겨루는 실전</small></div>
           <div class="menu-grid">${battleCards.map(menuCard).join('')}</div>
         </section>
+      `;
+    }
 
-        <section class="space-y-2.5">
-          <div class="section-label"><span>한자 · 한국어문회 기준</span><small>목표 ${g}급</small></div>
-          <div class="menu-grid">${hanjaCards.map(menuCard).join('')}</div>
+    /* Category 2: English Hub (Course selector + 2x2 Selena Cards) */
+    function renderEnglishHubScreen() {
+      const lv = VIEW.selenaLevel || 'expansion';
+      const info = SELENA_LEVELS[lv] || SELENA_LEVELS.expansion;
+      const list = getSelenaListByLevel(lv);
+
+      const enCards = [
+        { onclick: `openSelena('look', '${lv}')`, cls: 'mc-e1', tag: 'STEP 1 · CHUNK', title: '보고 듣기', sub: '1~3단계 문장 확장 보기', icon: icon('book', 22), glyph: 'Aa' },
+        { onclick: `openSelena('speak', '${lv}')`, cls: 'mc-e2', tag: 'STEP 2 · VOICE', title: '말하기 연습', sub: '따라 말하고 발음 점수', icon: icon('mic', 22), glyph: 'Hi' },
+        { onclick: `openSelena('quiz', '${lv}', 'build')`, cls: 'mc-e3', tag: 'STEP 3 · BUILD', title: '청크 조립', sub: '어순대로 블록 맞추기', icon: icon('puzzle', 22), glyph: 'A+B' },
+        { onclick: `openSelena('quiz', '${lv}', 'listen')`, cls: 'mc-h4', tag: 'STEP 4 · QUIZ', title: '듣기 · 빈칸', sub: '원어민 듣고 핵심 채우기', icon: icon('headphones', 22), glyph: 'Q' }
+      ];
+
+      return `
+        <!-- Course Selector -->
+        <section class="kid-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-slate-900">삼성영어 셀레나 복습</h2>
+              <p class="text-xs font-semibold text-slate-500 mt-0.5">${info.desc} (${list.length}문장)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold shrink-0">${info.badge}</span>
+          </div>
+          <div class="seg grid-cols-4">
+            ${Object.entries(SELENA_LEVELS).map(([k]) => `
+              <button onclick="SFX.pop(); VIEW.selenaLevel='${k}'; renderApp();" class="seg-btn seg-sm ${lv === k ? 'on' : ''}">${({expansion:'문장 확장', basic:'베이직', phonics:'파닉스', custom:'내 세트'})[k]}</button>
+            `).join('')}
+          </div>
         </section>
 
         <section class="space-y-2.5">
-          <div class="section-label"><span>영어 · 삼성영어 셀레나 복습</span><small>문장 확장</small></div>
-          <div class="menu-grid">${englishCards.map(menuCard).join('')}</div>
+          <div class="section-label"><span>복습 메뉴</span><small>원하는 활동을 선택하세요</small></div>
+          <div class="menu-grid">${enCards.map(menuCard).join('')}</div>
         </section>
+      `;
+    }
+
+    /* Category 3: Vault (Unified Review + Binder + Profile) */
+    function renderVaultScreen() {
+      const wrongTotal = STATE.wrongHanjaIds.length + STATE.wrongSelenaIds.length;
+      const tab = VIEW.vaultTab || 'review';
+      return `
+        <div class="seg grid-cols-3">
+          ${[
+            { id: 'review', label: `오답 노트${wrongTotal ? ` (${wrongTotal})` : ''}` },
+            { id: 'binder', label: '카드 도감' },
+            { id: 'room', label: '프로필' }
+          ].map(t => `
+            <button onclick="switchVaultTab('${t.id}')" class="seg-btn ${tab === t.id ? 'on' : ''}">${t.label}</button>
+          `).join('')}
+        </div>
+
+        ${tab === 'review' ? renderReviewScreen(true) : ''}
+        ${tab === 'binder' ? renderBinderScreen() : ''}
+        ${tab === 'room' ? renderRoomScreen() : ''}
       `;
     }
 
@@ -1285,7 +1422,7 @@
         const isTarget = g === STATE.targetGrade;
         const passed = STATE.passedGrades.includes(g);
         return `
-          <button onclick="openHanja('learn', ${g})" class="grade-card ${isTarget ? 'is-target' : ''}">
+          <button onclick="SFX.pop(); VIEW.hanjaGrade=${g}; navigate('hanjaHub');" class="grade-card ${isTarget ? 'is-target' : ''}">
             <div class="flex items-start justify-between gap-1">
               <span class="grade-num">${g}<small>급</small></span>
               <span class="flex flex-col items-end gap-1">
@@ -1302,9 +1439,10 @@
       }).join('');
 
       return `
-        <div>
-          <h2 class="text-xl font-black text-slate-900">한자 급수 선택</h2>
-          <p class="text-xs sm:text-sm font-semibold text-slate-500 mt-0.5">${STATE.hanjaExamStd} 기준 · 8급부터 1급까지 · 현재 목표는 ${STATE.targetGrade}급이에요</p>
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="navigate('hanjaHub')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>한자</span></button>
+          <span class="unit-chip">8급 ~ 1급 급수 선택</span>
+          <span class="count-chip">목표 ${STATE.targetGrade}급</span>
         </div>
         <div class="menu-grid">${cards}</div>
       `;
@@ -1325,7 +1463,7 @@
       return `
         <!-- Header Row -->
         <div class="flex items-center justify-between gap-2">
-          <button onclick="navigate('home')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>홈</span></button>
+          <button onclick="navigate('hanjaHub')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>한자</span></button>
           <button onclick="navigate('grades')" class="grade-switch">
             <b>${meta.label}</b><span>${meta.desc}</span><em>변경</em>
           </button>
@@ -1354,6 +1492,7 @@
 
     function selectHanjaGrade(g) {
       SFX.pop();
+      clearQuizLockTimer();
       VIEW.hanjaGrade = g;
       VIEW.hanjaIdx = 0;
       VIEW.hanjaQuiz = null;
@@ -1363,6 +1502,7 @@
 
     function switchHanjaTab(tab) {
       SFX.pop();
+      clearQuizLockTimer();
       VIEW.hanjaTab = tab;
       if (tab === 'quiz') startHanjaQuiz();
       if (tab === 'exam' && !VIEW.hanjaExam) startHanjaExam();
@@ -1579,11 +1719,12 @@
       moveHanja(1);
     }
 
-    /* --- Hanja Step 3: 4-Type Mini-Game Quiz --- */
+    /* --- Hanja Step 3: 4-Type Quiz (No Spoiler Hints + Rich Explanation + 3s Lock) --- */
     function buildHanjaQuestion(grade, specificItem = null) {
       const pool = getHanjaListForGrade(grade);
       const item = specificItem || pool[Math.floor(Math.random() * pool.length)];
       const qTypes = ['huneum', 'findChar', 'blank'];
+      if (item.antonym) qTypes.push('antonym');
       const type = qTypes[Math.floor(Math.random() * qTypes.length)];
       const others = HANJA_DB.filter(h => h.id !== item.id && Math.abs(h.grade - item.grade) <= 2)
         .sort(() => Math.random() - 0.5).slice(0, 3);
@@ -1593,48 +1734,103 @@
         return {
           item, type,
           badge: '훈음 맞추기',
-          prompt: `이 한자의 뜻과 소리는 무엇일까요?`,
+          prompt: `이 한자의 뜻과 음(훈음)은 무엇일까요?`,
           display: item.char,
-          options: opts.map(o => ({ id: o.id, label: `${o.hun} ${o.eum}` })),
+          options: opts.map(o => ({ id: o.id, label: `${o.hun} ${o.eum}`, char: o.char, huneum: `${o.hun} ${o.eum}` })),
           answerId: item.id
         };
       } else if (type === 'findChar') {
         return {
           item, type,
           badge: '한자 찾기',
-          prompt: `「${item.hun} ${item.eum}」에 맞는 한자를 골라보세요!`,
+          prompt: `「${item.hun} ${item.eum}」에 맞는 한자를 고르세요.`,
           display: `${item.hun} ${item.eum}`,
-          options: opts.map(o => ({ id: o.id, label: o.char, big: true })),
+          options: opts.map(o => ({ id: o.id, label: o.char, big: true, char: o.char, huneum: `${o.hun} ${o.eum}` })),
           answerId: item.id
         };
+      } else if (type === 'antonym') {
+        // Parse "小(작을 소)" -> pure Hanja option ONLY (never leak Korean meaning in parentheses!)
+        const m = item.antonym.match(/^([^\s(]+)\(([^)]+)\)/);
+        const antChar = m ? m[1] : item.antonym.charAt(0);
+        const antMeaning = m ? m[2] : '';
+        const antDistractors = HANJA_DB
+          .filter(h => h.id !== item.id && h.char !== antChar && Math.abs(h.grade - item.grade) <= 3)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3)
+          .map(o => ({ id: o.id, label: o.char, big: true, char: o.char, huneum: `${o.hun} ${o.eum}` }));
+        const antAnswerOpt = { id: 'ant-' + item.id, label: antChar, big: true, char: antChar, huneum: antMeaning };
+        const antOpts = [antAnswerOpt, ...antDistractors].sort(() => Math.random() - 0.5);
+        return {
+          item, type,
+          badge: '반대 한자 찾기',
+          prompt: `「${item.char} (${item.hun} ${item.eum})」의 반대 뜻을 가진 한자는?`,
+          display: `${item.char} ↔ ( ? )`,
+          antChar,
+          antMeaning,
+          options: antOpts,
+          answerId: antAnswerOpt.id
+        };
       } else {
+        // Blank quiz: PURE HANJA options only — no Korean (음) spoiler in parentheses!
         return {
           item, type,
           badge: '단어 빈칸 퀴즈',
-          prompt: `빈칸에 들어갈 한자는? (${item.blank.read})`,
+          prompt: `빈칸에 들어갈 한자를 고르세요. (읽기: ${item.blank.read})`,
           display: item.blank.term,
-          options: opts.map(o => ({ id: o.id, label: `${o.char} (${o.eum})`, big: false })),
+          options: opts.map(o => ({ id: o.id, label: o.char, big: true, char: o.char, huneum: `${o.hun} ${o.eum}` })),
           answerId: item.id
         };
       }
     }
 
+    function renderHanjaExplanationCard(q, answered) {
+      const isRight = answered === q.answerId;
+      const chosenOpt = q.options.find(o => o.id === answered);
+      const ansTitle = q.type === 'antonym'
+        ? `${q.item.char}(${q.item.hun} ${q.item.eum}) ↔ ${q.antChar}(${q.antMeaning})`
+        : `${q.item.char} (${q.item.hun} ${q.item.eum})`;
+      const wordsStr = (q.item.words || []).map(w => `${w.w}(${w.r}: ${w.m})`).join(' · ');
+
+      return `
+        <div class="text-left p-4 rounded-2xl border ${isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'} space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-black">${isRight ? '정답입니다! 해설을 확인해 보세요' : '아쉬워요! 해설을 읽고 기억해 보세요'}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isRight ? 'bg-emerald-200/70 text-emerald-900' : 'bg-rose-200/70 text-rose-900'}">${q.item.grade}급 · 부수 ${q.item.radical} · ${q.item.strokes}획</span>
+          </div>
+          <div class="p-3 rounded-xl bg-white/85 border border-black/5 space-y-1.5">
+            <div class="text-base font-black text-slate-900">정답: ${ansTitle}</div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed">${q.item.hint}</div>
+            ${wordsStr ? `<div class="text-xs font-bold text-indigo-800 pt-1 border-t border-slate-100">활용 단어: ${wordsStr}</div>` : ''}
+            ${q.item.antonym && q.type !== 'antonym' ? `<div class="text-xs font-bold text-amber-800">반대 한자: ${q.item.antonym}</div>` : ''}
+            ${!isRight && chosenOpt && chosenOpt.huneum ? `
+              <div class="text-xs font-extrabold text-rose-700 pt-1 border-t border-rose-100">
+                오답 비교: 내가 고른 「${chosenOpt.char}」는 「${chosenOpt.huneum}」예요.
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
     function startHanjaQuiz() {
+      clearQuizLockTimer();
       VIEW.hanjaQuiz = {
         q: buildHanjaQuestion(VIEW.hanjaGrade),
         answered: null,
+        lockLeft: 0,
         streak: 0
       };
     }
 
     function renderHanjaQuizTab() {
       if (!VIEW.hanjaQuiz) startHanjaQuiz();
-      const { q, answered, streak } = VIEW.hanjaQuiz;
+      const { q, answered, streak, lockLeft } = VIEW.hanjaQuiz;
+      const locked = (lockLeft || 0) > 0;
       return `
         <div class="kid-card p-5 sm:p-6 space-y-5 text-center">
           <div class="flex items-center justify-between">
             <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">${q.badge}</span>
-            <span class="text-xs font-extrabold text-amber-700">연속 정답 🔥 ${streak}</span>
+            <span class="text-xs font-extrabold text-amber-700">연속 정답 ${streak}</span>
           </div>
 
           <p class="text-base sm:text-lg font-extrabold text-slate-800">${q.prompt}</p>
@@ -1660,17 +1856,18 @@
           </div>
 
           ${answered ? `
-            <div class="p-3.5 rounded-2xl ${answered === q.answerId ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} text-sm font-bold space-y-1">
-              <div>${answered === q.answerId ? '🎉 딩동댕! 정확해요!' : `💡 아쉬워요! 정답은 「${q.item.char} (${q.item.hun} ${q.item.eum})」예요.`}</div>
-              <div class="text-xs opacity-80">${q.item.hint}</div>
-            </div>
-            <button onclick="nextHanjaQuiz()" class="jelly jelly-blue px-8 py-3 text-base font-black">다음 문제 ▶</button>
+            ${renderHanjaExplanationCard(q, answered)}
+            <button id="hanjaQuizNextBtn" onclick="nextHanjaQuiz()" ${locked ? 'disabled' : ''}
+              class="jelly ${locked ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'jelly-blue'} px-8 py-3 text-base font-black w-full sm:w-auto">
+              ${locked ? `해설을 읽어보세요 (${lockLeft}초)` : '다음 문제 ▶'}
+            </button>
           ` : ''}
         </div>
       `;
     }
 
     function answerHanjaQuiz(optId) {
+      if (VIEW.hanjaQuiz.answered) return;
       const q = VIEW.hanjaQuiz.q;
       VIEW.hanjaQuiz.answered = optId;
       if (optId === q.answerId) {
@@ -1685,18 +1882,23 @@
         if (!STATE.wrongHanjaIds.includes(q.item.id)) STATE.wrongHanjaIds.push(q.item.id);
         saveState();
       }
+      startQuizNextLock(VIEW.hanjaQuiz, 'hanjaQuizNextBtn', '다음 문제 ▶');
       renderApp();
     }
 
     function nextHanjaQuiz() {
+      if (!VIEW.hanjaQuiz || (VIEW.hanjaQuiz.lockLeft || 0) > 0) return;
+      clearQuizLockTimer();
       SFX.pop();
       VIEW.hanjaQuiz.q = buildHanjaQuestion(VIEW.hanjaGrade);
       VIEW.hanjaQuiz.answered = null;
+      VIEW.hanjaQuiz.lockLeft = 0;
       renderApp();
     }
 
-    /* --- Hanja Step 4: Grade Mock Exam (모의고사) --- */
+    /* --- Hanja Step 4: Grade Mock Exam (모의고사 + 해설 + 3초 잠금) --- */
     function startHanjaExam() {
+      clearQuizLockTimer();
       const list = getHanjaListForGrade(VIEW.hanjaGrade);
       const count = Math.min(8, list.length);
       const picked = [...list].sort(() => Math.random() - 0.5).slice(0, count);
@@ -1705,6 +1907,8 @@
         idx: 0,
         score: 0,
         wrongList: [],
+        answered: null,
+        lockLeft: 0,
         done: false
       };
     }
@@ -1724,22 +1928,25 @@
             <p class="text-sm font-bold text-slate-600">${passed ? '대단해요! 합격 배지와 보너스 별을 받았어요!' : '70점 이상이면 합격이에요. 틀린 한자를 복습하고 다시 도전해요!'}</p>
             ${ex.wrongList.length > 0 ? `
               <div class="text-left p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5">
-                <div class="text-xs font-extrabold text-rose-800">복습할 한자 (오답함에 자동 저장됨)</div>
+                <div class="text-xs font-extrabold text-rose-800">복습할 한자 (오답 노트에 자동 저장됨)</div>
                 <div class="flex flex-wrap gap-2">
                   ${ex.wrongList.map(h => `<span class="px-3 py-1 rounded-xl bg-white border border-rose-200 text-sm font-black text-slate-800">${h.char} (${h.hun} ${h.eum})</span>`).join('')}
                 </div>
               </div>
             ` : ''}
-            <button onclick="startHanjaExam(); renderApp();" class="jelly jelly-amber px-8 py-3.5 text-base font-black">🔄 다시 시험 보기</button>
+            <button onclick="startHanjaExam(); renderApp();" class="jelly jelly-amber px-8 py-3.5 text-base font-black">다시 시험 보기</button>
           </div>
         `;
       }
 
       const q = ex.questions[ex.idx];
+      const answered = ex.answered;
+      const locked = (ex.lockLeft || 0) > 0;
+      const nextLabel = ex.idx + 1 >= ex.questions.length ? '시험 결과 보기 ▶' : '다음 문제 ▶';
       return `
         <div class="kid-card p-5 sm:p-6 space-y-5 text-center">
           <div class="flex items-center justify-between">
-            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">🏆 ${VIEW.hanjaGrade}급 모의고사</span>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">${VIEW.hanjaGrade}급 모의고사 · ${q.badge}</span>
             <span class="text-sm font-black text-blue-700">${ex.idx + 1} / ${ex.questions.length}</span>
           </div>
           <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
@@ -1750,27 +1957,58 @@
             <div class="${q.type === 'huneum' ? 'text-7xl' : 'text-3xl'} font-black text-slate-900">${q.display}</div>
           </div>
           <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
-            ${q.options.map(o => `
-              <button onclick="answerExam('${o.id}')" class="jelly jelly-white py-4 px-3 ${o.big ? 'text-4xl' : 'text-lg'} font-black hover:bg-amber-50">
-                ${o.label}
-              </button>
-            `).join('')}
+            ${q.options.map(o => {
+              let cls = 'jelly-white hover:bg-amber-50';
+              if (answered) {
+                if (o.id === q.answerId) cls = 'jelly-emerald';
+                else if (o.id === answered) cls = 'jelly-rose';
+                else cls = 'jelly-white opacity-70';
+              }
+              return `
+                <button onclick="answerExam('${o.id}')" ${answered ? 'disabled' : ''} class="jelly ${cls} py-4 px-3 ${o.big ? 'text-4xl' : 'text-lg'} font-black">
+                  ${o.label}
+                </button>
+              `;
+            }).join('')}
           </div>
+
+          ${answered ? `
+            ${renderHanjaExplanationCard(q, answered)}
+            <button id="hanjaExamNextBtn" onclick="nextExamQuestion()" ${locked ? 'disabled' : ''}
+              class="jelly ${locked ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'jelly-blue'} px-8 py-3 text-base font-black w-full sm:w-auto">
+              ${locked ? `해설을 읽어보세요 (${ex.lockLeft}초)` : nextLabel}
+            </button>
+          ` : ''}
         </div>
       `;
     }
 
     function answerExam(optId) {
       const ex = VIEW.hanjaExam;
+      if (!ex || ex.answered) return;
       const q = ex.questions[ex.idx];
+      ex.answered = optId;
       if (optId === q.answerId) {
         ex.score++;
-        SFX.pop();
+        SFX.correct();
       } else {
         ex.wrongList.push(q.item);
         if (!STATE.wrongHanjaIds.includes(q.item.id)) STATE.wrongHanjaIds.push(q.item.id);
         SFX.wrong();
+        saveState();
       }
+      const nextLabel = ex.idx + 1 >= ex.questions.length ? '시험 결과 보기 ▶' : '다음 문제 ▶';
+      startQuizNextLock(ex, 'hanjaExamNextBtn', nextLabel);
+      renderApp();
+    }
+
+    function nextExamQuestion() {
+      const ex = VIEW.hanjaExam;
+      if (!ex || (ex.lockLeft || 0) > 0) return;
+      clearQuizLockTimer();
+      SFX.pop();
+      ex.answered = null;
+      ex.lockLeft = 0;
       ex.idx++;
       if (ex.idx >= ex.questions.length) {
         ex.done = true;
@@ -1823,7 +2061,7 @@
       if (!list.length) {
         return `
           <div class="flex items-center justify-between">
-            <button onclick="navigate('home')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>홈</span></button>
+            <button onclick="navigate('englishHub')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>영어</span></button>
           </div>
           <div class="kid-card p-6 text-center space-y-3">
             <div class="text-4xl">📝</div>
@@ -1839,7 +2077,7 @@
       return `
         <!-- Top Row -->
         <div class="flex items-center justify-between gap-2">
-          <button onclick="navigate('home')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>홈</span></button>
+          <button onclick="navigate('englishHub')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>영어</span></button>
           <span class="unit-chip">${item.unit}</span>
           <span class="count-chip">${VIEW.selenaIdx + 1} / ${list.length}</span>
         </div>
@@ -1871,6 +2109,7 @@
     function selectSelenaLevel(level) {
       SFX.pop();
       stopRecognition();
+      clearQuizLockTimer();
       VIEW.selenaLevel = level;
       VIEW.selenaIdx = 0;
       VIEW.selenaStep = 3;
@@ -1884,6 +2123,7 @@
     function switchSelenaTab(tab) {
       SFX.pop();
       stopRecognition();
+      clearQuizLockTimer();
       VIEW.selenaTab = tab;
       VIEW.selenaLastEval = null;
       VIEW.selenaLastTranscript = '';
@@ -1896,6 +2136,7 @@
     function moveSelena(delta) {
       SFX.pop();
       stopRecognition();
+      clearQuizLockTimer();
       const list = getSelenaListByLevel(VIEW.selenaLevel);
       VIEW.selenaIdx = (VIEW.selenaIdx + delta + list.length) % list.length;
       VIEW.selenaStep = 3;
@@ -2311,31 +2552,60 @@
 
     function setSelenaQuizMode(m) {
       SFX.pop();
+      clearQuizLockTimer();
       VIEW.selenaQuizMode = m;
       VIEW.selenaBuildSelected = [];
       VIEW.selenaQuizState = null;
       renderApp();
     }
 
+    function nextSelenaAfterQuiz() {
+      const st = VIEW.selenaQuizState;
+      if (st && (st.lockLeft || 0) > 0) return;
+      clearQuizLockTimer();
+      moveSelena(1);
+    }
+
+    function renderSelenaExplanationCard(item, isRight) {
+      const fullEn = getFullSentence(item, 3);
+      return `
+        <div class="text-left p-4 rounded-2xl border ${isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'} space-y-2">
+          <div class="text-sm font-black">${isRight ? '정답입니다! 문장 확장 구조를 확인해 보세요' : '아쉬워요! 청크 해설을 읽고 익혀 보세요'}</div>
+          <div class="p-3 rounded-xl bg-white/90 border border-black/5 space-y-2">
+            <div class="text-sm sm:text-base font-black text-slate-900">${fullEn}</div>
+            <div class="text-xs font-bold text-slate-600">${item.ko}</div>
+            <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">
+              ${item.chunks.map(c => `
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${chunkRoleClass(c.role)}">
+                  ${c.text} <span class="opacity-75">(${c.ko})</span>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderSelenaBuildQuiz(item) {
       if (!VIEW.selenaQuizState || VIEW.selenaQuizState.itemId !== item.id || VIEW.selenaQuizState.mode !== 'build') {
         const shuffled = item.chunks.map((c, idx) => ({ ...c, origIdx: idx }))
           .sort(() => Math.random() - 0.5);
-        VIEW.selenaQuizState = { itemId: item.id, mode: 'build', pool: shuffled, solved: false, wrong: false };
+        VIEW.selenaQuizState = { itemId: item.id, mode: 'build', pool: shuffled, solved: false, wrong: false, lockLeft: 0 };
         VIEW.selenaBuildSelected = [];
       }
       const st = VIEW.selenaQuizState;
       const chosen = VIEW.selenaBuildSelected;
+      const locked = (st.lockLeft || 0) > 0;
 
       return `
         <div class="space-y-4 text-center">
-          <div class="text-xs font-extrabold text-emerald-700">한글 뜻을 보고 청크 블록을 순서대로 톡톡 눌러 문장을 조립하세요!</div>
-          <p class="text-lg sm:text-xl font-black text-slate-900">🇰🇷 ${item.ko}</p>
+          <div class="text-xs font-extrabold text-emerald-700">한글 뜻을 보고 청크 블록을 순서대로 눌러 문장을 조립하세요.</div>
+          <p class="text-lg sm:text-xl font-black text-slate-900">${item.ko}</p>
 
           <!-- Answer Assembly Zone -->
           <div class="min-h-[82px] p-4 rounded-2xl border-2 border-dashed ${st.solved ? 'bg-emerald-50 border-emerald-400' : st.wrong ? 'bg-rose-50 border-rose-400' : 'bg-slate-50 border-slate-300'} flex flex-wrap items-center justify-center gap-2">
             ${chosen.length === 0
-              ? '<span class="text-sm font-bold text-slate-400">아래 청크 블록을 순서대로 눌러주세요 👇</span>'
+              ? '<span class="text-sm font-bold text-slate-400">아래 청크 블록을 순서대로 눌러주세요</span>'
               : chosen.map((c, i) => `
                 <button onclick="removeBuildChunk(${i})" class="jelly ${chunkRoleClass(c.role)} px-3.5 py-2 text-sm sm:text-base font-black">
                   ${c.text}
@@ -2357,16 +2627,21 @@
             }).join('')}
           </div>
 
+          ${st.wrong && !st.solved ? renderSelenaExplanationCard(item, false) : ''}
+
           <div class="flex justify-center gap-2 pt-2">
             ${!st.solved ? `
-              <button onclick="VIEW.selenaBuildSelected=[]; VIEW.selenaQuizState.wrong=false; renderApp();" class="jelly jelly-white px-4 py-2.5 text-xs font-extrabold">↺ 다시 놓기</button>
-              <button onclick="checkBuildAnswer('${item.id}')" class="jelly jelly-blue px-6 py-2.5 text-sm font-black">정답 확인!</button>
+              <button onclick="VIEW.selenaBuildSelected=[]; VIEW.selenaQuizState.wrong=false; renderApp();" class="jelly jelly-white px-4 py-2.5 text-xs font-extrabold">다시 놓기</button>
+              <button onclick="checkBuildAnswer('${item.id}')" class="jelly jelly-blue px-6 py-2.5 text-sm font-black">정답 확인</button>
             ` : `
-              <div class="space-y-2 w-full">
-                <div class="text-emerald-700 font-black text-base">🎉 완벽하게 문장을 확장했어요!</div>
-                <div class="flex justify-center gap-2">
-                  <button onclick="speakSelena('${escapeQuotes(getFullSentence(item, 3))}', STATE.ttsRate)" class="jelly jelly-blue px-5 py-2.5 text-sm font-extrabold">🔊 완성 문장 듣기</button>
-                  <button onclick="moveSelena(1)" class="jelly jelly-emerald px-5 py-2.5 text-sm font-black">다음 문장 ▶</button>
+              <div class="space-y-3 w-full">
+                ${renderSelenaExplanationCard(item, true)}
+                <div class="flex flex-wrap justify-center gap-2">
+                  <button onclick="speakSelena('${escapeQuotes(getFullSentence(item, 3))}', STATE.ttsRate)" class="jelly jelly-white px-5 py-2.5 text-sm font-extrabold">완성 문장 듣기</button>
+                  <button id="selenaQuizNextBtn" onclick="nextSelenaAfterQuiz()" ${locked ? 'disabled' : ''}
+                    class="jelly ${locked ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'jelly-blue'} px-6 py-2.5 text-sm font-black">
+                    ${locked ? `해설을 읽어보세요 (${st.lockLeft}초)` : '다음 문장 ▶'}
+                  </button>
                 </div>
               </div>
             `}
@@ -2398,7 +2673,7 @@
       const item = getAllSelenaItems().find(s => s.id === itemId);
       const chosen = VIEW.selenaBuildSelected;
       if (chosen.length < item.chunks.length) {
-        showToast('모든 청크 블록을 올려주세요! 🧱');
+        showToast('모든 청크 블록을 올려주세요!');
         return;
       }
       const isCorrect = chosen.every((c, i) => c.origIdx === i);
@@ -2411,12 +2686,13 @@
         if (!STATE.collectedSelena.includes(item.id)) STATE.collectedSelena.push(item.id);
         STATE.wrongSelenaIds = STATE.wrongSelenaIds.filter(id => id !== item.id);
         addStars(5, '청크 조립 성공!');
+        startQuizNextLock(VIEW.selenaQuizState, 'selenaQuizNextBtn', '다음 문장 ▶');
       } else {
         VIEW.selenaQuizState.wrong = true;
         SFX.wrong();
         if (!STATE.wrongSelenaIds.includes(item.id)) STATE.wrongSelenaIds.push(item.id);
         saveState();
-        showToast('순서가 살짝 달라요! 다시 조합해 볼까요?');
+        showToast('순서가 살짝 달라요! 해설을 참고해 다시 맞춰볼까요?');
       }
       renderApp();
     }
@@ -2425,17 +2701,18 @@
       if (!VIEW.selenaQuizState || VIEW.selenaQuizState.itemId !== item.id || VIEW.selenaQuizState.mode !== 'listen') {
         const others = getAllSelenaItems().filter(s => s.id !== item.id).sort(() => Math.random() - 0.5).slice(0, 2);
         const opts = [item, ...others].sort(() => Math.random() - 0.5);
-        VIEW.selenaQuizState = { itemId: item.id, mode: 'listen', opts, answered: null };
+        VIEW.selenaQuizState = { itemId: item.id, mode: 'listen', opts, answered: null, lockLeft: 0 };
       }
       const st = VIEW.selenaQuizState;
       const fullEn = getFullSentence(item, 3);
+      const locked = (st.lockLeft || 0) > 0;
 
       return `
         <div class="space-y-4 text-center">
-          <div class="text-xs font-extrabold text-blue-700">원어민 음성을 잘 듣고 알맞은 뜻을 골라보세요!</div>
+          <div class="text-xs font-extrabold text-blue-700">원어민 음성을 잘 듣고 알맞은 뜻을 고르세요.</div>
           <div class="flex justify-center gap-2.5">
-            <button onclick="speakSelena('${escapeQuotes(fullEn)}', STATE.ttsRate)" class="jelly jelly-blue px-6 py-4 text-base font-black">🔊 영어 듣기</button>
-            <button onclick="speakSelena('${escapeQuotes(fullEn)}', 0.72)" class="jelly jelly-emerald px-5 py-4 text-sm font-black">🐢 느리게</button>
+            <button onclick="speakSelena('${escapeQuotes(fullEn)}', STATE.ttsRate)" class="jelly jelly-blue px-6 py-4 text-base font-black">영어 듣기</button>
+            <button onclick="speakSelena('${escapeQuotes(fullEn)}', 0.72)" class="jelly jelly-emerald px-5 py-4 text-sm font-black">느리게</button>
           </div>
 
           <div class="space-y-2.5 max-w-lg mx-auto">
@@ -2455,16 +2732,18 @@
           </div>
 
           ${st.answered ? `
-            <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200 text-sm font-extrabold text-blue-900">
-              영어 원문: ${fullEn}
-            </div>
-            <button onclick="moveSelena(1)" class="jelly jelly-blue px-6 py-2.5 text-sm font-black">다음 문장 ▶</button>
+            ${renderSelenaExplanationCard(item, st.answered === item.id)}
+            <button id="selenaQuizNextBtn" onclick="nextSelenaAfterQuiz()" ${locked ? 'disabled' : ''}
+              class="jelly ${locked ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'jelly-blue'} px-6 py-3 text-sm font-black w-full sm:w-auto">
+              ${locked ? `해설을 읽어보세요 (${st.lockLeft}초)` : '다음 문장 ▶'}
+            </button>
           ` : ''}
         </div>
       `;
     }
 
     function answerListenQuiz(chosenId, targetId) {
+      if (VIEW.selenaQuizState.answered) return;
       VIEW.selenaQuizState.answered = chosenId;
       if (chosenId === targetId) {
         SFX.correct();
@@ -2475,6 +2754,7 @@
         if (!STATE.wrongSelenaIds.includes(targetId)) STATE.wrongSelenaIds.push(targetId);
         saveState();
       }
+      startQuizNextLock(VIEW.selenaQuizState, 'selenaQuizNextBtn', '다음 문장 ▶');
       renderApp();
     }
 
@@ -2484,18 +2764,19 @@
       if (!VIEW.selenaQuizState || VIEW.selenaQuizState.itemId !== item.id || VIEW.selenaQuizState.mode !== 'blank') {
         const distractors = item.distractors && item.distractors.length ? item.distractors : ['at the zoo', 'every night', 'with my teacher'];
         const opts = [ansText, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
-        VIEW.selenaQuizState = { itemId: item.id, mode: 'blank', opts, ansText, answered: null };
+        VIEW.selenaQuizState = { itemId: item.id, mode: 'blank', opts, ansText, answered: null, lockLeft: 0 };
       }
       const st = VIEW.selenaQuizState;
+      const locked = (st.lockLeft || 0) > 0;
 
       return `
         <div class="space-y-4 text-center">
-          <div class="text-xs font-extrabold text-violet-700">빈칸에 알맞은 확장 청크를 넣어 문장을 완성해 보세요!</div>
-          <p class="text-base sm:text-lg font-black text-slate-900">🇰🇷 ${item.ko}</p>
+          <div class="text-xs font-extrabold text-violet-700">빈칸에 알맞은 확장 청크를 넣어 문장을 완성해 보세요.</div>
+          <p class="text-base sm:text-lg font-black text-slate-900">${item.ko}</p>
 
           <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-wrap justify-center items-center gap-2 text-base sm:text-lg font-black">
             ${item.chunks.map((c, i) => i === bIdx
-              ? `<span class="px-4 py-1.5 rounded-xl border-2 border-dashed border-violet-400 bg-violet-100 text-violet-900">${st.answered ? st.ansText : '❓ 빈칸 청크'}</span>`
+              ? `<span class="px-4 py-1.5 rounded-xl border-2 border-dashed border-violet-400 bg-violet-100 text-violet-900">${st.answered ? st.ansText : '빈칸 청크'}</span>`
               : `<span class="px-3 py-1.5 rounded-xl ${chunkRoleClass(c.role)}">${c.text}</span>`
             ).join('')}
           </div>
@@ -2517,7 +2798,11 @@
           </div>
 
           ${st.answered ? `
-            <button onclick="moveSelena(1)" class="jelly jelly-blue px-6 py-2.5 text-sm font-black">다음 문장 ▶</button>
+            ${renderSelenaExplanationCard(item, st.answered === st.ansText)}
+            <button id="selenaQuizNextBtn" onclick="nextSelenaAfterQuiz()" ${locked ? 'disabled' : ''}
+              class="jelly ${locked ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'jelly-blue'} px-6 py-3 text-sm font-black w-full sm:w-auto">
+              ${locked ? `해설을 읽어보세요 (${st.lockLeft}초)` : '다음 문장 ▶'}
+            </button>
           ` : ''}
         </div>
       `;
@@ -2525,6 +2810,7 @@
 
     function answerBlankQuiz(opt, itemId) {
       const st = VIEW.selenaQuizState;
+      if (st.answered) return;
       st.answered = opt;
       if (opt === st.ansText) {
         SFX.correct();
@@ -2537,22 +2823,25 @@
         if (!STATE.wrongSelenaIds.includes(itemId)) STATE.wrongSelenaIds.push(itemId);
         saveState();
       }
+      startQuizNextLock(st, 'selenaQuizNextBtn', '다음 문장 ▶');
       renderApp();
     }
 
     /* ============================================================
        10. REVENGE REVIEW SCREEN (오답 복습함)
        ============================================================ */
-    function renderReviewScreen() {
+    function renderReviewScreen(embedded = false) {
       const wHanja = STATE.wrongHanjaIds.map(id => HANJA_DB.find(h => h.id === id)).filter(Boolean);
       const wSelena = STATE.wrongSelenaIds.map(id => getAllSelenaItems().find(s => s.id === id)).filter(Boolean);
 
       return `
-        <div class="flex items-center justify-between">
-          <button onclick="navigate('home')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>홈</span></button>
-          <span class="text-sm font-black text-slate-800">오답 노트</span>
-          <span></span>
-        </div>
+        ${embedded ? '' : `
+          <div class="flex items-center justify-between">
+            <button onclick="navigate('home')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>홈</span></button>
+            <span class="text-sm font-black text-slate-800">오답 노트</span>
+            <span></span>
+          </div>
+        `}
 
         <div class="kid-card p-5 space-y-4">
           <h3 class="text-lg font-black text-slate-900">다시 도전할 한자 (${wHanja.length})</h3>
@@ -3181,7 +3470,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '1.3.0';
+    const APP_VERSION = '1.4.0';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -3468,7 +3757,7 @@
       if (VIEW.screen === 'hanja' && VIEW.hanjaTab === 'write') initHanjaCanvas();
     });
   </script>
-  <script src="./battle.js?v=1.3.0"></script>
+  <script src="./battle.js?v=1.4.0"></script>
   <script>
     // Boot App
     checkUrlShareImport();
