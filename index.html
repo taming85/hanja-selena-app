@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="한영 스터디" />
-  <link rel="manifest" href="./manifest.json?v=1.4.0" />
+  <link rel="manifest" href="./manifest.json?v=1.5.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -503,16 +503,22 @@
       }
     };
 
-    function speakText(text, lang = 'ko-KR', rate = 0.95) {
+    function speakText(text, lang = 'ko-KR', rate = null, onDone = null) {
+      if (typeof cloudSpeakText === 'function') {
+        cloudSpeakText(text, lang, rate, onDone);
+        return;
+      }
       if (!('speechSynthesis' in window)) {
         showToast('이 브라우저에서는 음성 읽기를 지원하지 않아요.');
+        if (onDone) onDone();
         return;
       }
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
-      u.rate = rate;
+      u.rate = rate || 0.95;
       u.pitch = lang.startsWith('en') ? 1.02 : 1.05;
+      if (onDone) { u.onend = onDone; u.onerror = onDone; }
       window.speechSynthesis.speak(u);
     }
 
@@ -988,6 +994,7 @@
       SFX.enabled = STATE.soundOn;
       saveState();
       if (STATE.soundOn) SFX.pop();
+      else if (typeof stopAllCloudSpeech === 'function') stopAllCloudSpeech();
     }
 
     /* ============================================================
@@ -1126,6 +1133,7 @@
       SFX.pop();
       stopRecognition();
       clearQuizLockTimer();
+      if (typeof stopAllCloudSpeech === 'function') stopAllCloudSpeech();
       if (typeof stopBattleVoice === 'function') stopBattleVoice();
       if (['review', 'binder', 'room'].includes(screen)) {
         VIEW.vaultTab = screen;
@@ -3254,6 +3262,9 @@
               <input type="range" min="0.7" max="1.1" step="0.05" value="${STATE.ttsRate}" oninput="STATE.ttsRate=Number(this.value); saveState(); renderApp();" class="w-full accent-blue-600" />
             </div>
 
+            <!-- Hatchuping-style Cloud AI Voice (TTS) Settings Panel -->
+            ${typeof renderCloudTtsSettingsPanel === 'function' ? renderCloudTtsSettingsPanel() : ''}
+
             <!-- Hatchuping-style PWA App Install & OTA Auto-Update Panel -->
             <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
@@ -3470,7 +3481,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '1.4.0';
+    const APP_VERSION = '1.5.0';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -3757,7 +3768,8 @@
       if (VIEW.screen === 'hanja' && VIEW.hanjaTab === 'write') initHanjaCanvas();
     });
   </script>
-  <script src="./battle.js?v=1.4.0"></script>
+  <script src="./tts.js?v=1.5.0"></script>
+  <script src="./battle.js?v=1.5.0"></script>
   <script>
     // Boot App
     checkUrlShareImport();

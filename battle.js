@@ -992,7 +992,9 @@ function stopBattleVoice() {
     try { battleRecognition.onend = null; battleRecognition.onerror = null; battleRecognition.onresult = null; battleRecognition.abort(); } catch {}
     battleRecognition = null;
   }
-  if ('speechSynthesis' in window) {
+  if (typeof stopAllCloudSpeech === 'function') {
+    stopAllCloudSpeech();
+  } else if ('speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); } catch {}
   }
 }
@@ -1132,7 +1134,21 @@ function speakBattleLine(text, sid, onDone) {
     };
   })();
 
-  if (!('speechSynthesis' in window) || !STATE.soundOn) {
+  if (!STATE.soundOn) {
+    battleTtsTimer = setTimeout(finishOnce, 1100);
+    return;
+  }
+
+  // Use Hatchuping-style Cloud TTS (Google Cloud HD / Azure Neural / Smart Browser fallback)
+  if (typeof cloudSpeakText === 'function') {
+    const rate = (typeof TTS_CFG !== 'undefined' && TTS_CFG.koSpeechRate) ? TTS_CFG.koSpeechRate : 1.03;
+    const estMs = Math.max(4000, Math.min(13000, text.length * 180 + 3200));
+    battleTtsTimer = setTimeout(finishOnce, estMs);
+    cloudSpeakText(text, 'ko-KR', rate, finishOnce);
+    return;
+  }
+
+  if (!('speechSynthesis' in window)) {
     battleTtsTimer = setTimeout(finishOnce, 1100);
     return;
   }
@@ -1184,7 +1200,9 @@ function startBattleListening() {
   clearTimeout(battleListenTimer);
   clearTimeout(battleSpeechDebounce);
   battleBufferText = '';
-  if ('speechSynthesis' in window) {
+  if (typeof stopAllCloudSpeech === 'function') {
+    stopAllCloudSpeech();
+  } else if ('speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); } catch {}
   }
   if (battleRecognition) {
