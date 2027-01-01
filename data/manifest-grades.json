@@ -1,0 +1,68 @@
+{
+  "source": "한국어문회 등급별 선정한자 (rycont/hanja-grade-dataset)",
+  "total": 3500,
+  "multiReadingCount": 70,
+  "grades": {
+    "8": {
+      "count": 50,
+      "bytesKB": 16.5,
+      "subLevels": {
+        "8급": 50
+      }
+    },
+    "7": {
+      "count": 100,
+      "bytesKB": 27.7,
+      "subLevels": {
+        "7급Ⅱ": 50,
+        "7급": 50
+      }
+    },
+    "6": {
+      "count": 150,
+      "bytesKB": 39.2,
+      "subLevels": {
+        "6급Ⅱ": 75,
+        "6급": 75
+      }
+    },
+    "5": {
+      "count": 200,
+      "bytesKB": 51.3,
+      "subLevels": {
+        "5급Ⅱ": 100,
+        "5급": 100
+      }
+    },
+    "4": {
+      "count": 500,
+      "bytesKB": 118.2,
+      "subLevels": {
+        "4급Ⅱ": 250,
+        "4급": 250
+      }
+    },
+    "3": {
+      "count": 817,
+      "bytesKB": 178.1,
+      "subLevels": {
+        "3급Ⅱ": 500,
+        "3급": 317
+      }
+    },
+    "2": {
+      "count": 538,
+      "bytesKB": 111.7,
+      "subLevels": {
+        "2급": 538
+      }
+    },
+    "1": {
+      "count": 1145,
+      "bytesKB": 239.9,
+      "subLevels": {
+        "1급": 1145
+      }
+    }
+  }
+}

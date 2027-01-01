@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="한영 스터디" />
-  <link rel="manifest" href="./manifest.json?v=2.0.0" />
+  <link rel="manifest" href="./manifest.json?v=2.1.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./tokens.css?v=2.0.0" />
+  <link rel="stylesheet" href="./tokens.css?v=2.1.0" />
   <style>
     /* Minimal legacy class bridges — all tokens & dual-moods live in ./tokens.css */
     .jelly { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:14px; font-weight:800; border:1px solid transparent; transition:background-color 140ms, border-color 140ms, color 140ms, transform 100ms; cursor:pointer; }
@@ -150,9 +150,10 @@
   <!-- Android / Galaxy Tab Back-Button Confirm Modal Root -->
   <div id="backConfirmRoot" class="hidden"></div>
 
-  <script src="./hanja-data.js?v=2.0.0"></script>
-  <script src="./hanja-ext.js?v=2.0.0"></script>
-  <script src="./srs-engine.js?v=2.0.0"></script>
+  <script src="./hanja-data.js?v=2.1.0"></script>
+  <script src="./hanja-ext.js?v=2.1.0"></script>
+  <script src="./hanja-loader.js?v=2.1.0"></script>
+  <script src="./srs-engine.js?v=2.1.0"></script>
   <script>
     /* ============================================================
        1. WEB AUDIO SYNTHESIZER (Zero External Audio Dependencies)
@@ -292,7 +293,7 @@
       1: { label: '1급', desc: '최고 (배정 3,500자)', color: 'bg-[#14181F] text-[#F6F5F0] border-[#14181F]' }
     };
 
-    const HANJA_DB = (() => {
+    var HANJA_DB = window.HANJA_DB = (() => {
       const merged = [
         ...(typeof HANJA_DB_V2 !== 'undefined' ? HANJA_DB_V2 : []),
         ...(typeof HANJA_EXT_DB !== 'undefined' ? HANJA_EXT_DB : [])
@@ -839,6 +840,7 @@
       if (tab === 'quiz') startHanjaQuiz();
       if (tab === 'exam') startHanjaExam();
       renderApp();
+      if (typeof ensureGradeLoaded === 'function') ensureGradeLoaded(VIEW.hanjaGrade, () => { if (VIEW.screen === 'hanja') renderApp(); });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -889,7 +891,7 @@
 
       const hubCards = [
         { onclick: "openBattle('relay')", cls: 'mc-ink', title: '한자 배틀', sub: '음성으로 겨루는 상성 대결', icon: icon('swords', 19, 1.9), glyph: '戰', badge: bestRelay > 0 ? `최고 ${bestRelay}턴` : '집중 모드' },
-        { onclick: "navigate('hanjaHub')", cls: 'mc-seal', title: '한자 공부', sub: `전체 ${HANJA_DB.length}자 · 쓰기 · 모의고사`, icon: '漢', glyph: '學', badge: `${g}급` },
+        { onclick: "navigate('hanjaHub')", cls: 'mc-seal', title: '한자 공부', sub: `공식 ${HANJA_DB.length >= 3500 ? "3,500" : HANJA_DB.length}자 · 쓰기 · 모의고사`, icon: '漢', glyph: '學', badge: `${g}급` },
         { onclick: "navigate('englishHub')", cls: 'mc-celadon', title: '셀레나 영어', sub: '문장 확장 · 발음 평가 · 퀴즈', icon: icon('book', 19, 1.9), glyph: 'Aa' },
         { onclick: "navigate('vault')", cls: 'mc-slate', title: '보관함 · 복습', sub: dueTotal > 0 ? `복습 대기 ${dueTotal}건 · 도감` : '오답 노트 · 카드 도감', icon: icon('notebook', 19, 1.9), glyph: '藏', badge: dueTotal > 0 ? `복습 ${dueTotal}` : '' }
       ];
@@ -3224,7 +3226,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '2.0.0';
+    const APP_VERSION = '2.1.0';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -3511,11 +3513,19 @@
       if (VIEW.screen === 'hanja' && VIEW.hanjaTab === 'write') initHanjaCanvas();
     });
   </script>
-  <script src="./tts.js?v=2.0.0"></script>
-  <script src="./battle.js?v=2.0.0"></script>
+  <script src="./tts.js?v=2.1.0"></script>
+  <script src="./battle.js?v=2.1.0"></script>
   <script>
     // Boot App
     checkUrlShareImport();
+    if (typeof ensureGradeLoaded === 'function') {
+      ensureGradeLoaded(STATE.targetGrade, () => {
+        if (VIEW.screen === 'home' || VIEW.screen === 'hanjaHub' || VIEW.screen === 'grades') renderApp();
+        if (typeof prefetchAllHanjaGrades === 'function') prefetchAllHanjaGrades(() => {
+          if (VIEW.screen === 'home' || VIEW.screen === 'hanjaHub' || VIEW.screen === 'grades') renderApp();
+        });
+      });
+    }
     initBackButtonGuard();
     initServiceWorkerAndUpdates();
     renderApp();
