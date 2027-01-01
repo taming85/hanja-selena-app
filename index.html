@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="한영 스터디" />
-  <link rel="manifest" href="./manifest.json?v=2.2.0" />
+  <link rel="manifest" href="./manifest.json?v=2.3.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./tokens.css?v=2.2.0" />
+  <link rel="stylesheet" href="./tokens.css?v=2.3.0" />
   <style>
     /* Minimal legacy class bridges — all tokens & dual-moods live in ./tokens.css */
     .jelly { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:14px; font-weight:800; border:1px solid transparent; transition:background-color 140ms, border-color 140ms, color 140ms, transform 100ms; cursor:pointer; }
@@ -150,10 +150,11 @@
   <!-- Android / Galaxy Tab Back-Button Confirm Modal Root -->
   <div id="backConfirmRoot" class="hidden"></div>
 
-  <script src="./hanja-data.js?v=2.2.0"></script>
-  <script src="./hanja-ext.js?v=2.2.0"></script>
-  <script src="./hanja-loader.js?v=2.2.0"></script>
-  <script src="./srs-engine.js?v=2.2.0"></script>
+  <script src="./hanja-data.js?v=2.3.0"></script>
+  <script src="./hanja-ext.js?v=2.3.0"></script>
+  <script src="./hanja-loader.js?v=2.3.0"></script>
+  <script src="./idioms.js?v=2.3.0"></script>
+  <script src="./srs-engine.js?v=2.3.0"></script>
   <script>
     /* ============================================================
        1. WEB AUDIO SYNTHESIZER (Zero External Audio Dependencies)
@@ -564,12 +565,12 @@
        4. MASCOT ACCESSORIES & STATE PERSISTENCE
        ============================================================ */
     const SHOP_ITEMS = [
-      { id: 'hat_explorer', name: '탐험가 모자', slot: 'hat', cost: 0, icon: '🧢', desc: '기본 지급되는 모험가 모자' },
-      { id: 'hat_crown', name: '황금 별 왕관', slot: 'hat', cost: 40, icon: '👑', desc: '한자·영어 왕을 위한 반짝 왕관' },
-      { id: 'hat_wizard', name: '마법사 모자', slot: 'hat', cost: 60, icon: '🎩', desc: '지혜가 쑥쑥 솟는 마법 모자' },
-      { id: 'glasses_star', name: '똑똑이 안경', slot: 'glasses', cost: 30, icon: '👓', desc: '한자가 선명하게 보이는 마법 안경' },
-      { id: 'glasses_cool', name: '탐험 선글라스', slot: 'glasses', cost: 50, icon: '🕶️', desc: '멋쟁이 4학년 전용 선글라스' },
-      { id: 'cape_sky', name: '하늘 망토', slot: 'cape', cost: 35, icon: '🦸', desc: '바람을 가르는 푸른 망토' },
+      { id: 'hat_explorer', name: '탐험가 모자', slot: 'hat', cost: 0, icon: '帽', desc: '기본 지급되는 모험가 모자' },
+      { id: 'hat_crown', name: '황금 별 왕관', slot: 'hat', cost: 40, icon: '冠', desc: '한자·영어 왕을 위한 반짝 왕관' },
+      { id: 'hat_wizard', name: '마법사 모자', slot: 'hat', cost: 60, icon: '學', desc: '지혜가 쑥쑥 솟는 마법 모자' },
+      { id: 'glasses_star', name: '똑똑이 안경', slot: 'glasses', cost: 30, icon: '明', desc: '한자가 선명하게 보이는 마법 안경' },
+      { id: 'glasses_cool', name: '탐험 선글라스', slot: 'glasses', cost: 50, icon: '影', desc: '멋쟁이 4학년 전용 선글라스' },
+      { id: 'cape_sky', name: '하늘 망토', slot: 'cape', cost: 35, icon: '風', desc: '바람을 가르는 푸른 망토' },
       { id: 'cape_gold', name: '별빛 망토', slot: 'cape', cost: 75, icon: '✨', desc: '별가루가 흩날리는 전설 망토' }
     ];
 
@@ -623,7 +624,7 @@
       STATE.stars += amount;
       STATE.weeklyLog[6] = Math.min(20, (STATE.weeklyLog[6] || 0) + 1);
       saveState();
-      if (reason) showToast(`⭐ +${amount} 별! ${reason}`);
+      if (reason) showToast(`+${amount} · ${reason}`);
     }
 
     function updateHeaderStats() {
@@ -752,7 +753,7 @@
       kidNav.style.display = VIEW.screen === 'parent' ? 'none' : 'block';
       const activeMap = {
         home: ['home'],
-        hanjaHub: ['hanjaHub', 'hanja', 'grades', 'battle'],
+        hanjaHub: ['hanjaHub', 'hanja', 'grades', 'battle', 'idioms'],
         englishHub: ['englishHub', 'selena'],
         vault: ['vault', 'review', 'binder', 'room']
       };
@@ -780,6 +781,7 @@
       else if (VIEW.screen === 'englishHub') main.innerHTML = renderEnglishHubScreen();
       else if (VIEW.screen === 'vault') main.innerHTML = renderVaultScreen();
       else if (VIEW.screen === 'battle') main.innerHTML = renderBattleScreen();
+      else if (VIEW.screen === 'idioms') main.innerHTML = renderIdiomsScreen();
       else if (VIEW.screen === 'hanja') {
         main.innerHTML = renderHanjaScreen();
         if (VIEW.hanjaTab === 'write') setTimeout(initHanjaCanvas, 30);
@@ -1042,6 +1044,14 @@
         <section class="space-y-2.5">
           <div class="section-label"><span>음성 한자 배틀</span><small>집중 모드</small></div>
           <div class="menu-grid anim-stagger">${battleCards.map(menuCard).join('')}</div>
+        </section>
+
+        <section class="space-y-2.5">
+          <div class="section-label"><span>사자성어</span><small>필수 60선 · 빈칸·속뜻</small></div>
+          <div class="menu-grid anim-stagger">
+            ${menuCard({ onclick: "openIdioms('learn')", cls: 'mc-ochre', title: '사자성어 학습', sub: '속뜻 · 겉뜻 · 듣기', icon: '語', glyph: '成', badge: '60선' })}
+            ${menuCard({ onclick: "openIdioms('quiz')", cls: 'mc-celadon', title: '사자성어 퀴즈', sub: '빈칸 한자 · 속뜻 선택', icon: '?', glyph: '題' })}
+          </div>
         </section>
       `;
     }
@@ -1308,7 +1318,7 @@
               <h3 class="text-lg sm:text-xl font-black text-slate-900">${item.char} (${item.hun} ${item.eum}) 따라 쓰기</h3>
               <p class="text-xs sm:text-sm font-semibold text-slate-500">손가락이나 펜으로 가이드 선을 따라 천천히 써보세요 (${item.strokes}획)</p>
             </div>
-            <button onclick="speakHanja('${item.id}')" class="jelly jelly-blue px-3.5 py-2 text-xs font-extrabold">🔊 소리 듣기</button>
+            <button onclick="speakHanja('${item.id}')" class="jelly jelly-blue px-3.5 py-2 text-xs font-extrabold">소리 듣기</button>
           </div>
 
           <div class="flex flex-col items-center gap-3">
@@ -1318,7 +1328,7 @@
                 ${VIEW.hanjaGuideOn ? '👁️ 가이드 끄기' : '👁️ 가이드 켜기'}
               </button>
               <button onclick="clearHanjaCanvas()" class="jelly jelly-white px-3.5 py-2.5 text-xs font-extrabold flex-1">🧹 지우기</button>
-              <button onclick="finishHanjaWrite('${item.id}')" class="jelly jelly-emerald px-4 py-2.5 text-xs sm:text-sm font-black w-full">✨ 쓰기 완료! (+5⭐)</button>
+              <button onclick="finishHanjaWrite('${item.id}')" class="jelly jelly-emerald px-4 py-2.5 text-xs sm:text-sm font-black w-full">쓰기 완료 (+5)</button>
             </div>
           </div>
 
@@ -1431,7 +1441,7 @@
     function buildHanjaQuestion(grade, specificItem = null) {
       const pool = getHanjaListForGrade(grade);
       const item = specificItem || pool[Math.floor(Math.random() * pool.length)];
-      const qTypes = ['huneum', 'findChar', 'radical', 'strokes'];
+      const qTypes = ['huneum', 'findChar', 'radical', 'strokes', 'writeRead'];
       if (item.blank && item.blank.term) qTypes.push('blank');
       if (item.antonym) qTypes.push('antonym');
       if (item.synonym) qTypes.push('synonym');
@@ -1518,6 +1528,16 @@
           options: [ansOpt, ...distractors].sort(() => Math.random() - 0.5),
           answerId: ansOpt.id
         };
+      } else if (type === 'writeRead') {
+        return {
+          item, type,
+          badge: '주관식 독음',
+          prompt: '이 한자의 음(또는 훈음)을 한글로 직접 입력하세요.',
+          display: item.char,
+          isText: true,
+          options: [{ id: 'typed-ok', label: `${item.hun} ${item.eum}`, char: item.char, huneum: `${item.hun} ${item.eum}` }],
+          answerId: 'typed-ok'
+        };
       } else {
         return {
           item, type,
@@ -1586,6 +1606,13 @@
             <div class="hanja-serif ${q.type === 'huneum' ? 'text-7xl' : 'text-4xl'} font-black text-[#15181E]">${q.display}</div>
           </div>
 
+          ${q.isText ? `
+            <form onsubmit="event.preventDefault(); submitHanjaTypedAnswer(false);" class="flex gap-2 max-w-sm mx-auto">
+              <input id="quizTypedInput" type="text" ${answered ? 'disabled' : ''} placeholder="예: 학 또는 배울 학"
+                class="flex-1 min-w-0 px-3.5 py-3 rounded-xl border border-[#D4CFC3] text-sm font-bold text-center focus:outline-none focus:border-[#15181E]" />
+              <button type="submit" ${answered ? 'disabled' : ''} class="btn btn-seal px-5 py-3 text-sm shrink-0">확인</button>
+            </form>
+          ` : `
           <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
             ${q.options.map(o => {
               let cls = 'jelly-white';
@@ -1600,7 +1627,7 @@
                 </button>
               `;
             }).join('')}
-          </div>
+          </div>`}
 
           ${answered ? `
             ${renderHanjaExplanationCard(q, answered)}
@@ -1611,6 +1638,27 @@
           ` : ''}
         </div>
       `;
+    }
+
+    function submitHanjaTypedAnswer(isExam) {
+      const inp = document.getElementById(isExam ? 'examTypedInput' : 'quizTypedInput');
+      const raw = (inp ? inp.value : '').replace(/\s+/g, '');
+      if (!raw) return;
+      const box = isExam ? VIEW.hanjaExam : VIEW.hanjaQuiz;
+      if (!box || box.answered) return;
+      const q = isExam ? box.questions[box.idx] : box.q;
+      const eum = (q.item.eum || '').replace(/\s+/g, '');
+      const hunEum = ((q.item.hun || '') + (q.item.eum || '')).replace(/\s+/g, '');
+      const allOk = new Set([eum, hunEum]);
+      (q.item.allMeanings || []).forEach(m => {
+        const clean = m.replace(/\s+/g, '');
+        allOk.add(clean);
+        const parts = m.trim().split(/\s+/);
+        if (parts.length) allOk.add(parts[parts.length - 1]);
+      });
+      const ok = allOk.has(raw);
+      if (isExam) answerExam(ok ? 'typed-ok' : 'typed-wrong');
+      else answerHanjaQuiz(ok ? 'typed-ok' : 'typed-wrong');
     }
 
     function answerHanjaQuiz(optId) {
@@ -1721,6 +1769,13 @@
           <div class="py-5 px-6 rounded-2xl bg-[#FBFAF6] border border-[#DDD8CD] inline-block min-w-[180px]">
             <div class="${q.type === 'huneum' ? 'text-7xl hanja-serif' : 'text-3xl'} font-black text-[#15181E]">${q.display}</div>
           </div>
+          ${q.isText ? `
+            <form onsubmit="event.preventDefault(); submitHanjaTypedAnswer(true);" class="flex gap-2 max-w-sm mx-auto">
+              <input id="examTypedInput" type="text" ${answered ? 'disabled' : ''} placeholder="예: 학 또는 배울 학"
+                class="flex-1 min-w-0 px-3.5 py-3 rounded-xl border border-[#D4CFC3] text-sm font-bold text-center focus:outline-none focus:border-[#15181E]" />
+              <button type="submit" ${answered ? 'disabled' : ''} class="btn btn-seal px-5 py-3 text-sm shrink-0">확인</button>
+            </form>
+          ` : `
           <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
             ${q.options.map(o => {
               let cls = 'jelly-white';
@@ -1735,7 +1790,7 @@
                 </button>
               `;
             }).join('')}
-          </div>
+          </div>`}
 
           ${answered ? `
             ${renderHanjaExplanationCard(q, answered)}
@@ -1972,13 +2027,13 @@
           <!-- Audio Playback Controls -->
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <button onclick="speakSelena('${escapeQuotes(sentence)}', STATE.ttsRate)" class="jelly jelly-blue py-3.5 text-sm sm:text-base font-black flex items-center justify-center gap-1.5">
-              <span>🔊</span><span>전체 듣기</span>
+              <span>전체 듣기</span>
             </button>
             <button onclick="speakSelena('${escapeQuotes(sentence)}', 0.72)" class="jelly jelly-emerald py-3.5 text-sm sm:text-base font-black flex items-center justify-center gap-1.5">
               <span>🐢</span><span>천천히 듣기</span>
             </button>
             <button onclick="switchSelenaTab('speak')" class="jelly jelly-amber py-3.5 text-sm sm:text-base font-black col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5">
-              <span>🎤</span><span>바로 말하기 ▶</span>
+              <span>바로 말하기</span>
             </button>
           </div>
 
@@ -2082,7 +2137,7 @@
               <div class="text-xs sm:text-sm font-bold text-slate-500">${bubbleSub}</div>
               <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <button onclick="speakSelena('${escapeQuotes(audioPrompt)}', STATE.ttsRate)" class="px-3.5 py-1.5 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold hover:bg-blue-200">
-                  🔊 다시 듣기
+                  다시 듣기
                 </button>
                 <button onclick="speakSelena('${escapeQuotes(targetFull)}', 0.72)" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold hover:bg-emerald-200">
                   🐢 천천히 듣기
@@ -2127,7 +2182,7 @@
                 ${VIEW.selenaListening ? '<div class="mic-ring"></div>' : ''}
                 <button onclick="toggleSpeechRecognition('${item.id}')"
                   class="jelly ${VIEW.selenaListening ? 'jelly-rose' : 'jelly-blue'} w-24 h-24 rounded-full flex flex-col items-center justify-center shadow-xl">
-                  <span class="text-3xl leading-none">${VIEW.selenaListening ? '⏹️' : '🎤'}</span>
+                  <span class="text-sm font-extrabold leading-none">${VIEW.selenaListening ? '정지' : '말하기'}</span>
                   <span class="text-xs font-black mt-1">${VIEW.selenaListening ? '듣는 중...' : '말하기'}</span>
                 </button>
               </div>
@@ -2684,8 +2739,8 @@
                     <div class="text-xs font-bold text-slate-600 mt-0.5">${s.ko}</div>
                   </div>
                   <div class="flex gap-2 shrink-0">
-                    <button onclick="speakSelena('${escapeQuotes(getFullSentence(s, 3))}', STATE.ttsRate)" class="jelly jelly-white px-3 py-2 text-xs font-extrabold">🔊 듣기</button>
-                    <button onclick="goReviewSelena('${s.id}')" class="jelly jelly-blue px-3.5 py-2 text-xs font-black">🎤 다시 말하기</button>
+                    <button onclick="speakSelena('${escapeQuotes(getFullSentence(s, 3))}', STATE.ttsRate)" class="jelly jelly-white px-3 py-2 text-xs font-extrabold">듣기</button>
+                    <button onclick="goReviewSelena('${s.id}')" class="jelly jelly-blue px-3.5 py-2 text-xs font-black">다시 말하기</button>
                   </div>
                 </div>
               `).join('')}
@@ -2773,7 +2828,7 @@
                     </div>
                     <div class="flip-back bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 flex flex-col justify-center items-center text-center shadow-md">
                       <div class="text-sm sm:text-base font-black">${s.ko}</div>
-                      <div class="text-xs opacity-90 mt-2">🔊 원어민 음성 재생됨</div>
+                      <div class="text-xs opacity-90 mt-2">음성 재생 완료</div>
                     </div>
                   </div>
                 </div>
@@ -2789,7 +2844,7 @@
                     <div class="text-xs font-extrabold text-violet-700">${v.date} · 정확도 ${v.score}%</div>
                     <div class="text-sm font-black text-slate-900 mt-0.5">${v.sentence}</div>
                   </div>
-                  <button onclick="speakSelena('${escapeQuotes(v.sentence)}', STATE.ttsRate)" class="jelly jelly-indigo px-3.5 py-2 text-xs font-extrabold shrink-0">🔊 듣기</button>
+                  <button onclick="speakSelena('${escapeQuotes(v.sentence)}', STATE.ttsRate)" class="jelly jelly-indigo px-3.5 py-2 text-xs font-extrabold shrink-0">듣기</button>
                 </div>
               `).join('')}
             </div>
@@ -2814,9 +2869,9 @@
             <div class="shrink-0">${renderMascotSVG('happy', 150)}</div>
             <div class="text-center sm:text-left space-y-2">
               <h2 class="text-2xl font-black text-slate-900">프로필 · 아바타 꾸미기</h2>
-              <p class="text-sm font-bold text-slate-600">공부해서 모은 별(⭐ ${STATE.stars}개)로 아이템을 열고 아바타를 꾸며 보세요.</p>
+              <p class="text-sm font-bold text-slate-600">공부해서 모은 포인트(${STATE.stars})로 아이템을 열고 아바타를 꾸며 보세요.</p>
               <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
-                ${STATE.passedGrades.map(g => `<span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">🏅 한자 ${g}급 합격</span>`).join('')}
+                ${STATE.passedGrades.map(g => `<span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">한자 ${g}급 통과</span>`).join('')}
               </div>
             </div>
           </div>
@@ -2836,7 +2891,7 @@
                     ? `<button onclick="unequipItem('${it.slot}')" class="jelly jelly-white py-2 text-xs font-extrabold">장착 중 (벗기)</button>`
                     : unlocked
                     ? `<button onclick="equipItem('${it.slot}', '${it.id}')" class="jelly jelly-blue py-2 text-xs font-black">✨ 장착하기</button>`
-                    : `<button onclick="buyItem('${it.id}')" class="jelly jelly-amber py-2 text-xs font-black">⭐ ${it.cost} 별 열기</button>`
+                    : `<button onclick="buyItem('${it.id}')" class="jelly jelly-amber py-2 text-xs font-black">${it.cost} 포인트 열기</button>`
                   }
                 </div>
               `;
@@ -2851,7 +2906,7 @@
       if (!it) return;
       if (STATE.stars < it.cost) {
         SFX.wrong();
-        showToast(`별이 ${it.cost - STATE.stars}개 더 필요해요! 퀴즈를 풀어볼까요? ⭐`);
+        showToast(`별이 ${it.cost - STATE.stars}개 더 필요해요! 퀴즈를 풀어 포인트를 모아보세요.`);
         return;
       }
       STATE.stars -= it.cost;
@@ -3283,7 +3338,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '2.2.0';
+    const APP_VERSION = '2.3.0';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -3570,8 +3625,8 @@
       if (VIEW.screen === 'hanja' && VIEW.hanjaTab === 'write') initHanjaCanvas();
     });
   </script>
-  <script src="./tts.js?v=2.2.0"></script>
-  <script src="./battle.js?v=2.2.0"></script>
+  <script src="./tts.js?v=2.3.0"></script>
+  <script src="./battle.js?v=2.3.0"></script>
   <script>
     // Boot App
     checkUrlShareImport();

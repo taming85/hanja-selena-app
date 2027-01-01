@@ -17,6 +17,7 @@ const QUIZ_TYPE_LABELS = {
   strokes:  '획수',
   antonym:  '반의어',
   synonym:  '유의어',
+  writeRead:'주관식 독음',
   write:    '쓰기 연습',
   enSpeak:  '영어 말하기',
   enBuild:  '청크 조립',
