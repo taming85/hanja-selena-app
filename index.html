@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="한영 스터디" />
-  <link rel="manifest" href="./manifest.json?v=2.1.0" />
+  <link rel="manifest" href="./manifest.json?v=2.2.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./tokens.css?v=2.1.0" />
+  <link rel="stylesheet" href="./tokens.css?v=2.2.0" />
   <style>
     /* Minimal legacy class bridges — all tokens & dual-moods live in ./tokens.css */
     .jelly { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:14px; font-weight:800; border:1px solid transparent; transition:background-color 140ms, border-color 140ms, color 140ms, transform 100ms; cursor:pointer; }
@@ -150,10 +150,10 @@
   <!-- Android / Galaxy Tab Back-Button Confirm Modal Root -->
   <div id="backConfirmRoot" class="hidden"></div>
 
-  <script src="./hanja-data.js?v=2.1.0"></script>
-  <script src="./hanja-ext.js?v=2.1.0"></script>
-  <script src="./hanja-loader.js?v=2.1.0"></script>
-  <script src="./srs-engine.js?v=2.1.0"></script>
+  <script src="./hanja-data.js?v=2.2.0"></script>
+  <script src="./hanja-ext.js?v=2.2.0"></script>
+  <script src="./hanja-loader.js?v=2.2.0"></script>
+  <script src="./srs-engine.js?v=2.2.0"></script>
   <script>
     /* ============================================================
        1. WEB AUDIO SYNTHESIZER (Zero External Audio Dependencies)
@@ -963,46 +963,85 @@
     }
 
     /* Category 1: Hanja Hub (Grade bar + 2x2 Study + 2x1 Voice Battle) */
+    function hasSub2Level(g) {
+      return [7, 6, 5, 4, 3].includes(Number(g));
+    }
+
+    function setHanjaScope(scope) {
+      SFX.pop();
+      VIEW.hanjaScope = scope;
+      VIEW.hanjaIdx = 0;
+      if (scope === 'cumulative' && typeof prefetchAllHanjaGrades === 'function') {
+        prefetchAllHanjaGrades(() => {
+          if (VIEW.screen === 'hanjaHub' || VIEW.screen === 'hanja') renderApp();
+        });
+      }
+      if (VIEW.screen === 'hanja' && VIEW.hanjaTab === 'quiz') startHanjaQuiz();
+      if (VIEW.screen === 'hanja' && VIEW.hanjaTab === 'exam') startHanjaExam();
+      renderApp();
+    }
+
+    function renderHanjaScopeToggle(g) {
+      const scope = VIEW.hanjaScope || 'new';
+      const showSub2 = hasSub2Level(g);
+      const cols = showSub2 ? 'grid-cols-3' : 'grid-cols-2';
+      const newCount = HANJA_DB.filter(h => h.grade === g).length;
+      const cumCount = HANJA_DB.filter(h => h.grade >= g).length;
+      const sub2Count = HANJA_DB.filter(h => h.grade === g && (h.subLevel || '').includes('Ⅱ')).length;
+      return `
+        <div class="seg ${cols}">
+          <button onclick="setHanjaScope('new')" class="seg-btn seg-sm ${scope === 'new' ? 'on' : ''}">신출 (${newCount}자)</button>
+          <button onclick="setHanjaScope('cumulative')" class="seg-btn seg-sm ${scope === 'cumulative' ? 'on' : ''}">누적 (${cumCount}자)</button>
+          ${showSub2 ? `<button onclick="setHanjaScope('sub2')" class="seg-btn seg-sm ${scope === 'sub2' ? 'on' : ''}">${g}급Ⅱ (${sub2Count}자)</button>` : ''}
+        </div>
+      `;
+    }
+
     function renderHanjaHubScreen() {
       const g = VIEW.hanjaGrade || STATE.targetGrade;
       const meta = GRADE_META[g];
+      if (!hasSub2Level(g) && VIEW.hanjaScope === 'sub2') VIEW.hanjaScope = 'new';
+      const scope = VIEW.hanjaScope || 'new';
+      const scopeLabel = scope === 'cumulative' ? `8~${g}급 누적` : scope === 'sub2' ? `${g}급Ⅱ 단독` : `${g}급 신출`;
       const list = getHanjaListForGrade(g);
       const got = list.filter(h => STATE.collectedHanja.includes(h.id)).length;
       const bestRelay = STATE.battleBestRelay || 0;
       const bossWins = STATE.battleBossWins || 0;
 
       const studyCards = [
-        { onclick: `openHanja('learn', ${g})`, cls: 'mc-h1', title: '한자 학습', sub: '훈음 · 단어 · 부수 보기', icon: '漢', glyph: '學' },
-        { onclick: `openHanja('write', ${g})`, cls: 'mc-h2', title: '따라 쓰기', sub: '획순 가이드 손글씨', icon: icon('pen', 20, 1.9), glyph: '筆' },
-        { onclick: `openHanja('quiz', ${g})`, cls: 'mc-h3', title: '한자 퀴즈', sub: '훈음 · 반대자 · 빈칸', icon: '?', glyph: '問' },
-        { onclick: `openHanja('exam', ${g})`, cls: 'mc-h4', title: '모의고사', sub: `${g}급 20·50·100문항 집중`, icon: icon('award', 20, 1.9), glyph: '試' }
+        { onclick: `openHanja('learn', ${g})`, cls: 'mc-seal', title: '한자 학습', sub: '훈음 · 복수독음 · 단어', icon: '漢', glyph: '學' },
+        { onclick: `openHanja('write', ${g})`, cls: 'mc-seal', title: '따라 쓰기', sub: '부수 · 총획 가이드 패드', icon: icon('pen', 20, 1.9), glyph: '筆' },
+        { onclick: `openHanja('quiz', ${g})`, cls: 'mc-seal', title: '한자 퀴즈', sub: '훈음 · 부수 · 획수 · 빈칸', icon: '?', glyph: '問' },
+        { onclick: `openHanja('exam', ${g})`, cls: 'mc-seal', title: '모의고사', sub: `${scopeLabel} · 20/50/100문항`, icon: icon('award', 20, 1.9), glyph: '試' }
       ];
       const battleCards = [
-        { onclick: "openBattle('relay')", cls: 'mc-b1', title: '무한 한자 싸움', sub: '음성으로 끝없이 대결', icon: icon('mic', 20, 1.9), glyph: '戰', badge: bestRelay > 0 ? `${bestRelay}턴` : '' },
-        { onclick: "openBattle('boss')", cls: 'mc-b2', title: '보스 배틀', sub: '상성 · 훈음 크리티컬', icon: icon('swords', 20, 1.9), glyph: '破', badge: bossWins > 0 ? `${bossWins}승` : 'HP' }
+        { onclick: "openBattle('relay')", cls: 'mc-ink', title: '무한 한자 싸움', sub: '음성으로 이어가는 대결', icon: icon('mic', 20, 1.9), glyph: '戰', badge: bestRelay > 0 ? `${bestRelay}턴` : '' },
+        { onclick: "openBattle('boss')", cls: 'mc-b2', title: '보스 배틀', sub: '상성 · 완벽 방어 가드', icon: icon('swords', 20, 1.9), glyph: '破', badge: bossWins > 0 ? `${bossWins}승` : 'HP' }
       ];
 
       return `
-        <!-- Active Grade Card -->
-        <section class="kid-card p-4 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-12 h-12 rounded-xl bg-[#FBF0EC] text-[#B93815] hanja-serif font-black text-xl flex items-center justify-center shrink-0">${g}級</div>
-            <div class="min-w-0">
-              <div class="text-[15px] font-extrabold text-[#15181E] truncate">${g}급 · ${meta.desc}</div>
-              <div class="text-xs font-medium text-[#6A707C] mt-0.5">${STATE.hanjaExamStd} 기준 · 수록 ${list.length}자 중 ${got}자 수집</div>
+        <section class="panel p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-[#FBF0EC] text-[#B93815] hanja-serif font-black text-xl flex items-center justify-center shrink-0">${g}級</div>
+              <div class="min-w-0">
+                <div class="text-[15px] font-extrabold truncate" style="color:var(--ink)">${g}급 · ${meta.desc}</div>
+                <div class="text-xs font-medium mt-0.5 tabular-nums" style="color:var(--ink-3)">${scopeLabel} · ${list.length}자 중 ${got}자 수집</div>
+              </div>
             </div>
+            <button onclick="navigate('grades')" class="btn btn-primary px-3.5 py-2 text-xs shrink-0">급수 변경</button>
           </div>
-          <button onclick="navigate('grades')" class="px-3.5 py-2 rounded-[10px] bg-[#15181E] text-white text-xs font-bold shrink-0">급수 변경</button>
+          ${renderHanjaScopeToggle(g)}
         </section>
 
         <section class="space-y-2.5">
-          <div class="section-label"><span>급수 공부</span><small>현재 ${g}급</small></div>
-          <div class="menu-grid">${studyCards.map(menuCard).join('')}</div>
+          <div class="section-label"><span>급수 공부</span><small>${scopeLabel}</small></div>
+          <div class="menu-grid anim-stagger">${studyCards.map(menuCard).join('')}</div>
         </section>
 
         <section class="space-y-2.5">
-          <div class="section-label"><span>음성 한자 배틀</span><small>말로 겨루는 실전</small></div>
-          <div class="menu-grid">${battleCards.map(menuCard).join('')}</div>
+          <div class="section-label"><span>음성 한자 배틀</span><small>집중 모드</small></div>
+          <div class="menu-grid anim-stagger">${battleCards.map(menuCard).join('')}</div>
         </section>
       `;
     }
@@ -1103,7 +1142,13 @@
        8. HANJA LEARNING STUDIO (8급~1급, 4-Step Loop + Mock Exam)
        ============================================================ */
     function getHanjaListForGrade(g) {
-      return HANJA_DB.filter(h => h.grade === g);
+      const grade = Number(g);
+      const scope = VIEW.hanjaScope || 'new';
+      if (scope === 'cumulative') return HANJA_DB.filter(h => h.grade >= grade);
+      if (scope === 'sub2' && [7, 6, 5, 4, 3].includes(grade)) {
+        return HANJA_DB.filter(h => h.grade === grade && (h.subLevel || '').includes('Ⅱ'));
+      }
+      return HANJA_DB.filter(h => h.grade === grade);
     }
 
     function renderHanjaScreen() {
@@ -1163,55 +1208,66 @@
 
     function renderHanjaLearnTab(item, list) {
       const collected = STATE.collectedHanja.includes(item.id);
+      const subBadge = item.subLevel || `${item.grade}급`;
+      const extraMeanings = Array.isArray(item.allMeanings) && item.allMeanings.length > 1 ? item.allMeanings : [];
+      const radStrokeText = item.radStrokes ? `부수 ${item.radical}(+${item.radStrokes}) · 총 ${item.strokes}획` : `부수 ${item.radical} · ${item.strokes}획`;
+      const words = item.words || [];
       return `
-        <div class="kid-card p-5 sm:p-6 space-y-5">
+        <div class="panel p-5 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row items-center gap-6">
-            <!-- Giant Hanja Showcase -->
-            <div class="w-44 h-44 sm:w-48 sm:h-48 rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 border-4 border-amber-300 flex flex-col items-center justify-center relative shrink-0 shadow-inner">
-              <span class="absolute top-2.5 left-3 text-xs font-extrabold text-amber-700">${item.grade}급</span>
-              <span class="absolute top-2.5 right-3 text-xs font-bold text-amber-700">부수 ${item.radical} · ${item.strokes}획</span>
-              <div class="text-8xl font-black text-slate-900 leading-none select-none">${item.char}</div>
-              ${collected ? '<span class="absolute bottom-2 px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-extrabold">🃏 도감 수집됨</span>' : ''}
+            <div class="w-44 h-44 sm:w-48 sm:h-48 rounded-2xl bg-[#FBFAF6] border border-[#DDD8CD] flex flex-col items-center justify-center relative shrink-0">
+              <span class="absolute top-2.5 left-3 text-[11px] font-extrabold text-[#B93815]">${subBadge}</span>
+              <span class="absolute top-2.5 right-3 text-[11px] font-bold text-slate-600">${radStrokeText}</span>
+              <div class="text-8xl hanja-serif font-black text-[#15181E] leading-none select-none">${item.char}</div>
+              ${collected ? '<span class="seal-stamp absolute bottom-2.5">暗記</span>' : ''}
             </div>
 
-            <!-- Meaning, Sound, Hint, Words -->
             <div class="flex-1 w-full space-y-3 text-center sm:text-left">
               <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <span class="text-3xl sm:text-4xl font-black text-blue-700">${item.hun}</span>
-                <span class="text-3xl sm:text-4xl font-black text-slate-900">${item.eum}</span>
-                <button onclick="speakHanja('${item.id}')" class="jelly jelly-blue px-3.5 py-2 text-sm font-extrabold ml-1">🔊 읽어주기</button>
+                <span class="text-3xl sm:text-4xl font-black text-[#B93815]">${item.hun}</span>
+                <span class="text-3xl sm:text-4xl font-black" style="color:var(--ink)">${item.eum}</span>
+                <button onclick="speakHanja('${item.id}')" class="btn btn-primary px-3.5 py-2 text-xs ml-1">${icon('volume', 15)}<span>듣기</span></button>
               </div>
 
-              <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sm sm:text-base font-bold text-slate-800">
-                💡 <span class="text-sky-900">${item.hint}</span>
-              </div>
-
-              <div class="space-y-1.5">
-                <div class="text-xs font-extrabold text-slate-500">실생활 한자어 예시</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  ${item.words.map(w => `
-                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left flex items-center justify-between gap-2">
-                      <div>
-                        <span class="font-black text-slate-900 text-base">${w.w}</span>
-                        <span class="text-xs font-extrabold text-blue-700 ml-1">(${w.r})</span>
-                        <div class="text-xs text-slate-600 font-semibold">${w.m}</div>
-                      </div>
-                      <button onclick="speakText('${w.r}, ${w.m}', 'ko-KR', 0.95)" class="w-8 h-8 rounded-full bg-white border border-slate-200 text-sm shrink-0">🔊</button>
-                    </div>
-                  `).join('')}
+              ${extraMeanings.length ? `
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+                  <span class="text-[11px] font-bold" style="color:var(--ink-3)">복수 훈음</span>
+                  ${extraMeanings.map(em => `<span class="meta-chip chip-ochre">${em}</span>`).join('')}
                 </div>
-                ${item.antonym ? `<div class="inline-block mt-1 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-xs font-extrabold text-rose-700">↔ 반대자: ${item.antonym}</div>` : ''}
+              ` : ''}
+
+              <div class="p-3.5 rounded-xl border text-xs sm:text-sm font-medium leading-relaxed" style="background:var(--surface-sub);border-color:var(--border);color:var(--ink-2)">
+                ${item.hint}
               </div>
+
+              ${words.length ? `
+                <div class="space-y-1.5">
+                  <div class="text-xs font-extrabold" style="color:var(--ink-3)">대표 한자어</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${words.map(w => `
+                      <div class="p-2.5 rounded-xl border text-left flex items-center justify-between gap-2" style="background:var(--surface-sub);border-color:var(--border)">
+                        <div class="min-w-0">
+                          <span class="font-black text-base hanja-serif" style="color:var(--ink)">${w.w}</span>
+                          <span class="text-xs font-extrabold text-[#0F6B63] ml-1">(${w.r})</span>
+                          ${w.m ? `<div class="text-xs font-medium truncate" style="color:var(--ink-2)">${w.m}</div>` : ''}
+                        </div>
+                        <button onclick="speakText('${w.r}${w.m ? ', ' + w.m : ''}', 'ko-KR', 0.95)" class="hbtn shrink-0" aria-label="단어 듣기">${icon('volume', 14)}</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+              ${item.antonym ? `<div class="inline-block mt-1 meta-chip chip-seal">반의어 · ${item.antonym}</div>` : ''}
+              ${item.synonym ? `<div class="inline-block mt-1 meta-chip chip-celadon">유의어 · ${item.synonym}</div>` : ''}
             </div>
           </div>
 
-          <!-- Action Controls -->
-          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
-            <button onclick="moveHanja(-1)" class="jelly jelly-white py-3 text-sm font-extrabold">◀ 이전</button>
-            <button onclick="collectHanja('${item.id}')" class="jelly ${collected ? 'jelly-emerald' : 'jelly-amber'} py-3 text-sm sm:text-base font-black">
-              ${collected ? '✅ 복습 완료!' : '⭐ 외웠어요!'}
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t" style="border-color:var(--border)">
+            <button onclick="moveHanja(-1)" class="btn btn-ghost py-3 text-xs">이전</button>
+            <button onclick="collectHanja('${item.id}')" class="btn ${collected ? 'btn-celadon' : 'btn-seal'} py-3 text-xs">
+              ${collected ? '학습 완료' : '암기 체크'}
             </button>
-            <button onclick="moveHanja(1)" class="jelly jelly-white py-3 text-sm font-extrabold">다음 ▶</button>
+            <button onclick="moveHanja(1)" class="btn btn-ghost py-3 text-xs">다음</button>
           </div>
         </div>
       `;
@@ -1375,7 +1431,8 @@
     function buildHanjaQuestion(grade, specificItem = null) {
       const pool = getHanjaListForGrade(grade);
       const item = specificItem || pool[Math.floor(Math.random() * pool.length)];
-      const qTypes = ['huneum', 'findChar', 'blank', 'radical', 'strokes'];
+      const qTypes = ['huneum', 'findChar', 'radical', 'strokes'];
+      if (item.blank && item.blank.term) qTypes.push('blank');
       if (item.antonym) qTypes.push('antonym');
       if (item.synonym) qTypes.push('synonym');
       const type = qTypes[Math.floor(Math.random() * qTypes.length)];
@@ -1484,8 +1541,8 @@
       return `
         <div class="text-left p-4 rounded-2xl border ${isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'} space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-black">${isRight ? '정답입니다! 해설을 확인해 보세요' : '아쉬워요! 해설을 읽고 기억해 보세요'}</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isRight ? 'bg-emerald-200/70 text-emerald-900' : 'bg-rose-200/70 text-rose-900'}">${q.item.grade}급 · 부수 ${q.item.radical} · ${q.item.strokes}획</span>
+            <span class="text-sm font-black">${isRight ? '정답입니다. 핵심 정보를 확인하세요.' : '오답입니다. 아래 해설을 확인하세요.'}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isRight ? 'bg-emerald-200/70 text-emerald-900' : 'bg-rose-200/70 text-rose-900'}">${q.item.subLevel || (q.item.grade + '급')} · 부수 ${q.item.radical} · 총 ${q.item.strokes}획</span>
           </div>
           <div class="p-3 rounded-xl bg-white/85 border border-black/5 space-y-1.5">
             <div class="text-base font-black text-slate-900">정답: ${ansTitle}</div>
@@ -3226,7 +3283,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '2.1.0';
+    const APP_VERSION = '2.2.0';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -3513,8 +3570,8 @@
       if (VIEW.screen === 'hanja' && VIEW.hanjaTab === 'write') initHanjaCanvas();
     });
   </script>
-  <script src="./tts.js?v=2.1.0"></script>
-  <script src="./battle.js?v=2.1.0"></script>
+  <script src="./tts.js?v=2.2.0"></script>
+  <script src="./battle.js?v=2.2.0"></script>
   <script>
     // Boot App
     checkUrlShareImport();
