@@ -51,7 +51,7 @@ const BATTLE_BOSSES = [
     glyph: '龍',
     intro: '청룡 수호자 등장! 어떤 한자로 덤벼올지 보여줘!',
     winLine: '크윽, 대단한 한자 실력이군! 네 승리다!',
-    loseLine: '아쉽군! 한자를 조금 더 익히고 다시 도전해 봐!'
+    loseLine: '한자를 조금 더 익힌 뒤 다시 도전해 보세요.'
   },
   {
     id: 'tiger',
@@ -509,37 +509,40 @@ function buildBattlePool() {
     });
   });
 
-  // 3. Auto-link remaining HANJA_DB study characters (8급~1급)
-  if (typeof HANJA_DB !== 'undefined') {
-    HANJA_DB.forEach(h => {
-      if (seenSingleChar.has(h.char)) return;
-      const t = HANJA_DB_TYPE_MAP[h.char] || 'attack';
-      const he = `${h.hun} ${h.eum}`;
-      const heCompact = (h.hun + h.eum).replace(/[^가-힣]/g, '');
-      const wordReads = (h.words || []).map(w => w.r).filter(Boolean);
-      const primaryWord = wordReads[0] || he;
-      const allTerms = Array.from(new Set([heCompact, ...wordReads]));
-      const typeLabel = BATTLE_TYPES[t].label;
-      pool.push({
-        id: 'db-' + h.id,
-        dbId: h.id,
-        isCompound: false,
-        hanja: h.char,
-        word: primaryWord,
-        hunEum: he,
-        chars: [{ c: h.char, h: he }],
-        grade: h.grade,
-        type: t,
-        power: h.grade <= 5 ? 2 : 1,
-        aliases: allTerms,
-        aiLine: `${he}! ${primaryWord}의 ${typeLabel} 기운으로 맞선다!`,
-        _terms: allTerms,
-        _phonetics: allTerms.map(x => toKoreanPhonetic(x)),
-        _hunCompact: heCompact,
-        _hunPhonetic: toKoreanPhonetic(heCompact)
-      });
+  // 3. Auto-link remaining HANJA_DB_V2 / HANJA_DB study characters (8급~1급)
+  const dbSource = (typeof HANJA_DB_V2 !== 'undefined' && Array.isArray(HANJA_DB_V2) && HANJA_DB_V2.length)
+    ? HANJA_DB_V2
+    : (typeof HANJA_DB !== 'undefined' ? HANJA_DB : []);
+  dbSource.forEach(h => {
+    if (seenSingleChar.has(h.char)) return;
+    const t = HANJA_DB_TYPE_MAP[h.char] || 'attack';
+    const he = `${h.hun} ${h.eum}`;
+    const heCompact = (h.hun + h.eum).replace(/[^가-힣]/g, '');
+    const wordReads = (h.words || []).map(w => w.r).filter(Boolean);
+    const primaryWord = wordReads[0] || he;
+    // Keep only the single-character hun+eum reading in allTerms so multi-char wordReads
+    // (e.g. 통일, 일일) never hijack compound utterances.
+    const allTerms = [heCompact].filter(Boolean);
+    const typeLabel = BATTLE_TYPES[t].label;
+    pool.push({
+      id: 'db-' + h.id,
+      dbId: h.id,
+      isCompound: false,
+      hanja: h.char,
+      word: primaryWord,
+      hunEum: he,
+      chars: [{ c: h.char, h: he }],
+      grade: h.grade,
+      type: t,
+      power: h.grade <= 5 ? 2 : 1,
+      aliases: allTerms,
+      aiLine: `${he}! ${primaryWord}의 ${typeLabel} 기운으로 맞선다!`,
+      _terms: allTerms,
+      _phonetics: allTerms.map(x => toKoreanPhonetic(x)),
+      _hunCompact: heCompact,
+      _hunPhonetic: toKoreanPhonetic(heCompact)
     });
-  }
+  });
 
   FULL_BATTLE_POOL = pool;
   return FULL_BATTLE_POOL;
@@ -740,45 +743,7 @@ function parseSpokenBattleMove(rawText) {
     };
   }
 
-  // Fallback: Creative kid move (NEVER breaks the battle!)
-  const inferred = inferCreativeType(compact);
-  const tMeta = BATTLE_TYPES[inferred];
-  return {
-    kind: 'move',
-    move: {
-      id: 'creative-' + compact,
-      isCompound: false,
-      hanja: tMeta.glyph,
-      word: trimmed.length > 14 ? trimmed.slice(0, 14) : trimmed,
-      hunEum: `창의 기술 · ${tMeta.label}`,
-      chars: [],
-      grade: 0,
-      type: inferred,
-      power: 2
-    },
-    usedHunEum: false,
-    fullRecite: false,
-    raw: trimmed,
-    isCreative: true,
-    score: 50
-  };
-}
-
-function inferCreativeType(compact) {
-  if (/불|화염|용암|마그마|태양|폭염|열|파이어|태우/.test(compact)) return 'fire';
-  if (/물|얼음|빙|냉|눈|바다|해일|쓰나미|파도|비|아이스|워터/.test(compact)) return 'water';
-  if (/번개|전기|천둥|벼락|뇌|스파크|플라즈마|볼트|썬더/.test(compact)) return 'thunder';
-  if (/바람|태풍|폭풍|회오리|토네이도|공기|날개|윈드/.test(compact)) return 'wind';
-  if (/땅|흙|바위|돌|산|쇠|강철|철|운석|메테오|중력|다이아/.test(compact)) return 'earth';
-  if (/막|방어|방패|지키|수호|벽|갑옷|결계|쉴드|실드|보호/.test(compact)) return 'defense';
-  if (/충격|관통|뚫|진동|지진|레이저|빔|포|파동|음파|돌진|미사일/.test(compact)) return 'pierce';
-  if (/파괴|부수|깨|분쇄|폭발|폭파|멸|박살|없애|절단|끊|해제/.test(compact)) return 'destroy';
-  if (/봉인|묶|가두|멈|정지|금지|독|저주|마비|최면|감옥/.test(compact)) return 'control';
-  if (/피하|반사|거울|투명|분신|순간|텔레포트|흡수|무효|카운터|역전/.test(compact)) return 'evade';
-  if (/회복|치료|치유|재생|부활|각성|강화|초월|무적|용|드래곤|신|궁극|힐/.test(compact)) return 'heal';
-  if (/빛|섬광|별|유성|우주|광선|플래시/.test(compact)) return 'light';
-  if (/어둠|암흑|그림자|블랙홀|밤|심연|마왕|다크/.test(compact)) return 'dark';
-  return 'attack';
+  return null;
 }
 
 /* ============================================================
@@ -1032,10 +997,13 @@ function recordEncounteredHanja(move) {
       dbId: move.dbId || null
     });
   }
-  // Auto-collect any matching component character in HANJA_DB!
-  if (typeof HANJA_DB !== 'undefined') {
+  // Auto-collect any matching component character in HANJA_DB_V2 / HANJA_DB!
+  const dbSource = (typeof HANJA_DB_V2 !== 'undefined' && Array.isArray(HANJA_DB_V2) && HANJA_DB_V2.length)
+    ? HANJA_DB_V2
+    : (typeof HANJA_DB !== 'undefined' ? HANJA_DB : []);
+  if (dbSource.length) {
     for (const ch of move.hanja) {
-      const match = HANJA_DB.find(h => h.char === ch);
+      const match = dbSource.find(h => h.char === ch);
       if (match && !STATE.collectedHanja.includes(match.id)) {
         STATE.collectedHanja.push(match.id);
         if (!STATE.todayHanjaDone.includes(match.id)) STATE.todayHanjaDone.push(match.id);
@@ -1255,7 +1223,7 @@ function startBattleListening() {
         let bestAltScore = -1;
         for (let a = 0; a < res.length; a++) {
           const parsed = parseSpokenBattleMove(res[a].transcript);
-          const sc = parsed.kind === 'cmd' ? 150 : (parsed.kind === 'move' ? (parsed.score || 0) : 0);
+          const sc = !parsed ? 0 : (parsed.kind === 'cmd' ? 150 : (parsed.kind === 'move' ? (parsed.score || 0) : 0));
           if (sc > bestAltScore) {
             bestAltScore = sc;
             bestAlt = res[a].transcript;
@@ -1279,7 +1247,7 @@ function startBattleListening() {
     // Quick voice command exit (no need to wait 950ms for "그만" / "힌트")
     if (finalChunks.length && !latestInterim) {
       const quickCmd = parseSpokenBattleMove(combined);
-      if (quickCmd.kind === 'cmd') {
+      if (quickCmd && quickCmd.kind === 'cmd') {
         submitCaptured(combined);
         return;
       }
@@ -1360,7 +1328,23 @@ function startBattleListening() {
 /* Main turn processor */
 function handleBattlePlayerInput(rawText) {
   if (BATTLE.phase === 'ended' || BATTLE.phase === 'setup') return;
+  const sid = BATTLE.sessionId;
   const parsed = parseSpokenBattleMove(rawText);
+  if (!parsed) {
+    SFX.wrong();
+    BATTLE.lastSpokenRaw = (rawText || '').trim();
+    BATTLE.interimText = '';
+    BATTLE.statusText = '인식된 한자 또는 한자어가 없습니다. 힌트를 확인하거나 다시 말해보세요.';
+    BATTLE.phase = 'listening';
+    renderApp();
+    if (BATTLE.autoListen && BATTLE.micSupported && !BATTLE.micDenied) {
+      clearTimeout(battleListenTimer);
+      battleListenTimer = setTimeout(() => {
+        if (sid === BATTLE.sessionId && BATTLE.phase === 'listening') startBattleListening();
+      }, 900);
+    }
+    return;
+  }
   if (parsed.kind === 'empty') {
     if (BATTLE.autoListen && BATTLE.micSupported && !BATTLE.micDenied) startBattleListening();
     return;
@@ -1373,7 +1357,6 @@ function handleBattlePlayerInput(rawText) {
     if (parsed.cmd === 'repeat') { repeatBattleAiLine(); return; }
   }
 
-  const sid = BATTLE.sessionId;
   const pMove = parsed.move;
 
   // Duplicate guard
@@ -1465,10 +1448,20 @@ function handleBattlePlayerInput(rawText) {
 
     if (BATTLE.mode === 'boss') {
       const bossDmgBase = BATTLE.bossIdx === 0 ? 11 : BATTLE.bossIdx === 1 ? 14 : 17;
-      const reduced = ['defense', 'evade', 'heal'].includes(pMove.type) ? Math.round(bossDmgBase * 0.5) : bossDmgBase;
+      const isPerfectCounter = evalRes.tone === 'crit' || evalRes.tone === 'super';
+      const reduced = isPerfectCounter
+        ? 0
+        : (['defense', 'evade', 'heal'].includes(pMove.type) ? Math.round(bossDmgBase * 0.5) : bossDmgBase);
       BATTLE.playerHp = Math.max(0, BATTLE.playerHp - reduced);
-      BATTLE.clashInfo = { ...BATTLE.clashInfo, aiDmg: reduced };
-      if (['defense', 'evade'].includes(ai.move.type)) SFX.shield();
+      BATTLE.clashInfo = {
+        ...BATTLE.clashInfo,
+        aiDmg: reduced,
+        perfectGuard: isPerfectCounter,
+        bonusText: isPerfectCounter
+          ? [BATTLE.clashInfo.bonusText, '완벽 방어 성공'].filter(Boolean).join(' · ')
+          : BATTLE.clashInfo.bonusText
+      };
+      if (isPerfectCounter || ['defense', 'evade'].includes(ai.move.type)) SFX.shield();
       else SFX.bossHit();
     } else {
       if (['defense', 'evade'].includes(ai.move.type)) SFX.shield();
@@ -1624,7 +1617,7 @@ function endBattleGame(reason = 'stopped') {
     const bonus = Math.min(15, Math.floor(BATTLE.turn / 2) * 2);
     if (bonus > 0) {
       BATTLE.starsEarned += bonus;
-      addStars(bonus, `한자 배틀 ${BATTLE.turn}턴 완주!`);
+      addStars(bonus, `한자 배틀 ${BATTLE.turn}턴 완료`);
     }
   }
   saveState();
@@ -1741,7 +1734,7 @@ function renderBattleSetup() {
             }">
               <div class="flex items-center justify-between">
                 <span class="w-9 h-9 rounded-xl bg-gradient-to-br ${b.accent} text-white font-black text-lg hanja-serif flex items-center justify-center">${b.glyph}</span>
-                <span class="text-[11px] font-extrabold tabular-nums ${BATTLE.bossIdx === i ? 'text-[#F5C58A]' : 'text-[#9A5B06]'}">★+${b.reward}</span>
+                <span class="text-[11px] font-extrabold tabular-nums ${BATTLE.bossIdx === i ? 'text-[#F5C58A]' : 'text-[#9A5B06]'}">별 +${b.reward}</span>
               </div>
               <div>
                 <div class="font-black text-sm leading-tight">${b.name}</div>
@@ -1754,7 +1747,7 @@ function renderBattleSetup() {
       </section>
     ` : ''}
 
-    <section class="kid-card p-4 space-y-3">
+    <section class="panel p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <div class="text-sm font-black text-slate-900">선공 선택</div>
@@ -1779,7 +1772,7 @@ function renderBattleSetup() {
       </div>
     </section>
 
-    <button onclick="startBattleGame()" class="jelly jelly-rose w-full py-4 text-base font-black flex items-center justify-center gap-2">
+    <button onclick="startBattleGame()" class="btn btn-seal w-full py-4 text-base font-black flex items-center justify-center gap-2">
       ${icon('mic', 20)}<span>음성 한자 배틀 시작</span>
     </button>
   `;
@@ -1826,7 +1819,7 @@ function renderBattleArena() {
     </div>
 
     <!-- Arena Stage -->
-    <section class="battle-stage">
+    <section class="battle-stage${BATTLE.phase === 'clash' ? ' battle-shake' : ''}">
       <!-- Opponent (AI) Side -->
       <div class="battle-side">
         <div class="flex items-center justify-between gap-2">
@@ -1913,7 +1906,7 @@ function renderBattleArena() {
     </section>
 
     <!-- Live Voice Controller -->
-    <section class="kid-card p-4 space-y-3">
+    <section class="panel p-4 space-y-3">
       <div class="flex items-center gap-3">
         <button onclick="${isPaused ? 'resumeBattleGame()' : 'startBattleListening()'}"
           class="relative w-16 h-16 rounded-full shrink-0 flex items-center justify-center text-white transition-transform active:scale-95 ${
@@ -1929,7 +1922,7 @@ function renderBattleArena() {
             </span>
             <button id="battleFlushBtn" onclick="flushBattleSpeechBuffer()" class="${BATTLE.interimText ? '' : 'hidden'} px-2.5 py-1 rounded-lg bg-[#B93815] text-white text-[11px] font-black shrink-0">바로 발동</button>
           </div>
-          <div id="battleLiveTranscript" class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5 truncate">
+          <div id="battleLiveTranscript" class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5 leading-snug break-words">
             ${BATTLE.interimText ? `"${BATTLE.interimText}"` : BATTLE.statusText}
           </div>
         </div>
@@ -1962,7 +1955,7 @@ function renderBattleArena() {
         <form onsubmit="event.preventDefault(); submitBattleTextInput();" class="flex gap-2">
           <input id="battleTextInput" type="text" placeholder="예: 방어 막을 방 막을 어 / 충격파 / 파괴 / 불 화"
             class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-[#D4CFC3] text-sm font-bold focus:outline-none focus:border-[#15181E]" />
-          <button type="submit" class="jelly jelly-rose px-4 py-2.5 text-xs font-black shrink-0">발동</button>
+          <button type="submit" class="btn btn-seal px-4 py-2.5 text-xs font-black shrink-0">발동</button>
         </form>
       ` : ''}
 
@@ -1991,10 +1984,10 @@ function renderBattleSummary() {
   const isWin = BATTLE.resultReason === 'victory';
   const isLose = BATTLE.resultReason === 'defeat';
   const headline = isWin
-    ? `${boss.name} 격파 성공!`
+    ? `${boss.name} 격파 완료`
     : isLose
-    ? `${boss.name}에게 아쉽게 패배!`
-    : `${BATTLE.turn}턴 한자 배틀 완주!`;
+    ? `${boss.name} 도전 종료`
+    : `${BATTLE.turn}턴 한자 배틀 기록`;
 
   return `
     <section class="battle-hero text-center space-y-2">
@@ -2018,7 +2011,7 @@ function renderBattleSummary() {
       </div>
     </section>
 
-    <section class="kid-card p-4 space-y-3">
+    <section class="panel p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black text-slate-900">이번 싸움에서 나온 한자 (${BATTLE.encountered.length}개)</h3>
         <span class="text-xs font-bold text-slate-500">누르면 발음 재생</span>
@@ -2042,12 +2035,12 @@ function renderBattleSummary() {
             `;
           }).join('')}
         </div>
-      ` : '<p class="text-sm font-semibold text-slate-500">다음 대결에서는 다양한 한자를 외쳐보세요!</p>'}
+      ` : '<p class="text-sm font-semibold text-slate-500">다음 대결에서는 다양한 한자를 외쳐보세요.</p>'}
     </section>
 
     <div class="grid grid-cols-2 gap-3">
-      <button onclick="startBattleGame()" class="jelly jelly-rose py-3.5 text-sm font-black">다시 대결하기</button>
-      <button onclick="navigate('hanjaHub')" class="jelly jelly-white py-3.5 text-sm font-extrabold">한자 메뉴로</button>
+      <button onclick="startBattleGame()" class="btn btn-seal py-3.5 text-sm font-black">다시 대결하기</button>
+      <button onclick="navigate('hanjaHub')" class="btn btn-ghost py-3.5 text-sm font-extrabold">한자 메뉴로</button>
     </div>
   `;
 }
