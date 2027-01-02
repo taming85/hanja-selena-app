@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./tokens.css?v=2.6.2" />
+  <link rel="stylesheet" href="./tokens.css?v=2.7.0" />
   <style>
     /* Minimal legacy class bridges — unified with iOS Contrast Glass tokens in ./tokens.css */
     .jelly { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:14px; font-weight:800; border:1px solid transparent; transition:background-color 140ms, border-color 140ms, color 140ms, transform 100ms, box-shadow 140ms; cursor:pointer; }
@@ -155,8 +155,8 @@
   <script src="./hanja-ext.js?v=2.5.0"></script>
   <script src="./hanja-loader.js?v=2.5.0"></script>
   <script src="./hanja-advanced.js?v=2.5.0"></script>
-  <script src="./selena-data.js?v=2.5.0"></script>
-  <script src="./idioms.js?v=2.6.4"></script>
+  <script src="./selena-data.js?v=2.7.0"></script>
+  <script src="./idioms.js?v=2.7.0"></script>
   <script src="./srs-engine.js?v=2.5.0"></script>
   <script src="./stroke-writer.js?v=2.5.0"></script>
   <script>
@@ -479,16 +479,8 @@
     /* ============================================================
        5. MINIMAL SEAL EMBLEM (Zero childish mascots)
        ============================================================ */
-    function renderMascotSVG(mood = 'idle', size = 64) {
-      const accent = (mood === 'happy' || mood === 'celebrate') ? '#0F6B63' : '#B93815';
-      return `
-        <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect x="4" y="4" width="56" height="56" rx="14" fill="#14181F"/>
-          <rect x="11" y="11" width="42" height="42" rx="9" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
-          <text x="32" y="43" text-anchor="middle" fill="#F6F5F0" font-family="Noto Serif KR, serif" font-weight="900" font-size="28">漢</text>
-          <rect x="44" y="44" width="10" height="10" rx="2.5" fill="${accent}"/>
-        </svg>
-      `;
+    function renderMascotSVG() {
+      return '';
     }
 
     /* ============================================================
@@ -507,7 +499,7 @@
       selenaLevel: 'expansion',
       selenaTab: 'look', // 'look' | 'speak' | 'quiz'
       selenaIdx: 0,
-      selenaStep: 3, // 1, 2, or 3 (full expansion)
+      selenaStep: 1, // 1, 2, or 3 (default: 1단계 기본)
       selenaHideKo: false,
       selenaSpeakMode: 'shadow', // 'shadow' | 'ko2en' | 'roleplay'
       selenaHintCount: 0,
@@ -659,6 +651,7 @@
       }
       else if (VIEW.screen === 'selena') main.innerHTML = renderSelenaScreen();
       else if (VIEW.screen === 'grades') main.innerHTML = renderGradesScreen();
+      else if (VIEW.screen === 'enLevels') main.innerHTML = renderEnglishLevelsScreen();
       else if (VIEW.screen === 'parent') main.innerHTML = renderParentScreen();
       if (typeof runVisualMotionPass === 'function') runVisualMotionPass();
     }
@@ -708,6 +701,7 @@
       SFX.pop();
       stopRecognition();
       clearQuizLockTimer();
+      clearExamTimer();
       if (typeof stopBattleVoice === 'function') stopBattleVoice();
       VIEW.screen = 'hanja';
       VIEW.hanjaGrade = grade || VIEW.hanjaGrade || STATE.targetGrade;
@@ -716,7 +710,7 @@
       VIEW.hanjaQuiz = null;
       VIEW.hanjaExam = null;
       if (tab === 'quiz') startHanjaQuiz();
-      if (tab === 'exam') startHanjaExam();
+      if (tab === 'exam') openHanjaExamIntro();
       renderApp();
       if (typeof ensureGradeLoaded === 'function') ensureGradeLoaded(VIEW.hanjaGrade, () => { if (VIEW.screen === 'hanja') renderApp(); });
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -726,13 +720,14 @@
       SFX.pop();
       stopRecognition();
       clearQuizLockTimer();
+      clearExamTimer();
       if (typeof stopBattleVoice === 'function') stopBattleVoice();
       VIEW.screen = 'selena';
       VIEW.selenaLevel = level || VIEW.selenaLevel || 'expansion';
       VIEW.selenaTab = tab;
       if (quizMode) VIEW.selenaQuizMode = quizMode;
       VIEW.selenaIdx = 0;
-      VIEW.selenaStep = 3;
+      VIEW.selenaStep = 1;
       VIEW.selenaLastEval = null;
       VIEW.selenaLastTranscript = '';
       VIEW.selenaHintCount = 0;
@@ -768,11 +763,11 @@
     function getMenuCatalog(g, enLv, idiomCount) {
       return [
         { id: 'h_learn', onclick: `openHanja('learn', ${g})`, title: '학습 · 쓰기', sub: '훈음 · 획순 필사', icon: icon('pen', 19, 2), cat: '한자', group: 'hanja' },
-        { id: 'h_quiz', onclick: `openHanjaQuizSub('char', ${g})`, title: '한자 QUIZ', sub: '낱자 · 사자성어 퀴즈', icon: icon('zap', 19, 2), cat: '한자', group: 'hanja' },
-        { id: 'h_exam', onclick: `openHanja('exam', ${g})`, title: '모의고사', sub: '20/50/100문항', icon: icon('award', 19, 2), cat: '한자', group: 'hanja' },
+        { id: 'h_quiz', onclick: `openHanjaQuizSub('char', ${g})`, title: '한자 QUIZ', sub: '낱자 · 고사성어 퀴즈', icon: icon('zap', 19, 2), cat: '한자', group: 'hanja' },
+        { id: 'h_exam', onclick: `openHanja('exam', ${g})`, title: '모의고사', sub: '실전 타이머 · 회차 기록', icon: icon('award', 19, 2), cat: '한자', group: 'hanja' },
         { id: 'h_grades', onclick: `navigate('grades')`, title: '급수 변경', sub: '8급 ~ 1급 선택', icon: icon('book', 19, 2), cat: '한자', group: 'hanja' },
-        { id: 'idiom_learn', onclick: `openIdioms('learn')`, title: '사자성어 학습', sub: `필수 ${idiomCount}선 · 훈음`, icon: icon('scroll', 19, 2), cat: '사자성어', group: 'hanja' },
-        { id: 'idiom_quiz', onclick: `openHanjaQuizSub('idiom', ${g})`, title: '사자성어 퀴즈', sub: '빈칸 · 속뜻 선택', icon: icon('puzzle', 19, 2), cat: '사자성어', group: 'hanja' },
+        { id: 'idiom_learn', onclick: `openIdioms('learn')`, title: '고사성어 학습', sub: `필수 ${idiomCount}선 · 훈음`, icon: icon('scroll', 19, 2), cat: '고사성어', group: 'hanja' },
+        { id: 'idiom_quiz', onclick: `openHanjaQuizSub('idiom', ${g})`, title: '고사성어 퀴즈', sub: '빈칸 · 속뜻 선택', icon: icon('puzzle', 19, 2), cat: '고사성어', group: 'hanja' },
         { id: 'battle_relay', onclick: `openBattle('relay')`, title: '한자 배틀', sub: '무한 릴레이 · 보스', icon: icon('swords', 19, 2), cat: '배틀', group: 'hanja' },
         { id: 'en_look', onclick: `openSelena('look', '${enLv}')`, title: '영어 문장 확장', sub: '보고 듣기 · 말하기', icon: icon('book', 19, 2), cat: '영어', group: 'english' },
         { id: 'en_quiz', onclick: `openSelena('quiz', '${enLv}', 'build')`, title: '영어 청크 퀴즈', sub: '조립 · 듣기 · 빈칸', icon: icon('puzzle', 19, 2), cat: '영어', group: 'english' },
@@ -991,11 +986,12 @@
       const bossWins = STATE.battleBossWins || 0;
 
       const idiomCount = (typeof IDIOM_DB !== 'undefined' && Array.isArray(IDIOM_DB)) ? IDIOM_DB.length : 120;
+      const examSpec = (typeof getExamSpec === 'function') ? getExamSpec(g) : { count: 90, minutes: 50 };
       const studyTiles = [
         { onclick: `openHanja('learn', ${g})`, title: '학습 · 쓰기', sub: '훈음 · 획순 필사', icon: icon('pen', 19, 2) },
-        { onclick: `openHanjaQuizSub('char', ${g})`, title: '한자 QUIZ', sub: '낱자 · 사자성어 퀴즈', icon: icon('zap', 19, 2) },
-        { onclick: `openHanja('exam', ${g})`, title: '모의고사', sub: `${scopeLabel} · 20/50/100`, icon: icon('award', 19, 2) },
-        { onclick: "openIdioms('learn')", title: '사자성어 학습', sub: `필수 ${idiomCount}선 · 훈음`, icon: icon('scroll', 19, 2) }
+        { onclick: `openHanjaQuizSub('char', ${g})`, title: '한자 QUIZ', sub: '낱자 · 고사성어 퀴즈', icon: icon('zap', 19, 2) },
+        { onclick: "openIdioms('learn')", title: '고사성어 학습', sub: `필수 ${idiomCount}선 · 훈음`, icon: icon('scroll', 19, 2) },
+        { onclick: `openHanja('exam', ${g})`, title: '모의고사', sub: `${examSpec.count}문항 · ${examSpec.minutes}분`, icon: icon('award', 19, 2) }
       ];
       const extraTiles = [
         { onclick: "openBattle('relay')", title: '무한 릴레이', sub: bestRelay > 0 ? `최고 ${bestRelay}턴` : '음성 대결', icon: icon('mic', 19, 2) },
@@ -1038,43 +1034,113 @@
       `;
     }
 
-    /* Category 2: English Hub (Contrast Glass Header + 2x2 Glass Tiles) */
+    /* Category 2: English Hub (Contrast Glass Header + 난이도 변경 + 내 세트 유지 + 2x2 Glass Tiles) */
     function renderEnglishHubScreen() {
       const lv = VIEW.selenaLevel || 'expansion';
-      const info = SELENA_LEVELS[lv] || SELENA_LEVELS.expansion;
+      const baseLv = lv === 'custom' ? (VIEW.selenaBaseLevel || 'phonics') : lv;
+      const lvNames = { phonics: '파닉스', basic: '베이직', expansion: '문장 확장', daily: '생활영어', business: '비즈니스 영어', native: 'NATIVE 표현', custom: '내 세트' };
+      const baseLabel = lvNames[baseLv] || '파닉스';
+      const curLabel = lvNames[lv] || '파닉스';
+      const info = SELENA_LEVELS[lv] || SELENA_LEVELS.phonics;
       const list = getSelenaListByLevel(lv);
+      const customCount = getSelenaListByLevel('custom').length;
 
-      const enTiles = [
+      const enPracticeTiles = [
         { onclick: `openSelena('look', '${lv}')`, title: '보고 듣기', sub: '문장 확장 보기·듣기', icon: icon('book', 19, 2) },
-        { onclick: `openSelena('speak', '${lv}')`, title: '말하기 연습', sub: '따라 말하고 발음 채점', icon: icon('mic', 19, 2) },
+        { onclick: `openSelena('speak', '${lv}')`, title: '말하기 연습', sub: '따라 말하고 발음 채점', icon: icon('mic', 19, 2) }
+      ];
+      const enQuizTiles = [
         { onclick: `openSelena('quiz', '${lv}', 'build')`, title: '청크 조립', sub: '어순대로 블록 맞추기', icon: icon('puzzle', 19, 2) },
-        { onclick: `openSelena('quiz', '${lv}', 'listen')`, title: '듣기 · 빈칸', sub: '원어민 듣고 핵심 채우기', icon: icon('headphones', 19, 2) }
+        { onclick: `openSelena('quiz', '${lv}', 'listen')`, title: '듣고 맞추기', sub: '원어민 듣고 문장 고르기', icon: icon('headphones', 19, 2) },
+        { onclick: `openSelena('quiz', '${lv}', 'blank')`, title: '빈칸 맞추기', sub: '핵심 청크 빈칸 채우기', icon: icon('pen', 19, 2) }
       ];
 
       return `
         <section class="ios-hero-dark space-y-3 anim-screen">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <h2 class="text-base font-extrabold text-white">삼성영어 셀레나</h2>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-extrabold text-white truncate">삼성영어 셀레나 · ${curLabel}</h2>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/15 border border-white/25 text-sky-100 shrink-0">${info.badge}</span>
+              </div>
               <p class="text-xs font-medium text-sky-200/90 mt-0.5 truncate">${info.desc} (${list.length}문장)</p>
             </div>
-            <span class="ios-glass-pill text-[11px] shrink-0">${info.badge}</span>
+            <button onclick="SFX.pop(); navigate('enLevels');" class="ios-glass-pill shrink-0">난이도 선택</button>
           </div>
-          <div class="ios-seg-dark grid-cols-4">
-            ${Object.entries(SELENA_LEVELS).map(([k]) => `
-              <button onclick="SFX.pop(); VIEW.selenaLevel='${k}'; renderApp();" class="${lv === k ? 'on' : ''}">${({expansion:'문장 확장', basic:'베이직', phonics:'파닉스', custom:'내 세트'})[k]}</button>
-            `).join('')}
+          <div class="ios-seg-dark grid-cols-2">
+            <button onclick="SFX.pop(); VIEW.selenaLevel='${baseLv}'; renderApp();" class="${lv !== 'custom' ? 'on' : ''}">${baseLabel} (${getSelenaListByLevel(baseLv).length}문장)</button>
+            <button onclick="SFX.pop(); if (VIEW.selenaLevel !== 'custom') VIEW.selenaBaseLevel = VIEW.selenaLevel; VIEW.selenaLevel='custom'; renderApp();" class="${lv === 'custom' ? 'on' : ''}">내 세트 (${customCount}문장)</button>
           </div>
         </section>
 
-        <section class="ios-sheet space-y-3 anim-stagger">
+        <section class="ios-sheet space-y-5 anim-stagger">
           <div class="ios-sheet-handle"></div>
-          <div class="ios-sec-head">
-            <h2 class="ios-sec-title">복습 활동</h2>
-            <span class="text-xs font-semibold text-slate-500">${list.length}문장</span>
+          <div>
+            <div class="ios-sec-head">
+              <h2 class="ios-sec-title">연습하기</h2>
+              <span class="text-xs font-semibold text-slate-500">${list.length}문장</span>
+            </div>
+            <div class="glass-tile-grid">${enPracticeTiles.map(glassTile).join('')}</div>
           </div>
-          <div class="glass-tile-grid">${enTiles.map(glassTile).join('')}</div>
+          <div>
+            <div class="ios-sec-head">
+              <h2 class="ios-sec-title">문제 풀기</h2>
+              <span class="text-xs font-semibold text-slate-500">청크 · 듣기</span>
+            </div>
+            <div class="glass-tile-grid">${enQuizTiles.map(glassTile).join('')}</div>
+          </div>
         </section>
+      `;
+    }
+
+    function renderEnglishLevelsScreen() {
+      const baseLv = VIEW.selenaLevel === 'custom' ? (VIEW.selenaBaseLevel || 'phonics') : (VIEW.selenaLevel || 'phonics');
+      const items = [
+        { k: 'phonics', title: '파닉스', step: 'STEP 1' },
+        { k: 'basic', title: '베이직', step: 'STEP 2' },
+        { k: 'expansion', title: '문장 확장', step: 'STEP 3' },
+        { k: 'daily', title: '생활영어', step: 'STEP 4' },
+        { k: 'business', title: '비즈니스 영어', step: 'STEP 5' },
+        { k: 'native', title: 'NATIVE 표현', step: 'STEP 6' }
+      ];
+      const cards = items.map(it => {
+        const info = SELENA_LEVELS[it.k];
+        const list = getSelenaListByLevel(it.k);
+        const done = list.filter(s => STATE.todaySelenaDone.includes(s.id) || STATE.masteredSelenaIds?.includes?.(s.id)).length;
+        const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+        const isOn = baseLv === it.k;
+        return `
+          <button onclick="SFX.pop(); VIEW.selenaBaseLevel='${it.k}'; VIEW.selenaLevel='${it.k}'; navigate('englishHub');" class="grade-card ${isOn ? 'is-target' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-extrabold text-sky-600">${it.step} · ${info.badge}</div>
+                <div class="text-xl font-black text-slate-900 mt-0.5">${it.title}</div>
+              </div>
+              ${isOn ? '<span class="chip-on">선택됨</span>' : ''}
+            </div>
+            <div class="mt-2">
+              <div class="grade-desc">${info.desc}</div>
+              <div class="grade-meta mt-1">수록 ${list.length}문장</div>
+              <div class="grade-bar"><i style="width:${pct}%"></i></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="navigate('englishHub')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>영어</span></button>
+          <span class="count-chip">난이도 6단계 · 총 520문장</span>
+        </div>
+
+        <section class="ios-hero-dark space-y-1.5 anim-screen">
+          <h2 class="text-lg font-black text-white">영어 난이도 선택</h2>
+          <p class="text-xs font-medium text-sky-200/90">파닉스부터 생활·비즈니스·원어민 NATIVE 표현까지 총 520문장을 제공합니다.</p>
+        </section>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 anim-stagger">
+          ${cards}
+        </div>
       `;
     }
 
@@ -1210,6 +1276,7 @@
     function selectHanjaGrade(g) {
       SFX.pop();
       clearQuizLockTimer();
+      clearExamTimer();
       VIEW.hanjaGrade = g;
       VIEW.hanjaIdx = 0;
       VIEW.hanjaQuiz = null;
@@ -1222,7 +1289,7 @@
       clearQuizLockTimer();
       VIEW.hanjaTab = tab;
       if (tab === 'quiz') startHanjaQuiz();
-      if (tab === 'exam' && !VIEW.hanjaExam) startHanjaExam();
+      if (tab === 'exam' && !VIEW.hanjaExam) openHanjaExamIntro();
       renderApp();
     }
 
@@ -1835,7 +1902,7 @@
       const subTabs = `
         <div class="seg-track grid-cols-2 mb-1">
           <button onclick="setHanjaQuizSub('char')" class="seg-btn ${sub === 'char' ? 'on' : ''}">낱자 퀴즈</button>
-          <button onclick="setHanjaQuizSub('idiom')" class="seg-btn ${sub === 'idiom' ? 'on' : ''}">사자성어 퀴즈</button>
+          <button onclick="setHanjaQuizSub('idiom')" class="seg-btn ${sub === 'idiom' ? 'on' : ''}">고사성어 퀴즈</button>
         </div>
       `;
       if (sub === 'idiom' && typeof renderIdiomQuizPanel === 'function') {
@@ -1951,163 +2018,556 @@
       renderApp();
     }
 
-    /* --- Hanja Step 4: Grade Mock Exam (20/50/100문항 + Focus Dark + SRS + 해설 3초 잠금) --- */
-    function startHanjaExam(requestedCount) {
+    /* --- Hanja Step 4: Real CBT Mock Exam (어문회 급수별 문항·시간·제출·자동채점·회차별 기록) --- */
+    const EXAM_SPECS = {
+      8: { count: 50,  minutes: 50, passPct: 70 },
+      7: { count: 70,  minutes: 50, passPct: 70 },
+      6: { count: 80,  minutes: 50, passPct: 70 },
+      5: { count: 90,  minutes: 50, passPct: 70 },
+      4: { count: 100, minutes: 50, passPct: 70 },
+      3: { count: 150, minutes: 60, passPct: 70 },
+      2: { count: 150, minutes: 60, passPct: 70 },
+      1: { count: 200, minutes: 90, passPct: 80 }
+    };
+
+    let _examTimerId = null;
+
+    function clearExamTimer() {
+      if (_examTimerId) {
+        clearInterval(_examTimerId);
+        _examTimerId = null;
+      }
+    }
+
+    function formatExamTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function formatExamDate(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${mm}.${dd} ${hh}:${mi}`;
+    }
+
+    function getExamSpec(grade) {
+      return EXAM_SPECS[Number(grade)] || { count: 50, minutes: 50, passPct: 70 };
+    }
+
+    function openHanjaExamIntro() {
       clearQuizLockTimer();
-      const targetCount = Number(requestedCount) || VIEW.hanjaExamCount || 20;
+      clearExamTimer();
+      VIEW.hanjaExam = { phase: 'intro', showOmr: false, reviewFilter: 'wrong' };
+    }
+
+    function startExamTimerTick() {
+      clearExamTimer();
+      _examTimerId = setInterval(() => {
+        const ex = VIEW.hanjaExam;
+        if (!ex || ex.phase !== 'taking' || VIEW.screen !== 'hanja' || VIEW.hanjaTab !== 'exam') {
+          clearExamTimer();
+          return;
+        }
+        const elapsed = Math.floor((Date.now() - ex.startedAt) / 1000);
+        const left = Math.max(0, ex.durationSec - elapsed);
+        ex.timeLeft = left;
+        const el = document.getElementById('examTimerText');
+        if (el) {
+          el.textContent = formatExamTime(left);
+          el.classList.toggle('text-rose-600', left <= 300);
+          el.classList.toggle('animate-pulse', left <= 60);
+        }
+        if (left <= 0) {
+          clearExamTimer();
+          submitHanjaExam(true);
+        }
+      }, 1000);
+    }
+
+    function startHanjaExam(requestedCount, requestedMinutes) {
+      clearQuizLockTimer();
+      clearExamTimer();
+      const g = Number(VIEW.hanjaGrade);
+      const spec = getExamSpec(g);
+      const targetCount = Number(requestedCount) || spec.count;
+      const minutes = Number(requestedMinutes) || (targetCount === 20 ? 15 : spec.minutes);
+      const list = getHanjaListForGrade(g);
+      const picked = [];
+      while (picked.length < targetCount && list.length > 0) {
+        const shuffled = [...list].sort(() => Math.random() - 0.5);
+        for (const it of shuffled) {
+          if (picked.length >= targetCount) break;
+          picked.push(it);
+        }
+      }
+      const questions = picked.map(it => buildHanjaQuestion(g, it));
+      const scope = VIEW.hanjaScope || 'new';
+      const scopeLabel = scope === 'cumulative' ? `8~${g}급 누적` : scope === 'sub2' ? `${g}급Ⅱ 단독` : `${g}급 신출`;
+      const now = Date.now();
       VIEW.hanjaExamCount = targetCount;
-      const list = getHanjaListForGrade(VIEW.hanjaGrade);
-      const count = Math.min(targetCount, list.length);
-      const picked = [...list].sort(() => Math.random() - 0.5).slice(0, count);
       VIEW.hanjaExam = {
-        questions: picked.map(it => buildHanjaQuestion(VIEW.hanjaGrade, it)),
+        phase: 'taking',
+        grade: g,
+        std: STATE.hanjaExamStd || '한국어문회',
+        scopeLabel,
+        questions,
+        answers: new Array(questions.length).fill(null),
         idx: 0,
-        score: 0,
-        wrongList: [],
-        answered: null,
-        lockLeft: 0,
-        done: false,
-        targetCount
+        targetCount,
+        passPct: spec.passPct,
+        durationSec: minutes * 60,
+        timeLeft: minutes * 60,
+        startedAt: now,
+        showOmr: false,
+        reviewFilter: 'wrong',
+        roundNo: (Array.isArray(STATE.examHistory) ? STATE.examHistory.length : 0) + 1
+      };
+      startExamTimerTick();
+    }
+
+    function setExamLengthAndRestart(count, minutes) {
+      SFX.pop();
+      startHanjaExam(count, minutes);
+      renderApp();
+    }
+
+    function selectExamOption(optId) {
+      const ex = VIEW.hanjaExam;
+      if (!ex || ex.phase !== 'taking') return;
+      SFX.pop();
+      ex.answers[ex.idx] = optId;
+      renderApp();
+    }
+
+    function setExamTypedDraft(val) {
+      const ex = VIEW.hanjaExam;
+      if (!ex || ex.phase !== 'taking') return;
+      ex.answers[ex.idx] = val;
+    }
+
+    function goExamQuestion(newIdx) {
+      const ex = VIEW.hanjaExam;
+      if (!ex || ex.phase !== 'taking') return;
+      if (newIdx < 0 || newIdx >= ex.questions.length) return;
+      SFX.pop();
+      ex.idx = newIdx;
+      ex.showOmr = false;
+      renderApp();
+    }
+
+    function toggleExamOmr() {
+      const ex = VIEW.hanjaExam;
+      if (!ex || ex.phase !== 'taking') return;
+      SFX.pop();
+      ex.showOmr = !ex.showOmr;
+      renderApp();
+    }
+
+    function gradeSingleExamQuestion(q, rawAns) {
+      if (rawAns === null || rawAns === undefined || String(rawAns).trim() === '') {
+        return { isRight: false, myLabel: '미작성', answerLabel: q.isText ? `${q.item.hun} ${q.item.eum}` : ((q.options.find(o => o.id === q.answerId) || {}).label || '') };
+      }
+      if (q.isText) {
+        const raw = String(rawAns).replace(/\s+/g, '');
+        const eum = (q.item.eum || '').replace(/\s+/g, '');
+        const hunEum = ((q.item.hun || '') + (q.item.eum || '')).replace(/\s+/g, '');
+        const allOk = new Set([eum, hunEum]);
+        (q.item.allMeanings || []).forEach(m => {
+          const clean = m.replace(/\s+/g, '');
+          allOk.add(clean);
+          const parts = m.trim().split(/\s+/);
+          if (parts.length) allOk.add(parts[parts.length - 1]);
+        });
+        return {
+          isRight: allOk.has(raw),
+          myLabel: String(rawAns).trim(),
+          answerLabel: `${q.item.hun} ${q.item.eum}`
+        };
+      }
+      const pickedOpt = q.options.find(o => o.id === rawAns);
+      const ansOpt = q.options.find(o => o.id === q.answerId);
+      return {
+        isRight: rawAns === q.answerId,
+        myLabel: pickedOpt ? pickedOpt.label : '미작성',
+        answerLabel: ansOpt ? ansOpt.label : ''
       };
     }
 
-    function setExamLengthAndRestart(count) {
+    function submitHanjaExam(isAuto = false) {
+      const ex = VIEW.hanjaExam;
+      if (!ex || ex.phase !== 'taking') return;
+      const unanswered = ex.answers.filter(a => a === null || a === undefined || String(a).trim() === '').length;
+      if (!isAuto && unanswered > 0) {
+        if (!confirm(`미작성 문항이 ${unanswered}개 있습니다. 그대로 제출하고 채점할까요?`)) return;
+      }
+      clearExamTimer();
+      const elapsedSec = Math.min(ex.durationSec, Math.max(1, Math.floor((Date.now() - ex.startedAt) / 1000)));
+      let score = 0;
+      const graded = [];
+      const wrongDetails = [];
+      ex.questions.forEach((q, i) => {
+        const res = gradeSingleExamQuestion(q, ex.answers[i]);
+        if (typeof recordSrsAttempt === 'function') recordSrsAttempt(STATE, `hanja:${q.item.id}`, res.isRight, q.type);
+        if (res.isRight) {
+          score++;
+        } else {
+          if (!STATE.wrongHanjaIds.includes(q.item.id)) STATE.wrongHanjaIds.push(q.item.id);
+          wrongDetails.push({
+            no: i + 1,
+            badge: q.badge,
+            prompt: q.prompt,
+            display: q.display,
+            char: q.item.char,
+            hun: q.item.hun,
+            eum: q.item.eum,
+            myLabel: res.myLabel,
+            answerLabel: res.answerLabel,
+            advExplain: q.advExplain || ''
+          });
+        }
+        graded.push({ no: i + 1, q, myLabel: res.myLabel, answerLabel: res.answerLabel, isRight: res.isRight });
+      });
+      const total = ex.questions.length;
+      const pct = Math.round((score / total) * 100);
+      const passed = pct >= ex.passPct;
+      if (!Array.isArray(STATE.examHistory)) STATE.examHistory = [];
+      const roundNo = STATE.examHistory.length + 1;
+      const record = {
+        id: `exam-${Date.now()}`,
+        round: roundNo,
+        grade: ex.grade,
+        std: ex.std,
+        scopeLabel: ex.scopeLabel,
+        score,
+        total,
+        pct,
+        passPct: ex.passPct,
+        passed,
+        elapsedSec,
+        wrongCount: wrongDetails.length,
+        wrongDetails: wrongDetails.slice(0, 80),
+        autoSubmitted: !!isAuto,
+        at: Date.now()
+      };
+      STATE.examHistory.push(record);
+      STATE.examHistory = STATE.examHistory.slice(-30);
+      if (passed) {
+        SFX.fanfare();
+        if (!STATE.passedGrades.includes(ex.grade)) STATE.passedGrades.push(ex.grade);
+        addStars(15, `${ex.grade}급 모의고사 합격`);
+      } else {
+        SFX.wrong();
+        saveState();
+      }
+      ex.phase = 'result';
+      ex.score = score;
+      ex.pct = pct;
+      ex.passed = passed;
+      ex.elapsedSec = elapsedSec;
+      ex.graded = graded;
+      ex.wrongDetails = wrongDetails;
+      ex.roundNo = roundNo;
+      ex.reviewFilter = wrongDetails.length > 0 ? 'wrong' : 'all';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openExamHistoryDetail(recordId) {
+      const hist = Array.isArray(STATE.examHistory) ? STATE.examHistory : [];
+      const rec = hist.find(r => r.id === recordId);
+      if (!rec) return;
       SFX.pop();
-      startHanjaExam(count);
+      clearExamTimer();
+      VIEW.hanjaExam = { phase: 'historyDetail', record: rec };
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setExamReviewFilter(mode) {
+      const ex = VIEW.hanjaExam;
+      if (!ex) return;
+      SFX.pop();
+      ex.reviewFilter = mode;
       renderApp();
     }
 
     function renderHanjaExamTab() {
       const ex = VIEW.hanjaExam;
-      if (!ex) { startHanjaExam(); return renderHanjaExamTab(); }
+      if (!ex) { openHanjaExamIntro(); return renderHanjaExamTab(); }
 
-      if (ex.done) {
-        const pct = Math.round((ex.score / ex.questions.length) * 100);
-        const passed = pct >= 70;
+      /* 1) Intro & Round History Screen */
+      if (ex.phase === 'intro') {
+        const g = Number(VIEW.hanjaGrade);
+        const spec = getExamSpec(g);
+        const std = STATE.hanjaExamStd || '한국어문회';
+        const scope = VIEW.hanjaScope || 'new';
+        const scopeLabel = scope === 'cumulative' ? `8~${g}급 누적` : scope === 'sub2' ? `${g}급Ⅱ 단독` : `${g}급 신출`;
+        const hist = (Array.isArray(STATE.examHistory) ? STATE.examHistory : []).slice().reverse();
         return `
-          <div class="panel p-6 text-center space-y-5">
-            <div class="seal-stamp mx-auto">${passed ? '合格' : '再考'}</div>
-            <div>
-              <h3 class="text-2xl font-black" style="color:var(--ink)">${VIEW.hanjaGrade}급 모의고사 ${passed ? '합격 기준 충족' : '보완 필요'}</h3>
-              <div class="text-4xl font-black tabular-nums mt-2" style="color:${passed ? '#64C9BE' : '#F4B39F'}">${pct}점 (${ex.score}/${ex.questions.length})</div>
-              <p class="text-xs font-medium mt-2" style="color:var(--ink-2)">${passed ? '합격선(70점)을 넘겼습니다. 간격복습 주기가 자동 조정되었습니다.' : '합격 기준은 70점입니다. 오답 노트에 저장된 한자를 복습한 뒤 재응시하세요.'}</p>
-            </div>
-            ${ex.wrongList.length > 0 ? `
-              <div class="text-left p-4 rounded-2xl border space-y-2" style="background:var(--surface-sub);border-color:var(--border)">
-                <div class="text-xs font-extrabold" style="color:var(--ink-2)">복습 필요 한자 (${ex.wrongList.length}자 · 오답 노트 저장됨)</div>
-                <div class="flex flex-wrap gap-2">
-                  ${ex.wrongList.map(h => `<span class="px-3 py-1 rounded-lg text-sm font-bold border" style="background:var(--surface);border-color:var(--border);color:var(--ink)"><span class="hanja-serif">${h.char}</span> ${h.hun} ${h.eum}</span>`).join('')}
+          <div class="space-y-4">
+            <div class="panel p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="meta-chip chip-seal">${std} 기준</span>
+                  <h3 class="text-xl font-black text-slate-900 mt-2">${g}급 실전 모의고사</h3>
+                  <p class="text-xs font-medium text-slate-500 mt-0.5">범위: ${scopeLabel} · 제출 후 일괄 채점 & 오답노트 자동 저장</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-[#007AFF]/10 border border-[#007AFF]/20 text-[#007AFF] hanja-serif font-black text-xl flex items-center justify-center shrink-0">${g}級</div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="p-3 rounded-xl panel-sub text-center">
+                  <div class="text-[11px] font-bold text-slate-500">문항 수</div>
+                  <div class="text-lg font-black text-slate-900 tabular-nums mt-0.5">${spec.count}문항</div>
+                </div>
+                <div class="p-3 rounded-xl panel-sub text-center">
+                  <div class="text-[11px] font-bold text-slate-500">시험 시간</div>
+                  <div class="text-lg font-black text-slate-900 tabular-nums mt-0.5">${spec.minutes}분</div>
+                </div>
+                <div class="p-3 rounded-xl panel-sub text-center">
+                  <div class="text-[11px] font-bold text-slate-500">합격 기준</div>
+                  <div class="text-lg font-black text-[#007AFF] tabular-nums mt-0.5">${spec.passPct}점</div>
                 </div>
               </div>
-            ` : ''}
-            <div class="flex flex-wrap justify-center gap-2">
-              <button onclick="setExamLengthAndRestart(20)" class="btn btn-ghost px-4 py-2.5 text-xs">20문항</button>
-              <button onclick="setExamLengthAndRestart(50)" class="btn btn-ghost px-4 py-2.5 text-xs">50문항</button>
-              <button onclick="setExamLengthAndRestart(100)" class="btn btn-ghost px-4 py-2.5 text-xs">100문항</button>
-              <button onclick="startHanjaExam(ex.targetCount); renderApp();" class="btn btn-seal px-6 py-2.5 text-xs">다시 응시</button>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <button onclick="setExamLengthAndRestart(${spec.count}, ${spec.minutes})" class="btn btn-ios py-3.5 text-sm font-black w-full">
+                  실전 모의고사 시작 (${spec.count}문항)
+                </button>
+                <button onclick="setExamLengthAndRestart(20, 15)" class="btn btn-ghost py-3.5 text-sm font-bold w-full">
+                  미니 테스트 (20문항 · 15분)
+                </button>
+              </div>
+            </div>
+
+            <div class="panel p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-black text-slate-900">회차별 모의고사 기록</h4>
+                <span class="text-xs font-bold text-slate-500 tabular-nums">총 ${hist.length}회</span>
+              </div>
+              ${hist.length === 0 ? `
+                <div class="py-6 text-center text-xs font-semibold text-slate-400">아직 응시 기록이 없어요. 첫 모의고사를 시작해 보세요!</div>
+              ` : `
+                <div class="space-y-2 max-h-[340px] overflow-y-auto pr-0.5">
+                  ${hist.map((r, i) => {
+                    const roundNum = r.round || (hist.length - i);
+                    const hasDetail = r.id && Array.isArray(r.wrongDetails);
+                    return `
+                      <button ${hasDetail ? `onclick="openExamHistoryDetail('${r.id}')"` : 'disabled'}
+                        class="w-full text-left p-3.5 rounded-xl bg-white/75 border border-white/95 hover:bg-white transition-all flex items-center justify-between gap-3 ${hasDetail ? 'cursor-pointer' : 'opacity-80'}">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-black text-slate-900">제${roundNum}회</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${r.passed ? 'bg-[#007AFF]/12 text-[#0055B3]' : 'bg-rose-500/12 text-rose-700'}">${r.passed ? '합격' : '불합격'}</span>
+                            <span class="text-[11px] font-bold text-slate-500">${r.grade}급${r.scopeLabel ? ` · ${r.scopeLabel}` : ''}</span>
+                          </div>
+                          <div class="text-[11px] font-medium text-slate-500 mt-1 tabular-nums">
+                            ${formatExamDate(r.at)} · 소요 ${formatExamTime(r.elapsedSec || 0)} · 오답 ${r.wrongCount != null ? r.wrongCount : (r.total - r.score)}개
+                          </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="text-lg font-black tabular-nums ${r.passed ? 'text-[#007AFF]' : 'text-rose-600'}">${r.pct}점</div>
+                          <div class="text-[10px] font-bold text-slate-500 tabular-nums">${r.score}/${r.total}</div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              `}
             </div>
           </div>
         `;
       }
 
-      const q = ex.questions[ex.idx];
-      const answered = ex.answered;
-      const locked = (ex.lockLeft || 0) > 0;
-      const nextLabel = ex.idx + 1 >= ex.questions.length ? '시험 결과 보기 ▶' : '다음 문제 ▶';
-      return `
-        <div class="panel p-5 sm:p-6 space-y-5 text-center">
-          <div class="flex items-center justify-between">
-            <span class="meta-chip chip-seal">${VIEW.hanjaGrade}급 모의고사 · ${q.badge}</span>
-            <span class="text-sm font-black text-slate-900 tabular-nums">${ex.idx + 1} / ${ex.questions.length}</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-slate-900/10 overflow-hidden">
-            <div class="h-full bg-[#007AFF] transition-all" style="width:${Math.round(((ex.idx) / ex.questions.length) * 100)}%"></div>
-          </div>
-          <p class="text-base sm:text-lg font-extrabold text-slate-900">${q.prompt}</p>
-          <div class="py-5 px-6 rounded-2xl panel-sub inline-block min-w-[180px]">
-            <div class="${q.type === 'huneum' ? 'text-7xl hanja-serif' : 'text-3xl'} font-black text-slate-900">${q.display}</div>
-          </div>
-          ${q.isText ? `
-            <form onsubmit="event.preventDefault(); submitHanjaTypedAnswer(true);" class="flex gap-2 max-w-sm mx-auto">
-              <input id="examTypedInput" type="text" ${answered ? 'disabled' : ''} placeholder="예: 학 또는 배울 학"
-                class="flex-1 min-w-0 px-3.5 py-3 rounded-xl border border-slate-300/80 bg-white/80 text-sm font-bold text-center focus:outline-none focus:border-[#007AFF]" />
-              <button type="submit" ${answered ? 'disabled' : ''} class="btn btn-ios px-5 py-3 text-sm shrink-0">확인</button>
-            </form>
-          ` : `
-          <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
-            ${q.options.map(o => {
-              let cls = 'jelly-white';
-              if (answered) {
-                if (o.id === q.answerId) cls = 'jelly-emerald';
-                else if (o.id === answered) cls = 'jelly-rose';
-                else cls = 'jelly-white opacity-60';
-              }
-              return `
-                <button onclick="answerExam('${o.id}')" ${answered ? 'disabled' : ''} class="jelly ${cls} py-4 px-3 ${o.big ? 'text-4xl hanja-serif' : 'text-lg'} font-black">
-                  ${o.label}
-                </button>
-              `;
-            }).join('')}
-          </div>`}
-
-          ${answered ? `
-            ${renderHanjaExplanationCard(q, answered)}
-            <div id="hanjaExamNextBtn-wait" class="${locked ? '' : 'hidden'} text-xs font-extrabold text-[#B93815] py-2">
-              해설을 끝까지 읽어보세요 · ${ex.lockLeft}초 후 다음 문제 버튼 표시
+      /* 2) Past Attempt Wrong-Answer Detail Screen */
+      if (ex.phase === 'historyDetail') {
+        const rec = ex.record;
+        const wrongs = rec.wrongDetails || [];
+        return `
+          <div class="space-y-4">
+            <div class="panel p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <button onclick="openHanjaExamIntro(); renderApp();" class="back-btn">${icon('chevronLeft', 15, 2.5)}<span>기록 목록</span></button>
+                <span class="meta-chip ${rec.passed ? '' : 'chip-seal'}">제${rec.round || '-'}회 · ${rec.passed ? '합격' : '불합격'}</span>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <div>
+                  <div class="text-lg font-black text-slate-900">${rec.grade}급 모의고사 (${rec.scopeLabel || ''})</div>
+                  <div class="text-xs font-medium text-slate-500 mt-0.5 tabular-nums">${formatExamDate(rec.at)} · 소요 ${formatExamTime(rec.elapsedSec || 0)}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-2xl font-black tabular-nums ${rec.passed ? 'text-[#007AFF]' : 'text-rose-600'}">${rec.pct}점</div>
+                  <div class="text-xs font-bold text-slate-500 tabular-nums">${rec.score} / ${rec.total}</div>
+                </div>
+              </div>
             </div>
-            <button id="hanjaExamNextBtn" onclick="nextExamQuestion()"
-              class="btn btn-ios px-8 py-3 text-sm font-black w-full sm:w-auto ${locked ? 'hidden' : ''}">
-              ${nextLabel}
-            </button>
+
+            <div class="panel p-5 space-y-3">
+              <h4 class="text-sm font-black text-slate-900">틀린 문제 복습 (${wrongs.length}개)</h4>
+              ${wrongs.length === 0 ? `
+                <div class="py-6 text-center text-sm font-bold text-[#007AFF]">전 문항 정답! 틀린 문제가 없습니다.</div>
+              ` : `
+                <div class="space-y-2.5">
+                  ${wrongs.map(w => `
+                    <div class="p-3.5 rounded-xl bg-white/80 border border-slate-200/70 space-y-1.5 text-left">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-slate-600">${w.no}번 · ${w.badge}</span>
+                        <span class="hanja-serif text-base font-black text-slate-900">${w.char} (${w.hun} ${w.eum})</span>
+                      </div>
+                      <div class="text-xs font-bold text-slate-800">${w.prompt} <span class="hanja-serif text-slate-600">[${w.display}]</span></div>
+                      <div class="flex flex-wrap gap-2 text-xs font-extrabold pt-0.5">
+                        <span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-700">내 답: ${w.myLabel}</span>
+                        <span class="px-2 py-0.5 rounded bg-[#007AFF]/10 text-[#0055B3]">정답: ${w.answerLabel}</span>
+                      </div>
+                      ${w.advExplain ? `<div class="text-[11px] font-medium text-slate-600 pt-0.5">${w.advExplain}</div>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      /* 3) Result Screen */
+      if (ex.phase === 'result') {
+        const wrongs = ex.wrongDetails || [];
+        const itemsToShow = ex.reviewFilter === 'all' ? ex.graded : ex.graded.filter(g => !g.isRight);
+        return `
+          <div class="space-y-4">
+            <div class="panel p-6 text-center space-y-4">
+              <div class="seal-stamp mx-auto">${ex.passed ? '合格' : '再考'}</div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-500">제${ex.roundNo}회 · ${ex.grade}급 (${ex.scopeLabel})</div>
+                <h3 class="text-2xl font-black mt-1" style="color:var(--ink)">${ex.passed ? '합격 기준을 통과했어요!' : '조금만 더 보완하면 합격!'}</h3>
+                <div class="text-4xl font-black tabular-nums mt-2 ${ex.passed ? 'text-[#007AFF]' : 'text-rose-600'}">${ex.pct}점</div>
+                <div class="text-sm font-bold text-slate-600 mt-1 tabular-nums">${ex.score} / ${ex.questions.length} 정답 · 합격선 ${ex.passPct}점 · 소요 ${formatExamTime(ex.elapsedSec)}</div>
+                <p class="text-xs font-medium text-slate-500 mt-2">틀린 ${wrongs.length}개 문제는 오답 노트와 제${ex.roundNo}회 기록에 자동 저장되었습니다.</p>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button onclick="openHanjaExamIntro(); renderApp();" class="btn btn-ghost px-5 py-2.5 text-xs">기록 목록</button>
+                <button onclick="setExamLengthAndRestart(${ex.targetCount})" class="btn btn-ios px-6 py-2.5 text-xs">다시 응시</button>
+              </div>
+            </div>
+
+            <div class="seg-track grid-cols-2">
+              <button onclick="setExamReviewFilter('wrong')" class="seg-btn ${ex.reviewFilter !== 'all' ? 'on' : ''}">틀린 문제 (${wrongs.length})</button>
+              <button onclick="setExamReviewFilter('all')" class="seg-btn ${ex.reviewFilter === 'all' ? 'on' : ''}">전체 문제 (${ex.questions.length})</button>
+            </div>
+
+            <div class="space-y-2.5">
+              ${itemsToShow.length === 0 ? `
+                <div class="panel p-6 text-center text-sm font-extrabold text-[#007AFF]">전 문항 정답! 대단합니다!</div>
+              ` : itemsToShow.map(entry => `
+                <div class="panel p-4 text-left space-y-1.5 border ${entry.isRight ? 'border-[#007AFF]/25' : 'border-rose-300/70'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-black ${entry.isRight ? 'text-[#007AFF]' : 'text-rose-700'}">${entry.no}번 · ${entry.isRight ? '정답' : '오답'} · ${entry.q.badge}</span>
+                    <span class="hanja-serif text-base font-black text-slate-900">${entry.q.item.char} (${entry.q.item.hun} ${entry.q.item.eum})</span>
+                  </div>
+                  <div class="text-xs font-bold text-slate-800">${entry.q.prompt} <span class="hanja-serif text-slate-600">[${entry.q.display}]</span></div>
+                  <div class="flex flex-wrap gap-2 text-xs font-extrabold pt-0.5">
+                    <span class="px-2 py-0.5 rounded ${entry.isRight ? 'bg-[#007AFF]/10 text-[#0055B3]' : 'bg-rose-500/10 text-rose-700'}">내 답: ${entry.myLabel}</span>
+                    ${!entry.isRight ? `<span class="px-2 py-0.5 rounded bg-[#007AFF]/10 text-[#0055B3]">정답: ${entry.answerLabel}</span>` : ''}
+                  </div>
+                  ${entry.q.advExplain ? `<div class="text-[11px] font-medium text-slate-600">${entry.q.advExplain}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      /* 4) Active CBT Taking Screen */
+      const q = ex.questions[ex.idx];
+      const myAns = ex.answers[ex.idx];
+      const answeredCount = ex.answers.filter(a => a !== null && a !== undefined && String(a).trim() !== '').length;
+      const isLast = ex.idx + 1 >= ex.questions.length;
+      const timeWarn = (ex.timeLeft || 0) <= 300;
+      return `
+        <div class="space-y-3">
+          <div class="panel p-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="meta-chip chip-seal shrink-0">제${ex.roundNo}회</span>
+              <span id="examTimerText" class="text-base font-black tabular-nums ${timeWarn ? 'text-rose-600' : 'text-slate-900'}">${formatExamTime(ex.timeLeft)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="toggleExamOmr()" class="btn btn-ghost px-3 py-1.5 text-xs font-bold">${answeredCount}/${ex.questions.length} 답안지</button>
+              <button onclick="submitHanjaExam(false)" class="btn btn-ios px-3.5 py-1.5 text-xs font-black">제출</button>
+            </div>
+          </div>
+
+          ${ex.showOmr ? `
+            <div class="panel p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-700">문항 이동 (파란색: 작성 완료)</span>
+                <button onclick="toggleExamOmr()" class="text-xs font-bold text-slate-500">닫기</button>
+              </div>
+              <div class="grid grid-cols-10 gap-1.5 max-h-[200px] overflow-y-auto">
+                ${ex.answers.map((a, i) => {
+                  const has = a !== null && a !== undefined && String(a).trim() !== '';
+                  const isCur = i === ex.idx;
+                  return `<button onclick="goExamQuestion(${i})" class="h-8 rounded-lg text-[11px] font-black tabular-nums transition-all ${
+                    has ? 'bg-[#007AFF] text-white' : 'bg-white/75 text-slate-600 border border-slate-200/80'
+                  } ${isCur ? 'ring-2 ring-slate-900 ring-offset-1' : ''}">${i + 1}</button>`;
+                }).join('')}
+              </div>
+            </div>
           ` : ''}
+
+          <div class="panel p-5 sm:p-6 space-y-5 text-center">
+            <div class="flex items-center justify-between">
+              <span class="meta-chip">${ex.grade}급 · ${q.badge}</span>
+              <span class="text-sm font-black text-slate-900 tabular-nums">${ex.idx + 1} / ${ex.questions.length}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-900/10 overflow-hidden">
+              <div class="h-full bg-[#007AFF] transition-all" style="width:${Math.round(((ex.idx + 1) / ex.questions.length) * 100)}%"></div>
+            </div>
+
+            <p class="text-base sm:text-lg font-extrabold text-slate-900">${q.prompt}</p>
+            <div class="py-5 px-6 rounded-2xl panel-sub inline-block min-w-[180px]">
+              <div class="${q.type === 'huneum' ? 'text-7xl hanja-serif' : 'text-3xl'} font-black text-slate-900">${q.display}</div>
+            </div>
+
+            ${q.isText ? `
+              <div class="max-w-sm mx-auto space-y-1.5">
+                <input id="examTypedInput" type="text" value="${myAns ? String(myAns).replace(/"/g, '&quot;') : ''}"
+                  oninput="setExamTypedDraft(this.value)"
+                  placeholder="예: 학 또는 배울 학"
+                  class="w-full px-3.5 py-3 rounded-xl border border-slate-300/80 bg-white/85 text-sm font-bold text-center focus:outline-none focus:border-[#007AFF]" />
+                <div class="text-[11px] font-medium text-slate-500">정답은 제출 버튼 클릭 시 일괄 채점됩니다.</div>
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+                ${q.options.map((o, idx) => {
+                  const isSel = myAns === o.id;
+                  return `
+                    <button onclick="selectExamOption('${o.id}')"
+                      class="opt-btn relative ${isSel ? 'border-[#007AFF] bg-[#007AFF]/12 text-[#0055B3] ring-2 ring-[#007AFF]/35' : ''} ${o.big ? 'text-4xl hanja-serif font-black py-4' : 'text-base sm:text-lg font-bold py-4'}">
+                      <span class="absolute top-2 left-2 inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-black ${isSel ? 'bg-[#007AFF] text-white' : 'bg-slate-900/10 text-slate-600'}">${idx + 1}</span>
+                      ${o.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <button onclick="goExamQuestion(${ex.idx - 1})" ${ex.idx === 0 ? 'disabled' : ''} class="btn btn-ghost py-3 text-sm font-bold">◀ 이전</button>
+              ${isLast ? `
+                <button onclick="submitHanjaExam(false)" class="btn btn-ios py-3 text-sm font-black">제출 및 채점 ✓</button>
+              ` : `
+                <button onclick="goExamQuestion(${ex.idx + 1})" class="btn btn-ios py-3 text-sm font-black">다음 ▶</button>
+              `}
+            </div>
+          </div>
         </div>
       `;
-    }
-
-    function answerExam(optId) {
-      const ex = VIEW.hanjaExam;
-      if (!ex || ex.answered) return;
-      const q = ex.questions[ex.idx];
-      const isRight = optId === q.answerId;
-      ex.answered = optId;
-      if (typeof recordSrsAttempt === 'function') recordSrsAttempt(STATE, `hanja:${q.item.id}`, isRight, q.type);
-      if (isRight) {
-        ex.score++;
-        SFX.correct();
-      } else {
-        ex.wrongList.push(q.item);
-        if (!STATE.wrongHanjaIds.includes(q.item.id)) STATE.wrongHanjaIds.push(q.item.id);
-        SFX.wrong();
-        saveState();
-      }
-      const nextLabel = ex.idx + 1 >= ex.questions.length ? '시험 결과 보기' : '다음 문제';
-      startQuizNextLock(ex, 'hanjaExamNextBtn', nextLabel, isRight ? 0 : 5);
-      renderApp();
-    }
-
-    function nextExamQuestion() {
-      const ex = VIEW.hanjaExam;
-      if (!ex || (ex.lockLeft || 0) > 0) return;
-      clearQuizLockTimer();
-      SFX.pop();
-      ex.answered = null;
-      ex.lockLeft = 0;
-      ex.idx++;
-      if (ex.idx >= ex.questions.length) {
-        ex.done = true;
-        const pct = Math.round((ex.score / ex.questions.length) * 100);
-        if (!Array.isArray(STATE.examHistory)) STATE.examHistory = [];
-        STATE.examHistory.push({ grade: VIEW.hanjaGrade, pct, score: ex.score, total: ex.questions.length, at: Date.now() });
-        STATE.examHistory = STATE.examHistory.slice(-20);
-        if (pct >= 70) {
-          SFX.fanfare();
-          if (!STATE.passedGrades.includes(VIEW.hanjaGrade)) STATE.passedGrades.push(VIEW.hanjaGrade);
-          addStars(15, `${VIEW.hanjaGrade}급 모의고사 통과`);
-        } else {
-          saveState();
-        }
-      }
-      renderApp();
     }
 
     /* ============================================================
@@ -2121,10 +2581,15 @@
       return getAllSelenaItems().filter(s => s.level === level);
     }
 
+    function getSelenaVisibleCount(item, step = 3) {
+      if (item.chunks.length <= 3) {
+        return step === 1 ? 1 : step === 2 ? Math.min(2, item.chunks.length) : item.chunks.length;
+      }
+      return step === 1 ? 2 : step === 2 ? 3 : item.chunks.length;
+    }
+
     function getFullSentence(item, step = 3) {
-      if (step === 1) return item.chunks.slice(0, Math.min(2, item.chunks.length)).map(c => c.text).join(' ');
-      if (step === 2) return item.chunks.slice(0, Math.min(3, item.chunks.length)).map(c => c.text).join(' ');
-      return item.chunks.map(c => c.text).join(' ');
+      return item.chunks.slice(0, getSelenaVisibleCount(item, step)).map(c => c.text).join(' ');
     }
 
     function chunkRoleClass(role) {
@@ -2167,24 +2632,6 @@
           <span class="count-chip">${VIEW.selenaIdx + 1} / ${list.length}</span>
         </div>
 
-        <!-- Selena Level Selector -->
-        <div class="seg grid-cols-4">
-          ${Object.entries(SELENA_LEVELS).map(([k, info]) => `
-            <button onclick="selectSelenaLevel('${k}')" class="seg-btn seg-sm ${VIEW.selenaLevel === k ? 'on' : ''}">${({expansion:'문장 확장', basic:'베이직', phonics:'파닉스', custom:'내 세트'})[k] || info.label}</button>
-          `).join('')}
-        </div>
-
-        <!-- 3-Step Review Loop Tabs -->
-        <div class="seg grid-cols-3">
-          ${[
-            { id: 'look', label: '보고 듣기' },
-            { id: 'speak', label: '말하기' },
-            { id: 'quiz', label: '문제 풀기' }
-          ].map(t => `
-            <button onclick="switchSelenaTab('${t.id}')" class="seg-btn ${VIEW.selenaTab === t.id ? 'on' : ''}">${t.label}</button>
-          `).join('')}
-        </div>
-
         ${VIEW.selenaTab === 'look' ? renderSelenaLookTab(item) : ''}
         ${VIEW.selenaTab === 'speak' ? renderSelenaSpeakTab(item) : ''}
         ${VIEW.selenaTab === 'quiz' ? renderSelenaQuizTab(item) : ''}
@@ -2197,7 +2644,7 @@
       clearQuizLockTimer();
       VIEW.selenaLevel = level;
       VIEW.selenaIdx = 0;
-      VIEW.selenaStep = 3;
+      VIEW.selenaStep = 1;
       VIEW.selenaLastEval = null;
       VIEW.selenaLastTranscript = '';
       VIEW.selenaBuildSelected = [];
@@ -2224,7 +2671,7 @@
       clearQuizLockTimer();
       const list = getSelenaListByLevel(VIEW.selenaLevel);
       VIEW.selenaIdx = (VIEW.selenaIdx + delta + list.length) % list.length;
-      VIEW.selenaStep = 3;
+      VIEW.selenaStep = 1;
       VIEW.selenaLastEval = null;
       VIEW.selenaLastTranscript = '';
       VIEW.selenaHintCount = 0;
@@ -2235,9 +2682,7 @@
 
     /* --- Selena Step 1: Look & Listen (Interactive Chunk Expansion) --- */
     function renderSelenaLookTab(item) {
-      const visibleCount = VIEW.selenaStep === 1 ? Math.min(2, item.chunks.length)
-        : VIEW.selenaStep === 2 ? Math.min(3, item.chunks.length)
-        : item.chunks.length;
+      const visibleCount = getSelenaVisibleCount(item, VIEW.selenaStep);
       const shownChunks = item.chunks.slice(0, visibleCount);
       const sentence = shownChunks.map(c => c.text).join(' ');
 
@@ -2279,7 +2724,7 @@
             <div class="text-center pt-3 border-t" style="border-color:var(--border-subtle)">
               ${VIEW.selenaHideKo
                 ? `<button onclick="VIEW.selenaHideKo=false; renderApp();" class="text-xs font-extrabold text-[#007AFF] hover:underline">한글 해석 펼쳐보기</button>`
-                : `<p class="text-base sm:text-lg font-extrabold text-slate-900">${item.ko}</p>
+                : `<p class="text-base sm:text-lg font-extrabold text-slate-900">${visibleCount < item.chunks.length ? shownChunks.map(c => c.ko).join(' ') : item.ko}</p>
                    <button onclick="VIEW.selenaHideKo=true; renderApp();" class="mt-1 text-xs font-bold text-slate-500 hover:underline">해석 가리고 영어만 보기</button>`
               }
             </div>
@@ -2373,17 +2818,20 @@
 
       return `
         <div class="panel p-4 sm:p-6 space-y-4">
-          <!-- Speaking Sub-Mode Segmented Control -->
-          <div class="seg grid-cols-3">
-            ${[
-              { id: 'shadow', label: '따라 말하기' },
-              { id: 'ko2en', label: '보고 말하기' },
-              { id: 'roleplay', label: '캐릭터 대화' }
-            ].map(m => `
-              <button onclick="setSpeakMode('${m.id}')" class="seg-btn seg-sm ${mode === m.id ? 'on text-[#007AFF]' : ''}">
-                ${m.label}
-              </button>
-            `).join('')}
+          <!-- Speaking Sub-Mode Stepper (matches Look tab) -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-slate-600">말하기 단계를 차례대로 연습해 보세요</div>
+            <div class="seg grid-cols-3 w-full sm:w-auto">
+              ${[
+                { id: 'shadow', label: '1단계 따라 말하기' },
+                { id: 'ko2en', label: '2단계 보고 말하기' },
+                { id: 'roleplay', label: '3단계 롤플레이' }
+              ].map(m => `
+                <button onclick="setSpeakMode('${m.id}')" class="seg-btn seg-sm px-2.5 whitespace-nowrap ${mode === m.id ? 'on text-[#007AFF]' : ''}">
+                  ${m.label}
+                </button>
+              `).join('')}
+            </div>
           </div>
 
           <!-- Character Theater Stage -->
@@ -2406,11 +2854,6 @@
                   </button>
                 ` : ''}
               </div>
-            </div>
-
-            <!-- Live Animated Mascot -->
-            <div class="relative flex items-center justify-center">
-              ${renderMascotSVG(mood, 128)}
             </div>
 
             <!-- Evaluation Feedback Banner (if spoken) -->
@@ -2651,18 +3094,6 @@
       const qMode = VIEW.selenaQuizMode;
       return `
         <div class="panel p-5 sm:p-6 space-y-5">
-          <div class="seg grid-cols-3">
-            ${[
-              { id: 'build', label: '청크 조립' },
-              { id: 'listen', label: '듣고 맞추기' },
-              { id: 'blank', label: '빈칸 퀴즈' }
-            ].map(m => `
-              <button onclick="setSelenaQuizMode('${m.id}')" class="seg-btn seg-sm ${qMode === m.id ? 'on text-[#007AFF]' : ''}">
-                ${m.label}
-              </button>
-            `).join('')}
-          </div>
-
           ${qMode === 'build' ? renderSelenaBuildQuiz(item) : ''}
           ${qMode === 'listen' ? renderSelenaListenQuiz(item) : ''}
           ${qMode === 'blank' ? renderSelenaBlankQuiz(item) : ''}
@@ -3123,7 +3554,6 @@
       return `
         <div class="panel p-5 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row items-center gap-5 p-5 rounded-2xl panel-sub">
-            <div class="shrink-0">${renderMascotSVG('happy', 150)}</div>
             <div class="text-center sm:text-left space-y-2">
               <h2 class="text-2xl font-black text-slate-900">프로필 · 아바타 꾸미기</h2>
               <p class="text-sm font-bold text-slate-600">공부해서 모은 포인트(${STATE.stars})로 아이템을 열고 아바타를 꾸며 보세요.</p>
@@ -3790,7 +4220,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '2.6.4';
+    const APP_VERSION = '2.7.0';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -4010,7 +4440,6 @@
         <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeBackConfirm()">
           <div class="kid-card max-w-sm w-full p-6 text-center space-y-3 bg-white">
             <div class="text-xl font-black text-blue-700">${title}</div>
-            <div class="flex justify-center">${renderMascotSVG('idle', 104)}</div>
             <p class="text-sm font-bold text-slate-700 leading-relaxed">${desc}</p>
             <div class="grid grid-cols-2 gap-2.5 pt-2">
               <button class="jelly jelly-blue py-3 text-sm font-black" onclick="confirmGoBack('${targetAction}')">${yesLabel}</button>

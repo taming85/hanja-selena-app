@@ -1,5 +1,5 @@
 /* ============================================================
-   한영 스터디 v2.3.0 — 필수 사자성어(四字成語) 모듈
+   한영 스터디 v2.3.0 — 필수 고사성어(故事成語) 모듈
    400 authentic idioms organized by 한국어문회 level (5급~1급, 누적 1급 400선)
    Includes literal breakdown, Korean meaning, blank-char quiz & meaning quiz
    ============================================================ */
@@ -477,7 +477,7 @@ function startIdiomQuiz() {
       item,
       mode: 'meaning',
       display: item.hanja,
-      prompt: '이 사자성어의 속뜻을 고르세요.',
+      prompt: '이 고사성어의 속뜻을 고르세요.',
       options: opts,
       answerId: item.id,
       answered: null,
@@ -514,7 +514,7 @@ function answerIdiomQuiz(optId) {
   if (typeof recordSrsAttempt === 'function') recordSrsAttempt(STATE, `idiom:${q.item.id}`, isRight, isRight ? 'blank' : 'huneum');
   if (isRight) {
     SFX.correct();
-    addStars(3, '사자성어 정답');
+    addStars(3, '고사성어 정답');
   } else {
     SFX.wrong();
     saveState();
@@ -645,7 +645,7 @@ function renderIdiomsScreen() {
   return `
     <div class="flex items-center justify-between gap-2">
       <button onclick="navigate('hanjaHub')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>한자</span></button>
-      <span class="meta-chip">필수 사자성어 ${IDIOM_DB.length}선</span>
+      <span class="meta-chip">필수 고사성어 ${IDIOM_DB.length}선</span>
       <span></span>
     </div>
 
