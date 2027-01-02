@@ -728,6 +728,59 @@ body {
 }
 [data-mood="focus"] .hanja-pad { background: #1A2029; border-color: #394456; }
 
+/* Mobile single-screen zero-scroll mode for Hanja 학습 · 쓰기 (e.g. Galaxy S26 Ultra) */
+@media (max-width: 639px) {
+  body.view-hanja-learn {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body.view-hanja-learn > div.min-h-screen {
+    height: 100dvh;
+    min-height: 100dvh;
+    padding-bottom: max(92px, calc(env(safe-area-inset-bottom, 0px) + 86px)) !important;
+    overflow: hidden;
+  }
+  body.view-hanja-learn #appMain {
+    padding-top: 8px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 8px !important;
+    min-height: 0;
+  }
+  body.view-hanja-learn #appMain > * {
+    margin-top: 0 !important;
+  }
+  body.view-hanja-learn .grade-switch {
+    padding: 5px 10px;
+    gap: 5px;
+  }
+  body.view-hanja-learn .grade-switch b { font-size: 14px; }
+  body.view-hanja-learn .grade-switch span { display: none; }
+  body.view-hanja-learn .hanja-learn-panel {
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  body.view-hanja-learn .hanja-learn-panel #hanjaStrokeMount,
+  body.view-hanja-learn .hanja-learn-panel #hanjaCanvas {
+    width: clamp(150px, calc(100dvh - 540px), 260px) !important;
+    max-width: 100% !important;
+  }
+  @media (max-height: 820px) {
+    body.view-hanja-learn > div.min-h-screen {
+      padding-bottom: max(84px, calc(env(safe-area-inset-bottom, 0px) + 78px)) !important;
+    }
+    body.view-hanja-learn .hanja-learn-panel {
+      padding: 10px 12px !important;
+      gap: 8px !important;
+    }
+    body.view-hanja-learn .hanja-learn-panel > * {
+      margin-top: 0 !important;
+    }
+  }
+}
+
 /* ---------- Battle Arena (Focus Dark Native) ---------- */
 .battle-stage {
   background: #10141B;
