@@ -1671,110 +1671,139 @@ function renderBattleSetup() {
     <div class="flex items-center justify-between gap-2">
       <button onclick="navigate('hanjaHub')" class="back-btn">${icon('chevronLeft', 16, 2.5)}<span>한자</span></button>
       <span class="unit-chip">음성 한자 배틀</span>
-      <span class="count-chip">최고 ${bestRelay}턴</span>
+      <span class="count-chip tabular-nums">최고 ${bestRelay}턴</span>
     </div>
 
-    <section class="battle-hero">
+    <section class="ios-hero-dark space-y-3 anim-screen">
       <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-black text-white">말로 겨루는 한자 싸움</h2>
-          <p class="text-xs sm:text-sm font-medium text-stone-300 mt-2 leading-relaxed">
-            "방어! 막을 방, 막을 어!" → "충격파!" → "파괴! 깨뜨릴 파, 무너질 괴!"<br/>
-            한자어와 훈음을 함께 외치면 완창 크리티컬 보너스!
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-sky-200 tracking-tight">음성 대결</div>
+          <h2 class="text-2xl font-black text-white mt-0.5 leading-tight">말로 겨루는 한자 싸움</h2>
+          <p class="text-xs sm:text-sm font-medium text-slate-200/90 mt-2 leading-relaxed">
+            한자어와 훈음을 함께 외치면 완창 크리티컬 보너스가 발동됩니다.
           </p>
         </div>
-        <div class="battle-hero-glyph hanja-serif">戰</div>
+        <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 text-white hanja-serif font-black text-3xl flex items-center justify-center shrink-0">戰</div>
       </div>
-      <div class="grid grid-cols-2 gap-2.5 mt-4">
-        <div class="px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-bold flex items-center justify-between">
-          <span class="text-stone-300">릴레이 최고</span><span class="font-black text-[#F5C58A] tabular-nums">${bestRelay}턴</span>
-        </div>
-        <div class="px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-bold flex items-center justify-between">
-          <span class="text-stone-300">보스 격파</span><span class="font-black text-[#9EE3DB] tabular-nums">${bossWins}승</span>
-        </div>
-      </div>
-    </section>
 
-    <section class="space-y-2">
-      <div class="section-label"><span>배틀 모드 선택</span><small>언제든 전환 가능</small></div>
-      <div class="grid grid-cols-2 gap-3">
-        <button onclick="setBattleMode('relay')" class="battle-mode-card ${BATTLE.mode === 'relay' ? 'on' : ''}">
-          <div class="flex items-center justify-between">
-            <span class="text-2xl font-black text-[#0F6B63]">∞</span>
-            ${BATTLE.mode === 'relay' ? '<span class="chip-on">선택됨</span>' : ''}
-          </div>
-          <div>
-            <div class="font-black text-slate-900 text-base">무한 릴레이</div>
-            <div class="text-xs font-semibold text-slate-500 mt-0.5">HP 제한 없이 계속 주거니 받거니 기록 도전</div>
-          </div>
-        </button>
-
-        <button onclick="setBattleMode('boss')" class="battle-mode-card ${BATTLE.mode === 'boss' ? 'on' : ''}">
-          <div class="flex items-center justify-between">
-            <span class="text-2xl font-black text-[#B93815] hanja-serif">劍</span>
-            ${BATTLE.mode === 'boss' ? '<span class="chip-on">선택됨</span>' : ''}
-          </div>
-          <div>
-            <div class="font-black text-slate-900 text-base">보스 배틀</div>
-            <div class="text-xs font-semibold text-slate-500 mt-0.5">상성·훈음 크리티컬로 보스 HP 격파!</div>
-          </div>
-        </button>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="ios-glass-widget !p-3 flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-300">릴레이 최고</span>
+          <span class="text-base font-black text-sky-200 tabular-nums">${bestRelay}턴</span>
+        </div>
+        <div class="ios-glass-widget !p-3 flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-300">보스 격파</span>
+          <span class="text-base font-black text-emerald-300 tabular-nums">${bossWins}승</span>
+        </div>
       </div>
     </section>
 
-    ${BATTLE.mode === 'boss' ? `
-      <section class="space-y-2">
-        <div class="section-label"><span>상대 보스 선택</span><small>목표 급수 ${STATE.targetGrade}급</small></div>
-        <div class="grid grid-cols-3 gap-2.5">
-          ${BATTLE_BOSSES.map((b, i) => `
-            <button onclick="setBattleBoss(${i})" class="p-3 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2 ${
-              BATTLE.bossIdx === i
-                ? 'bg-[#171A21] text-white border-[#B93815] ring-2 ring-[#B93815]/40'
-                : 'bg-white text-slate-800 border-[#E5E2D9] hover:border-[#CBC5B8]'
-            }">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-br ${b.accent} text-white font-black text-lg hanja-serif flex items-center justify-center">${b.glyph}</span>
-                <span class="text-[11px] font-extrabold tabular-nums ${BATTLE.bossIdx === i ? 'text-[#F5C58A]' : 'text-[#9A5B06]'}">별 +${b.reward}</span>
-              </div>
-              <div>
-                <div class="font-black text-sm leading-tight">${b.name}</div>
-                <div class="text-[11px] font-semibold mt-0.5 ${BATTLE.bossIdx === i ? 'text-stone-300' : 'text-slate-500'}">${b.title}</div>
-                <div class="text-[11px] font-extrabold mt-1 tabular-nums ${BATTLE.bossIdx === i ? 'text-[#F2A690]' : 'text-[#B93815]'}">HP ${b.hp}</div>
-              </div>
-            </button>
-          `).join('')}
-        </div>
-      </section>
-    ` : ''}
+    <section class="ios-sheet space-y-5">
+      <div class="ios-sheet-handle"></div>
 
-    <section class="panel p-4 space-y-3">
-      <div class="flex items-center justify-between gap-2">
+      <!-- 배틀 모드 선택 -->
+      <div>
+        <div class="ios-sec-head">
+          <h3 class="ios-sec-title">배틀 모드 선택</h3>
+          <span class="text-xs font-semibold text-slate-500">언제든 전환 가능</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="setBattleMode('relay')" class="p-4 rounded-2xl border text-left transition-all flex flex-col justify-between gap-3 ${
+            BATTLE.mode === 'relay'
+              ? 'bg-gradient-to-br from-white/95 to-sky-50/90 border-[#007AFF]/45 shadow-[0_8px_22px_-10px_rgba(0,122,255,0.28)]'
+              : 'bg-white/65 border-white/90 hover:bg-white/85'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-9 h-9 rounded-xl bg-emerald-500/12 text-[#0F6B63] text-2xl font-black flex items-center justify-center">∞</span>
+              ${BATTLE.mode === 'relay' ? '<span class="chip-on">선택됨</span>' : ''}
+            </div>
+            <div>
+              <div class="font-black text-slate-900 text-base">무한 릴레이</div>
+              <div class="text-xs font-medium text-slate-600 mt-0.5 leading-snug">HP 제한 없이 계속 기록 도전</div>
+            </div>
+          </button>
+
+          <button onclick="setBattleMode('boss')" class="p-4 rounded-2xl border text-left transition-all flex flex-col justify-between gap-3 ${
+            BATTLE.mode === 'boss'
+              ? 'bg-gradient-to-br from-white/95 to-sky-50/90 border-[#007AFF]/45 shadow-[0_8px_22px_-10px_rgba(0,122,255,0.28)]'
+              : 'bg-white/65 border-white/90 hover:bg-white/85'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-9 h-9 rounded-xl bg-rose-500/12 text-[#B93815] text-xl hanja-serif font-black flex items-center justify-center">劍</span>
+              ${BATTLE.mode === 'boss' ? '<span class="chip-on">선택됨</span>' : ''}
+            </div>
+            <div>
+              <div class="font-black text-slate-900 text-base">보스 배틀</div>
+              <div class="text-xs font-medium text-slate-600 mt-0.5 leading-snug">상성 · 훈음으로 보스 격파</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      ${BATTLE.mode === 'boss' ? `
         <div>
-          <div class="text-sm font-black text-slate-900">선공 선택</div>
-          <div class="text-xs font-semibold text-slate-500">누가 먼저 한자를 외칠까요?</div>
+          <div class="ios-sec-head">
+            <h3 class="ios-sec-title">상대 보스 선택</h3>
+            <span class="text-xs font-semibold text-slate-500">목표 급수 ${STATE.targetGrade}급</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            ${BATTLE_BOSSES.map((b, i) => `
+              <button onclick="setBattleBoss(${i})" class="p-3 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2 ${
+                BATTLE.bossIdx === i
+                  ? 'bg-gradient-to-br from-white/95 to-sky-50/90 border-[#007AFF]/50 shadow-[0_8px_22px_-10px_rgba(0,122,255,0.26)]'
+                  : 'bg-white/65 border-white/90 hover:bg-white/85'
+              }">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="w-9 h-9 rounded-xl bg-gradient-to-br ${b.accent} text-white font-black text-lg hanja-serif flex items-center justify-center shrink-0">${b.glyph}</span>
+                  <span class="text-[11px] font-extrabold text-[#9A5B06] tabular-nums">+${b.reward}</span>
+                </div>
+                <div>
+                  <div class="font-black text-slate-900 text-sm leading-tight">${b.name}</div>
+                  <div class="text-[11px] font-medium text-slate-500 mt-0.5 leading-tight">${b.title}</div>
+                  <div class="text-[11px] font-extrabold text-[#B93815] mt-1 tabular-nums">HP ${b.hp}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
         </div>
-        <div class="seg grid-cols-2 w-44">
-          <button onclick="setBattleFirstTurn('player')" class="seg-btn seg-sm ${BATTLE.firstTurn === 'player' ? 'on' : ''}">내가 먼저</button>
-          <button onclick="setBattleFirstTurn('ai')" class="seg-btn seg-sm ${BATTLE.firstTurn === 'ai' ? 'on' : ''}">AI 선공</button>
-        </div>
-      </div>
-      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#ECE9E1]">
-        <div>
-          <div class="text-sm font-black text-slate-900">연속 음성 자동 진행</div>
-          <div class="text-xs font-semibold text-slate-500">상대 반격이 끝나면 자동으로 마이크가 켜져요</div>
-        </div>
-        <button onclick="toggleBattleAutoListen()" class="px-3.5 py-1.5 rounded-full text-xs font-black transition-all ${
-          BATTLE.autoListen ? 'bg-[#15181E] text-white' : 'bg-[#EAE7DF] text-slate-600'
-        }">${BATTLE.autoListen ? 'ON · 자동' : 'OFF · 수동'}</button>
-      </div>
-      <div class="text-[11.5px] font-semibold text-slate-600 bg-[#F6F5F0] rounded-xl px-3 py-2 border border-[#ECE9E1]">
-        음성 명령어: <b>"힌트"</b>(추천 한자) · <b>"다시"</b>(다시 듣기) · <b>"잠깐"</b>(일시정지) · <b>"그만"</b>(종료)
-      </div>
-    </section>
+      ` : ''}
 
-    <button onclick="startBattleGame()" class="btn btn-seal w-full py-4 text-base font-black flex items-center justify-center gap-2">
-      ${icon('mic', 20)}<span>음성 한자 배틀 시작</span>
-    </button>
+      <!-- 대결 설정 -->
+      <div class="panel-sub p-4 space-y-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-slate-900">선공 선택</div>
+            <div class="text-xs text-slate-500">누가 먼저 한자를 외칠까요?</div>
+          </div>
+          <div class="seg grid-cols-2 w-44 shrink-0">
+            <button onclick="setBattleFirstTurn('player')" class="seg-btn seg-sm ${BATTLE.firstTurn === 'player' ? 'on text-[#007AFF]' : ''}">내가 먼저</button>
+            <button onclick="setBattleFirstTurn('ai')" class="seg-btn seg-sm ${BATTLE.firstTurn === 'ai' ? 'on text-[#007AFF]' : ''}">AI 선공</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t" style="border-color:var(--border-subtle)">
+          <div>
+            <div class="text-sm font-black text-slate-900">연속 음성 자동 진행</div>
+            <div class="text-xs text-slate-500">반격이 끝나면 자동으로 마이크 켜기</div>
+          </div>
+          <button onclick="toggleBattleAutoListen()" class="btn px-4 py-2 text-xs font-black rounded-full shrink-0 ${
+            BATTLE.autoListen ? 'btn-ios' : 'btn-ghost'
+          }">${BATTLE.autoListen ? 'ON · 자동' : 'OFF · 수동'}</button>
+        </div>
+
+        <div class="pt-3 border-t flex flex-wrap items-center gap-1.5" style="border-color:var(--border-subtle)">
+          <span class="text-[11px] font-bold text-slate-500 mr-1">음성 명령</span>
+          <span class="meta-chip">"힌트" 추천</span>
+          <span class="meta-chip">"다시" 재청취</span>
+          <span class="meta-chip">"잠깐" 일시정지</span>
+          <span class="meta-chip">"그만" 종료</span>
+        </div>
+      </div>
+
+      <button onclick="startBattleGame()" class="btn btn-ios w-full py-4 text-base font-black flex items-center justify-center gap-2 rounded-2xl">
+        ${icon('mic', 20)}<span>음성 한자 배틀 시작</span>
+      </button>
+    </section>
   `;
 }
 

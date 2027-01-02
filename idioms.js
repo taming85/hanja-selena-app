@@ -69,7 +69,69 @@ const IDIOM_DB = [
   { id: 'id-57', grade: 1, hanja: '一騎當千', reading: '일기당천', meaning: '한 사람이 천 명을 상대할 만큼 뛰어남', literal: '기병 하나가 천 명을 당함', blankIdx: 2 },
   { id: 'id-58', grade: 1, hanja: '鶴立鷄群', reading: '학립계군', meaning: '여럿 가운데 유독 뛰어나고 돋보임', literal: '닭 무리 속에 선 학', blankIdx: 0 },
   { id: 'id-59', grade: 1, hanja: '破鏡重圓', reading: '파경중원', meaning: '갈라졌던 인연이나 사이가 다시 둥글게 합쳐짐', literal: '깨진 거울이 다시 둥글어짐', blankIdx: 2 },
-  { id: 'id-60', grade: 1, hanja: '克己復禮', reading: '극기복례', meaning: '사사로운 욕심을 이기고 예의로 돌아감', literal: '자신을 이기고 예를 회복함', blankIdx: 0 }
+  { id: 'id-60', grade: 1, hanja: '克己復禮', reading: '극기복례', meaning: '사사로운 욕심을 이기고 예의로 돌아감', literal: '자신을 이기고 예를 회복함', blankIdx: 0 },
+
+  /* ===== 실생활 · 시험 빈출 심화 (61~120) ===== */
+  { id: 'id-61', grade: 4, hanja: '我田引水', reading: '아전인수', meaning: '자기에게만 이롭게 생각하고 행동함', literal: '내 논에 물 대기', blankIdx: 2 },
+  { id: 'id-62', grade: 4, hanja: '朝令暮改', reading: '조령모개', meaning: '지시나 방침을 자주 바꿔 믿기 어려움', literal: '아침 명령을 저녁에 고침', blankIdx: 2 },
+  { id: 'id-63', grade: 4, hanja: '內憂外患', reading: '내우외환', meaning: '안팎으로 닥친 걱정거리와 어려움', literal: '안의 근심과 밖의 환난', blankIdx: 2 },
+  { id: 'id-64', grade: 4, hanja: '先見之明', reading: '선견지명', meaning: '앞일을 미리 내다보는 밝은 지혜', literal: '먼저 보는 밝음', blankIdx: 1 },
+  { id: 'id-65', grade: 4, hanja: '他山之石', reading: '타산지석', meaning: '남의 실수나 단점도 내 배움의 본보기로 삼음', literal: '다른 산의 돌', blankIdx: 3 },
+  { id: 'id-66', grade: 4, hanja: '結者解之', reading: '결자해지', meaning: '일을 저지른 사람이 스스로 해결해야 함', literal: '묶은 자가 그것을 품', blankIdx: 2 },
+  { id: 'id-67', grade: 4, hanja: '見物生心', reading: '견물생심', meaning: '좋은 물건을 보면 갖고 싶은 마음이 생김', literal: '물건을 보고 마음이 생김', blankIdx: 2 },
+  { id: 'id-68', grade: 4, hanja: '牛耳讀經', reading: '우이독경', meaning: '아무리 가르쳐도 알아듣지 못함', literal: '소 귀에 경 읽기', blankIdx: 2 },
+  { id: 'id-69', grade: 4, hanja: '門前成市', reading: '문전성시', meaning: '찾아오는 사람이 많아 집 앞이 시장 같음', literal: '문 앞이 시장을 이룸', blankIdx: 3 },
+  { id: 'id-70', grade: 4, hanja: '東奔西走', reading: '동분서주', meaning: '이리저리 매우 바쁘게 뛰어다님', literal: '동으로 달리고 서로 달림', blankIdx: 1 },
+  { id: 'id-71', grade: 3, hanja: '切磋琢磨', reading: '절차탁마', meaning: '학문이나 인격을 부지런히 갈고 닦음', literal: '자르고 쓸고 쪼고 갈음', blankIdx: 2 },
+  { id: 'id-72', grade: 3, hanja: '知行合一', reading: '지행합일', meaning: '아는 것과 실천하는 것이 하나여야 함', literal: '앎과 행함이 하나로 합침', blankIdx: 1 },
+  { id: 'id-73', grade: 3, hanja: '錦上添花', reading: '금상첨화', meaning: '좋은 일 위에 더 좋은 일이 더해짐', literal: '비단 위에 꽃을 더함', blankIdx: 2 },
+  { id: 'id-74', grade: 3, hanja: '雪中送炭', reading: '설중송탄', meaning: '어려울 때 꼭 필요한 도움을 줌', literal: '눈 속에 숯을 보냄', blankIdx: 2 },
+  { id: 'id-75', grade: 3, hanja: '桑田碧海', reading: '상전벽해', meaning: '세상이 몰라볼 정도로 크게 변함', literal: '뽕밭이 푸른 바다가 됨', blankIdx: 2 },
+  { id: 'id-76', grade: 3, hanja: '百尺竿頭', reading: '백척간두', meaning: '매우 위태롭고 극한에 다다른 상황', literal: '백 자 높이 장대 끝', blankIdx: 2 },
+  { id: 'id-77', grade: 3, hanja: '事半功倍', reading: '사반공배', meaning: '노력은 절반으로 효과는 두 배를 얻음', literal: '일은 반인데 공은 두 배', blankIdx: 3 },
+  { id: 'id-78', grade: 3, hanja: '金科玉條', reading: '금과옥조', meaning: '꼭 지켜야 할 소중한 규칙이나 기준', literal: '금 같은 법과 옥 같은 조항', blankIdx: 2 },
+  { id: 'id-79', grade: 3, hanja: '溫柔敦厚', reading: '온유돈후', meaning: '성품이 온화하고 부드러우며 인정이 두터움', literal: '따뜻하고 부드러우며 두터움', blankIdx: 2 },
+  { id: 'id-80', grade: 3, hanja: '換骨奪胎', reading: '환골탈태', meaning: '모습이나 실력이 몰라보게 발전하고 바뀜', literal: '뼈를 바꾸고 태를 빼앗음', blankIdx: 2 },
+  { id: 'id-81', grade: 3, hanja: '背水之陣', reading: '배수지진', meaning: '물러설 곳 없이 결사적으로 임하는 태도', literal: '물을 등지고 친 진영', blankIdx: 1 },
+  { id: 'id-82', grade: 3, hanja: '一網打盡', reading: '일망타진', meaning: '한꺼번에 모조리 잡아들이거나 해결함', literal: '한 그물로 다 잡음', blankIdx: 2 },
+  { id: 'id-83', grade: 3, hanja: '臨機應變', reading: '임기응변', meaning: '상황에 맞춰 재치 있게 대처함', literal: '기회에 임해 변통에 응함', blankIdx: 2 },
+  { id: 'id-84', grade: 3, hanja: '實事求是', reading: '실사구시', meaning: '사실에 근거해 올바른 진리를 탐구함', literal: '실제 일에서 옳음을 구함', blankIdx: 3 },
+  { id: 'id-85', grade: 3, hanja: '自繩自縛', reading: '자승자박', meaning: '자기가 한 말이나 행동에 스스로 얽매임', literal: '제 줄로 자기를 묶음', blankIdx: 3 },
+  { id: 'id-86', grade: 3, hanja: '轉禍爲福', reading: '전화위복', meaning: '불행한 일이 바뀌어 오히려 복이 됨', literal: '화가 바뀌어 복이 됨', blankIdx: 1 },
+  { id: 'id-87', grade: 3, hanja: '九牛一毛', reading: '구우일모', meaning: '많은 것 가운데 아주 작은 일부분', literal: '아홉 마리 소의 털 한 올', blankIdx: 2 },
+  { id: 'id-88', grade: 3, hanja: '魚頭肉尾', reading: '어두육미', meaning: '물고기는 머리, 고기는 꼬리 쪽이 맛있음', literal: '물고기 머리와 고기 꼬리', blankIdx: 2 },
+  { id: 'id-89', grade: 3, hanja: '孤立無援', reading: '고립무원', meaning: '홀로 떨어져 도와줄 사람이 아무도 없음', literal: '외롭게 서서 도움이 없음', blankIdx: 3 },
+  { id: 'id-90', grade: 3, hanja: '群鷄一鶴', reading: '군계일학', meaning: '평범한 무리 속에 유독 뛰어난 한 사람', literal: '닭 무리 속 한 마리 학', blankIdx: 3 },
+  { id: 'id-91', grade: 2, hanja: '見危致命', reading: '견위치명', meaning: '나라가 위태로울 때 목숨을 바쳐 책임을 다함', literal: '위태로움을 보고 목숨을 바침', blankIdx: 2 },
+  { id: 'id-92', grade: 2, hanja: '明鏡止水', reading: '명경지수', meaning: '맑은 거울과 잔잔한 물처럼 깨끗한 마음', literal: '밝은 거울과 고요한 물', blankIdx: 2 },
+  { id: 'id-93', grade: 2, hanja: '拔本塞源', reading: '발본색원', meaning: '문제의 근본 원인을 완전히 뽑아 없앰', literal: '뿌리를 뽑고 근원을 막음', blankIdx: 2 },
+  { id: 'id-94', grade: 2, hanja: '刮目相對', reading: '괄목상대', meaning: '상대가 놀랄 만큼 성장해 다시 보게 됨', literal: '눈을 비비고 서로 마주 봄', blankIdx: 0 },
+  { id: 'id-95', grade: 2, hanja: '管鮑之交', reading: '관포지교', meaning: '이해관계를 떠난 매우 깊은 우정', literal: '관중과 포숙아의 사귐', blankIdx: 1 },
+  { id: 'id-96', grade: 2, hanja: '水滴石穿', reading: '수적석천', meaning: '작은 노력도 꾸준히 하면 큰 일을 이룸', literal: '떨어지는 물방울이 돌을 뚫음', blankIdx: 3 },
+  { id: 'id-97', grade: 2, hanja: '脣亡齒寒', reading: '순망치한', meaning: '가까운 사이가 무너지면 자신도 위태로움', literal: '입술이 없으면 이가 시림', blankIdx: 2 },
+  { id: 'id-98', grade: 2, hanja: '走馬加鞭', reading: '주마가편', meaning: '잘하는 사람에게 더 힘내라고 격려함', literal: '달리는 말에 채찍질함', blankIdx: 3 },
+  { id: 'id-99', grade: 2, hanja: '牽强附會', reading: '견강부회', meaning: '말이 안 되는 주장을 억지로 끌어다 붙임', literal: '억지로 끌어와 갖다 붙임', blankIdx: 2 },
+  { id: 'id-100', grade: 2, hanja: '隔世之感', reading: '격세지감', meaning: '짧은 사이에 다른 세상처럼 크게 바뀐 느낌', literal: '세상이 막힌 듯한 느낌', blankIdx: 1 },
+  { id: 'id-101', grade: 2, hanja: '同床異夢', reading: '동상이몽', meaning: '함께 행동하지만 속생각은 서로 다름', literal: '같은 침상에서 다른 꿈', blankIdx: 2 },
+  { id: 'id-102', grade: 2, hanja: '麥秀之嘆', reading: '맥수지탄', meaning: '나라가 망한 뒤 옛 터를 보며 한탄함', literal: '보리가 무성함을 보며 탄식함', blankIdx: 3 },
+  { id: 'id-103', grade: 2, hanja: '風前燈火', reading: '풍전등화', meaning: '바람 앞의 등불처럼 매우 위태로운 형편', literal: '바람 앞의 등불', blankIdx: 2 },
+  { id: 'id-104', grade: 2, hanja: '舌戰群儒', reading: '설전군유', meaning: '여럿을 상대로 뛰어난 말솜씨로 논쟁을 이김', literal: '뭇 선비와 말로 싸움', blankIdx: 0 },
+  { id: 'id-105', grade: 2, hanja: '首丘初心', reading: '수구초심', meaning: '근본과 고향을 잊지 않는 마음', literal: '여우가 언덕을 향하는 첫 마음', blankIdx: 2 },
+  { id: 'id-106', grade: 1, hanja: '溫故知新', reading: '온고지신', meaning: '옛 지식을 익혀 새로운 것을 깨달음', literal: '옛것을 익히고 새것을 앎', blankIdx: 2 },
+  { id: 'id-107', grade: 1, hanja: '正心誠意', reading: '정심성의', meaning: '마음을 바르게 하고 뜻을 정성스럽게 함', literal: '바른 마음과 정성된 뜻', blankIdx: 2 },
+  { id: 'id-108', grade: 1, hanja: '格物致知', reading: '격물치지', meaning: '사물의 이치를 깊이 탐구해 앎에 이름', literal: '사물을 궁구해 앎에 이름', blankIdx: 2 },
+  { id: 'id-109', grade: 1, hanja: '浩然之氣', reading: '호연지기', meaning: '거리낌 없이 크고 당당한 정신적 기개', literal: '넓고 큰 기운', blankIdx: 0 },
+  { id: 'id-110', grade: 1, hanja: '君子和而不同', reading: '군자화이부동', meaning: '군자는 화합하되 무조건 따라 하지 않음', literal: '조화로우나 같지 않음', blankIdx: 2 },
+  { id: 'id-111', grade: 1, hanja: '愚公移山', reading: '우공이산', meaning: '어리석어 보여도 꾸준히 노력하면 큰 일을 해냄', literal: '우공이 산을 옮김', blankIdx: 2 },
+  { id: 'id-112', grade: 1, hanja: '曲突徙薪', reading: '곡돌사신', meaning: '화근이 생기기 전에 미리 대책을 세움', literal: '굴뚝을 굽히고 섶을 옮김', blankIdx: 2 },
+  { id: 'id-113', grade: 1, hanja: '難攻不落', reading: '난공불락', meaning: '공격하기 어려워 좀처럼 무너지지 않음', literal: '치기 어려워 떨어지지 않음', blankIdx: 3 },
+  { id: 'id-114', grade: 1, hanja: '明哲保身', reading: '명철보신', meaning: '사리를 밝게 판단해 몸을 안전하게 지킴', literal: '밝고 지혜롭게 몸을 보전함', blankIdx: 1 },
+  { id: 'id-115', grade: 1, hanja: '大義滅親', reading: '대의멸친', meaning: '큰 의리를 위해 사사로운 정을 끊음', literal: '큰 의리로 친함을 버림', blankIdx: 1 },
+  { id: 'id-116', grade: 1, hanja: '一以貫之', reading: '일이관지', meaning: '하나의 원리로 모든 일을 끝까지 꿰뚫음', literal: '하나로 그것을 꿰뚫음', blankIdx: 2 },
+  { id: 'id-117', grade: 1, hanja: '厚德載物', reading: '후덕재물', meaning: '두터운 덕으로 만물을 포용하고 감쌈', literal: '두터운 덕이 만물을 실음', blankIdx: 2 },
+  { id: 'id-118', grade: 1, hanja: '自强不息', reading: '자강불식', meaning: '스스로 굳세어 쉬지 않고 정진함', literal: '스스로 힘쓰며 쉬지 않음', blankIdx: 1 },
+  { id: 'id-119', grade: 1, hanja: '無爲而化', reading: '무위이화', meaning: '억지로 하지 않아도 덕으로 저절로 교화됨', literal: '함이 없이 스스로 변화함', blankIdx: 3 },
+  { id: 'id-120', grade: 1, hanja: '修身齊家', reading: '수신제가', meaning: '자신을 닦은 뒤에 집안을 바로잡음', literal: '몸을 닦고 집안을 가지런히 함', blankIdx: 2 }
 ];
 
 /* ---------- Idiom Screen State & Renderers ---------- */
@@ -179,7 +241,7 @@ function answerIdiomQuiz(optId) {
     SFX.wrong();
     saveState();
   }
-  startQuizNextLock(q, 'idiomNextBtn', '다음 문제');
+  startQuizNextLock(q, 'idiomNextBtn', '다음 문제', isRight ? 0 : 5);
   renderApp();
 }
 
@@ -201,23 +263,39 @@ function renderIdiomsScreen() {
 
   let bodyHTML = '';
   if (IDIOM_VIEW.tab === 'learn') {
+    const chars = item.hanja.split('');
+    const charCards = chars.map(ch => {
+      const he = (typeof getCharHunEum === 'function') ? getCharHunEum(ch) : '';
+      return `
+        <div class="rounded-xl p-2.5 bg-white/75 border border-white/95 shadow-sm flex flex-col items-center justify-center text-center">
+          <div class="text-2xl sm:text-3xl hanja-serif font-black text-slate-900 leading-tight">${ch}</div>
+          <div class="text-[11px] font-bold mt-1 ${he ? 'text-[#B93815]' : 'text-slate-400'}">${he || '훈음'}</div>
+        </div>
+      `;
+    }).join('');
     bodyHTML = `
-      <div class="panel p-5 sm:p-6 space-y-5 text-center">
+      <div class="panel p-5 sm:p-6 space-y-4 text-center">
         <div class="flex items-center justify-between">
           <span class="meta-chip chip-seal">${item.grade}급 필수</span>
           <span class="text-xs font-bold tabular-nums" style="color:var(--ink-3)">${IDIOM_VIEW.idx + 1} / ${list.length}</span>
         </div>
-        <div class="py-7 px-4 rounded-2xl bg-[#FBFAF6] border border-[#DDD8CD]">
-          <div class="text-4xl sm:text-5xl hanja-serif font-black tracking-widest text-[#15181E]">${item.hanja}</div>
+        <div class="py-6 px-4 rounded-2xl panel-sub">
+          <div class="text-4xl sm:text-5xl hanja-serif font-black tracking-widest text-slate-900">${item.hanja}</div>
           <div class="text-xl font-extrabold text-[#B93815] mt-3">${item.reading}</div>
         </div>
-        <div class="space-y-2 text-left p-4 rounded-xl border" style="background:var(--surface-sub);border-color:var(--border)">
+
+        <!-- 글자별 훈음 풀이 -->
+        <div class="grid gap-2" style="grid-template-columns: repeat(${Math.min(chars.length, 6)}, minmax(0, 1fr));">
+          ${charCards}
+        </div>
+
+        <div class="space-y-2 text-left p-4 rounded-xl border" style="background:var(--surface-sub);border-color:var(--border-subtle)">
           <div class="text-sm font-extrabold" style="color:var(--ink)">속뜻: ${item.meaning}</div>
           <div class="text-xs font-medium" style="color:var(--ink-2)">겉뜻: ${item.literal}</div>
         </div>
         <div class="grid grid-cols-3 gap-2 pt-2">
           <button onclick="moveIdiom(-1)" class="btn btn-ghost py-3 text-xs">이전</button>
-          <button onclick="speakText('${item.reading}. ${item.meaning}', 'ko-KR', 0.95)" class="btn btn-primary py-3 text-xs">${icon('volume', 15)}<span>듣기</span></button>
+          <button onclick="speakText('${item.reading}. ${item.meaning}', 'ko-KR', 0.95)" class="btn btn-ios py-3 text-xs">${icon('volume', 15)}<span>듣기</span></button>
           <button onclick="moveIdiom(1)" class="btn btn-ghost py-3 text-xs">다음</button>
         </div>
       </div>
@@ -233,28 +311,39 @@ function renderIdiomsScreen() {
           <span class="meta-chip">${q.item.grade}급</span>
         </div>
         <p class="text-sm sm:text-base font-extrabold" style="color:var(--ink)">${q.prompt}</p>
-        <div class="py-6 px-4 rounded-2xl bg-[#FBFAF6] border border-[#DDD8CD]">
-          <div class="text-4xl sm:text-5xl hanja-serif font-black tracking-widest text-[#15181E]">${q.display}</div>
+        <div class="py-6 px-4 rounded-2xl panel-sub">
+          <div class="text-4xl sm:text-5xl hanja-serif font-black tracking-widest text-slate-900">${q.display}</div>
         </div>
         <div class="grid ${q.mode === 'blank' ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5">
-          ${q.options.map(o => {
+          ${q.options.map((o, idx) => {
             let cls = 'opt-btn';
             if (q.answered) {
               if (o.id === q.answerId) cls += ' is-right';
               else if (o.id === q.answered) cls += ' is-wrong';
               else cls += ' is-dim';
             }
-            return `<button onclick="answerIdiomQuiz('${o.id}')" ${q.answered ? 'disabled' : ''} class="${cls} ${o.big ? 'text-4xl hanja-serif' : 'text-sm text-left px-4'}">${o.label}</button>`;
+            const numBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-black shrink-0 ${
+              q.answered && o.id === q.answerId ? 'bg-white/25 text-white' :
+              q.answered && o.id === q.answered ? 'bg-white/25 text-white' :
+              'bg-slate-900/10 text-slate-700'
+            }">${idx + 1}</span>`;
+            if (o.big) {
+              return `<button onclick="answerIdiomQuiz('${o.id}')" ${q.answered ? 'disabled' : ''} class="${cls} relative py-4 text-4xl hanja-serif"><span class="absolute top-2.5 left-2.5">${numBadge}</span>${o.label}</button>`;
+            }
+            return `<button onclick="answerIdiomQuiz('${o.id}')" ${q.answered ? 'disabled' : ''} class="${cls} flex-row items-center justify-start gap-3 text-sm text-left px-4 py-3.5 min-h-[54px]">${numBadge}<span class="leading-snug">${o.label}</span></button>`;
           }).join('')}
         </div>
         ${q.answered ? `
-          <div class="text-left p-4 rounded-xl border space-y-1.5" style="background:var(--surface-sub);border-color:var(--border)">
-            <div class="text-sm font-black" style="color:${isRight ? 'var(--p-celadon-600)' : 'var(--p-seal-600)'}">${isRight ? '정답입니다.' : '오답입니다. 아래 풀이를 확인하세요.'}</div>
+          <div class="text-left p-4 rounded-xl border space-y-1.5" style="background:var(--surface-sub);border-color:var(--border-subtle)">
+            <div class="text-sm font-black" style="color:${isRight ? 'var(--ios-blue)' : 'var(--p-seal-600)'}">${isRight ? '정답입니다.' : '오답입니다. 아래 풀이를 확인하세요.'}</div>
             <div class="text-sm font-extrabold" style="color:var(--ink)"><span class="hanja-serif">${q.item.hanja}</span> (${q.item.reading})</div>
             <div class="text-xs font-medium" style="color:var(--ink-2)">속뜻: ${q.item.meaning} · 겉뜻: ${q.item.literal}</div>
           </div>
-          <button id="idiomNextBtn" onclick="nextIdiomQuiz()" ${locked ? 'disabled' : ''} class="btn ${locked ? 'btn-ghost' : 'btn-primary'} w-full sm:w-auto px-8 py-3 text-sm">
-            ${locked ? `해설을 읽어보세요 (${q.lockLeft}초)` : '다음 문제'}
+          <div id="idiomNextBtn-wait" class="${locked ? '' : 'hidden'} text-xs font-extrabold text-[#B93815] py-2">
+            해설을 끝까지 읽어보세요 · ${q.lockLeft}초 후 다음 문제 버튼 표시
+          </div>
+          <button id="idiomNextBtn" onclick="nextIdiomQuiz()" class="btn btn-ios w-full sm:w-auto px-8 py-3 text-sm ${locked ? 'hidden' : ''}">
+            다음 문제
           </button>
         ` : ''}
       </div>
@@ -268,13 +357,8 @@ function renderIdiomsScreen() {
       <span></span>
     </div>
 
-    <div class="seg grid-cols-2">
-      <button onclick="switchIdiomTab('learn')" class="seg-btn ${IDIOM_VIEW.tab === 'learn' ? 'on' : ''}">사자성어 학습</button>
-      <button onclick="switchIdiomTab('quiz')" class="seg-btn ${IDIOM_VIEW.tab === 'quiz' ? 'on' : ''}">빈칸 · 속뜻 퀴즈</button>
-    </div>
-
     <div class="flex flex-wrap gap-1.5">
-      ${grades.map(gr => `<button onclick="setIdiomFilter(${gr.v})" class="px-3 py-1.5 rounded-full text-xs font-bold border ${IDIOM_VIEW.gradeFilter === gr.v ? 'bg-[#15181E] text-white border-[#15181E]' : 'bg-white text-slate-700 border-[#DDD8CD]'}">${gr.label}</button>`).join('')}
+      ${grades.map(gr => `<button onclick="setIdiomFilter(${gr.v})" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${IDIOM_VIEW.gradeFilter === gr.v ? 'bg-[#007AFF] text-white border-[#007AFF] shadow-sm' : 'bg-white/70 text-slate-700 border-white/90 hover:bg-white/90'}">${gr.label}</button>`).join('')}
     </div>
 
     ${bodyHTML}

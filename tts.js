@@ -638,16 +638,16 @@ function renderCloudTtsSettingsPanel() {
       <input type="${ttsShowKeyPlain ? 'text' : 'password'}" id="hyInput_${field}" value="${esc(val)}"
         autocomplete="off" spellcheck="false" placeholder="${placeholder}"
         oninput="updateTtsApiKey('${field}', this.value, false)"
-        class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:border-indigo-500" />
+        class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300/80 bg-white/85 text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#007AFF]" />
       <button type="button" onclick="ttsShowKeyPlain=!ttsShowKeyPlain; SFX.pop(); renderApp();"
-        class="px-2.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-extrabold shrink-0">${ttsShowKeyPlain ? '숨김' : '보기'}</button>
+        class="btn btn-ghost px-3 py-2.5 text-xs font-bold shrink-0">${ttsShowKeyPlain ? '숨김' : '보기'}</button>
       <button type="button" onclick="updateTtsApiKey('${field}', document.getElementById('hyInput_${field}').value, true)"
-        class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-black shrink-0">저장</button>
+        class="btn btn-ios px-3.5 py-2.5 text-xs font-black shrink-0">저장</button>
     </div>
-    <div class="mt-1.5 px-3 py-1.5 rounded-xl text-[11.5px] font-extrabold ${val ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-amber-50 border border-amber-200 text-amber-900'}">
+    <div class="px-3 py-2 rounded-xl text-xs font-bold ${val ? 'bg-emerald-500/10 border border-emerald-500/25 text-emerald-800' : 'bg-slate-900/5 border border-slate-200/80 text-slate-600'}">
       ${val
-        ? `🔒 금고 안전 저장됨 (${maskTtsKey(val)})${TTS_CFG.importedFromHatchuping ? ' · 하츄핑 앱 키 자동 연동!' : ' · 업데이트 후에도 유지'}`
-        : 'API 키를 입력하면 앱 업데이트나 기록 초기화 후에도 유지됩니다.'}
+        ? `키 저장됨 (${maskTtsKey(val)})${TTS_CFG.importedFromHatchuping ? ' · 하츄핑 키 연동' : ''}`
+        : 'API 키를 입력하면 업데이트 후에도 유지됩니다.'}
     </div>
   `;
 
@@ -715,57 +715,47 @@ function renderCloudTtsSettingsPanel() {
   }
 
   return `
-    <div class="p-4 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="panel p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <div class="text-sm font-black text-indigo-950">AI 자연스러운 목소리 (TTS · 하츄핑 동일 엔진)</div>
-          <div class="text-[11.5px] font-semibold text-indigo-800/80">한자 배틀 · 한자 학습 · 셀레나 영어 모두 적용</div>
+          <h3 class="text-base font-black text-slate-900">목소리 (TTS) 설정</h3>
+          <p class="text-xs text-slate-500 mt-0.5">한자 · 배틀 · 영어 발음 엔진 공통 적용</p>
         </div>
-        <span id="hyTtsCacheBadge" class="px-2.5 py-1 rounded-full bg-white border border-indigo-200 text-[11px] font-extrabold text-indigo-800">
-          영구 캐시 ${HanyoungTtsStore.getCount()}개 (재호출 0회)
-        </span>
+        <span id="hyTtsCacheBadge" class="meta-chip tabular-nums shrink-0">캐시 ${HanyoungTtsStore.getCount()}개</span>
       </div>
 
       ${hasHpKey ? `
         <button type="button" onclick="syncFromHatchupingVault()"
-          class="w-full py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-black hover:bg-emerald-700 transition-all">
-          🔗 하츄핑 앱에 저장된 클라우드 음성 키 바로 불러오기
+          class="btn btn-celadon w-full py-2.5 text-xs font-black">
+          하츄핑 앱 음성 키 바로 불러오기
         </button>
       ` : ''}
 
-      <div class="grid grid-cols-3 gap-1.5">
+      <div class="seg grid-cols-3">
         ${[
-          { id: 'gcloud', label: '구글 HD (추천)' },
-          { id: 'azure',  label: 'Azure (0원안전)' },
+          { id: 'gcloud', label: '구글 HD' },
+          { id: 'azure',  label: 'Azure' },
           { id: 'smart',  label: '스마트 무료' }
         ].map(p => `
           <button type="button" onclick="setTtsProvider('${p.id}')"
-            class="py-2 px-2 rounded-xl border text-xs font-black transition-all ${
-              prov === p.id ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200'
-            }">${p.label}</button>
+            class="seg-btn seg-sm ${prov === p.id ? 'on text-[#007AFF]' : ''}">${p.label}</button>
         `).join('')}
       </div>
 
-      <div class="space-y-2.5">${detailHTML}</div>
+      <div class="panel-sub p-4">${detailHTML}</div>
 
-      <div class="space-y-1">
-        <label class="block text-xs font-extrabold text-slate-700">한국어(한자·배틀) 말하기 속도 (${(TTS_CFG.koSpeechRate || 1.0).toFixed(2)}x)</label>
-        <input type="range" min="0.8" max="1.2" step="0.05" value="${TTS_CFG.koSpeechRate || 1.0}"
-          oninput="TTS_CFG.koSpeechRate=Number(this.value); saveTtsVault(); renderApp();" class="w-full accent-indigo-600" />
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="testCloudTts('ko-KR')" class="btn btn-ios py-2.5 text-xs font-black">한국어 테스트</button>
+        <button type="button" onclick="testCloudTts('en-US')" class="btn btn-primary py-2.5 text-xs font-black">영어 테스트</button>
+        <button type="button" onclick="clearCloudTtsCache()" class="btn btn-ghost py-2.5 text-xs font-bold col-span-2 sm:col-span-1">캐시 비우기</button>
       </div>
 
-      <div class="flex flex-wrap gap-2">
-        <button type="button" onclick="testCloudTts('ko-KR')" class="jelly jelly-blue px-3.5 py-2 text-xs font-black">한국어(배틀) 테스트</button>
-        <button type="button" onclick="testCloudTts('en-US')" class="jelly jelly-emerald px-3.5 py-2 text-xs font-black">영어(셀레나) 테스트</button>
-        <button type="button" onclick="clearCloudTtsCache()" class="jelly jelly-white px-3 py-2 text-xs font-extrabold">캐시 비우기</button>
-      </div>
-
-      <div id="hyTtsStatusBox" class="text-xs font-bold leading-relaxed ${
-        ttsStatusType === 'err' ? 'text-rose-700' : ttsStatusType === 'ok' ? 'text-emerald-700' : 'text-indigo-900/80'
+      <div id="hyTtsStatusBox" class="px-3 py-2 rounded-xl bg-white/60 border border-white/85 text-xs font-semibold leading-relaxed ${
+        ttsStatusType === 'err' ? 'text-rose-700' : ttsStatusType === 'ok' ? 'text-emerald-700' : 'text-slate-600'
       }">
         ${ttsStatusText || (prov === 'smart'
-          ? '구글 클라우드 HD(월 100만자 무료) 또는 Azure(월 50만자 무료) 키를 넣으면 훨씬 자연스러운 목소리로 말해요.'
-          : '위 테스트 버튼을 눌러 클라우드 음성이 잘 나오는지 확인해 보세요! 한 번 재생된 문장은 기기에 영구 캐시됩니다.')}
+          ? '현재 스마트 무료 음성을 사용 중입니다.'
+          : '위 테스트 버튼으로 음성을 확인해 보세요. 한 번 재생된 문장은 기기에 저장됩니다.')}
       </div>
     </div>
   `;
