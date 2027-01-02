@@ -458,8 +458,10 @@
     SFX.enabled = STATE.soundOn;
 
     function saveState() {
+      STATE.updatedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch {}
       updateHeaderStats();
+      if (window.FAMILY_SYNC) window.FAMILY_SYNC.schedulePush();
     }
 
     function addStars(amount, reason = '') {
@@ -743,7 +745,9 @@
       const prev = STATE.lastHanja;
       if (prev && prev.grade === next.grade && prev.scope === next.scope && prev.tab === next.tab && prev.id === next.id && prev.idx === next.idx) return;
       STATE.lastHanja = next;
+      STATE.updatedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch {}
+      if (window.FAMILY_SYNC) window.FAMILY_SYNC.schedulePush();
     }
 
     function recordLastSelena(item) {
@@ -757,7 +761,9 @@
       const prev = STATE.lastSelena;
       if (prev && prev.level === next.level && prev.tab === next.tab && prev.quizMode === next.quizMode && prev.id === next.id && prev.idx === next.idx) return;
       STATE.lastSelena = next;
+      STATE.updatedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch {}
+      if (window.FAMILY_SYNC) window.FAMILY_SYNC.schedulePush();
     }
 
     function resolveResumeHanjaIdx(list, saved) {
@@ -926,6 +932,7 @@
         favs.push(id);
       }
       try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favs)); } catch {}
+      if (window.FAMILY_SYNC) window.FAMILY_SYNC.schedulePush();
       renderApp();
     }
     function getMenuCatalog(g, enLv, idiomCount) {
@@ -4600,6 +4607,9 @@
           <!-- 3. 목소리 (TTS) 설정 -->
           ${typeof renderCloudTtsSettingsPanel === 'function' ? renderCloudTtsSettingsPanel() : ''}
 
+          <!-- 3.5. 가족 기기 실시간 동기화 (하츄핑 Firebase DB 재사용) -->
+          ${window.FAMILY_SYNC ? window.FAMILY_SYNC.renderPanel() : ''}
+
           <!-- 4. 보안 · 앱 관리 -->
           <div class="panel p-5 space-y-4">
             <div>
@@ -4830,7 +4840,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '2.9.3';
+    const APP_VERSION = '2.9.4';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -5147,9 +5157,11 @@
   </script>
   <script src="./tts.js?v=2.5.4"></script>
   <script src="./battle.js?v=2.5.2"></script>
+  <script src="./cloud-sync.js?v=2.9.4"></script>
   <script>
     // Boot App
     checkUrlShareImport();
+    if (window.FAMILY_SYNC) window.FAMILY_SYNC.init();
     if (typeof ensureGradeLoaded === 'function') {
       ensureGradeLoaded(STATE.targetGrade, () => {
         if (VIEW.screen === 'home' || VIEW.screen === 'hanjaHub' || VIEW.screen === 'grades') renderApp();
