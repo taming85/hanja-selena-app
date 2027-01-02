@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./tokens.css?v=2.7.0" />
+  <link rel="stylesheet" href="./tokens.css?v=2.9.2" />
   <style>
     /* Minimal legacy class bridges — unified with iOS Contrast Glass tokens in ./tokens.css */
     .jelly { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:14px; font-weight:800; border:1px solid transparent; transition:background-color 140ms, border-color 140ms, color 140ms, transform 100ms, box-shadow 140ms; cursor:pointer; }
@@ -157,7 +157,7 @@
   <script src="./hanja-advanced.js?v=2.5.0"></script>
   <script src="./selena-data.js?v=2.7.0"></script>
   <script src="./idioms.js?v=2.7.1"></script>
-  <script src="./character-3d.js?v=2.9.0"></script>
+  <script src="./character-3d.js?v=2.9.2"></script>
   <script src="./srs-engine.js?v=2.5.0"></script>
   <script src="./stroke-writer.js?v=2.5.0"></script>
   <script>
@@ -410,6 +410,7 @@
     function loadState() {
       const defaults = {
         stars: 35,
+        starsSpent: 0,
         streak: 3,
         soundOn: true,
         targetGrade: 5, // 초4 5급 준비 기본값
@@ -428,6 +429,8 @@
         customSelena: DEFAULT_CUSTOM_SELENA,
         unlockedItems: ['hat_explorer'],
         equipped: { hat: 'hat_explorer', glasses: null, cape: null },
+        ownedCharCosmetics: [],
+        charCosmetics: { pet: null, wings: null, aura: null, vfx: null, bg: null },
         weeklyLog: [4, 7, 5, 8, 6, 9, 3],
         passedGrades: [8, 7, 6],
         battleBestRelay: 0,
@@ -437,7 +440,13 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaults;
-        return { ...defaults, ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaults,
+          ...parsed,
+          ownedCharCosmetics: Array.isArray(parsed.ownedCharCosmetics) ? parsed.ownedCharCosmetics : [],
+          charCosmetics: { ...defaults.charCosmetics, ...(parsed.charCosmetics || {}) }
+        };
       } catch {
         return defaults;
       }
@@ -636,12 +645,25 @@
       if (themeMeta) themeMeta.setAttribute('content', '#E8EFF8');
       updateHeaderStats();
       updateNavHighlight();
-      if (VIEW.screen !== 'vault' && window.CHAR3D) window.CHAR3D.dispose();
+      if (window.CHAR3D) window.CHAR3D.dispose();
       const main = document.getElementById('appMain');
       main.classList.remove('anim-screen');
       void main.offsetWidth;
       main.classList.add('anim-screen');
-      if (VIEW.screen === 'home') main.innerHTML = renderHomeScreen();
+      if (VIEW.screen === 'home') {
+        VIEW.charPreviewCosmetics = null;
+        main.innerHTML = renderHomeScreen();
+        if (!VIEW.editFavorites && window.CHAR3D) {
+          const prog = window.CHAR3D.computeProgress(STATE);
+          const showLv = STATE.charEquippedLevel || prog.level;
+          setTimeout(() => window.CHAR3D.mount('homeChar3dMount', showLv, {
+            silent: true,
+            tapSkill: true,
+            homeStage: true,
+            cosmetics: STATE.charCosmetics || {}
+          }), 30);
+        }
+      }
       else if (VIEW.screen === 'hanjaHub') main.innerHTML = renderHanjaHubScreen();
       else if (VIEW.screen === 'englishHub') main.innerHTML = renderEnglishHubScreen();
       else if (VIEW.screen === 'vault') {
@@ -649,9 +671,9 @@
         if (VIEW.vaultTab === 'char3d' && window.CHAR3D) {
           const prog = window.CHAR3D.computeProgress(STATE);
           const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
-          setTimeout(() => window.CHAR3D.mount('char3dMount', showLv), 30);
-        } else if (window.CHAR3D) {
-          window.CHAR3D.dispose();
+          setTimeout(() => window.CHAR3D.mount('char3dMount', showLv, {
+            cosmetics: getActiveChar3DCosmetics()
+          }), 30);
         }
       }
       else if (VIEW.screen === 'battle') main.innerHTML = renderBattleScreen();
@@ -759,13 +781,27 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    const FAVORITES_KEY = 'hanja_selena_favorites_v1';
-    const DEFAULT_FAVORITES = ['h_learn', 'h_quiz', 'idiom_learn', 'battle_relay', 'en_look', 'vault_review'];
+    const FAVORITES_KEY = 'hanja_selena_favorites_v2';
+    const FAVORITES_LEGACY_KEY = 'hanja_selena_favorites_v1';
+    const DEFAULT_FAVORITES = ['h_learn', 'h_quiz', 'idiom_learn', 'battle_relay', 'en_look', 'en_speak', 'en_quiz', 'en_listen'];
     function getFavorites() {
       try {
         const raw = localStorage.getItem(FAVORITES_KEY);
         const arr = raw ? JSON.parse(raw) : null;
-        return Array.isArray(arr) && arr.length ? arr : [...DEFAULT_FAVORITES];
+        if (Array.isArray(arr) && arr.length) return arr;
+        const legacyRaw = localStorage.getItem(FAVORITES_LEGACY_KEY);
+        const legacyArr = legacyRaw ? JSON.parse(legacyRaw) : null;
+        if (Array.isArray(legacyArr) && legacyArr.length) {
+          const migrated = [...legacyArr];
+          const engIds = ['en_look', 'en_speak', 'en_quiz', 'en_listen', 'en_blank', 'en_levels'];
+          if (migrated.filter(x => engIds.includes(x)).length < 2) {
+            ['en_look', 'en_speak', 'en_quiz', 'en_listen'].forEach(id => {
+              if (!migrated.includes(id)) migrated.push(id);
+            });
+          }
+          return migrated;
+        }
+        return [...DEFAULT_FAVORITES];
       } catch {
         return [...DEFAULT_FAVORITES];
       }
@@ -784,16 +820,20 @@
     }
     function getMenuCatalog(g, enLv, idiomCount) {
       return [
-        { id: 'h_learn', onclick: `openHanja('learn', ${g})`, title: '학습 · 쓰기', sub: '훈음 · 획순 필사', icon: icon('pen', 19, 2), cat: '한자', group: 'hanja' },
-        { id: 'h_quiz', onclick: `openHanjaQuizSub('char', ${g})`, title: '한자 QUIZ', sub: '낱자 · 고사성어 퀴즈', icon: icon('zap', 19, 2), cat: '한자', group: 'hanja' },
-        { id: 'h_exam', onclick: `openHanja('exam', ${g})`, title: '모의고사', sub: '실전 타이머 · 회차 기록', icon: icon('award', 19, 2), cat: '한자', group: 'hanja' },
-        { id: 'h_grades', onclick: `navigate('grades')`, title: '급수 변경', sub: '8급 ~ 1급 선택', icon: icon('book', 19, 2), cat: '한자', group: 'hanja' },
-        { id: 'idiom_learn', onclick: `openIdioms('learn')`, title: '고사성어 학습', sub: `필수 ${idiomCount}선 · 훈음`, icon: icon('scroll', 19, 2), cat: '고사성어', group: 'hanja' },
-        { id: 'idiom_quiz', onclick: `openHanjaQuizSub('idiom', ${g})`, title: '고사성어 퀴즈', sub: '빈칸 · 속뜻 선택', icon: icon('puzzle', 19, 2), cat: '고사성어', group: 'hanja' },
-        { id: 'battle_relay', onclick: `openBattle('relay')`, title: '한자 배틀', sub: '무한 릴레이 · 보스', icon: icon('swords', 19, 2), cat: '배틀', group: 'hanja' },
-        { id: 'en_look', onclick: `openSelena('look', '${enLv}')`, title: '영어 문장 확장', sub: '보고 듣기 · 말하기', icon: icon('book', 19, 2), cat: '영어', group: 'english' },
-        { id: 'en_quiz', onclick: `openSelena('quiz', '${enLv}', 'build')`, title: '영어 청크 퀴즈', sub: '조립 · 듣기 · 빈칸', icon: icon('puzzle', 19, 2), cat: '영어', group: 'english' },
-        { id: 'vault_review', onclick: `navigate('vault')`, title: '오답 · 도감', sub: '복습 노트 · 통계', icon: icon('notebook', 19, 2), cat: '보관함', group: 'common' }
+        { id: 'h_learn', onclick: `openHanja('learn', ${g})`, title: '학습 · 쓰기', sub: '훈음 · 획순 필사', icon: icon('pen', 17, 2), cat: '한자', group: 'hanja' },
+        { id: 'h_quiz', onclick: `openHanjaQuizSub('char', ${g})`, title: '한자 QUIZ', sub: '낱자 · 사자성어', icon: icon('zap', 17, 2), cat: '한자', group: 'hanja' },
+        { id: 'h_exam', onclick: `openHanja('exam', ${g})`, title: '모의고사', sub: '실전 타이머', icon: icon('award', 17, 2), cat: '한자', group: 'hanja' },
+        { id: 'h_grades', onclick: `navigate('grades')`, title: '급수 변경', sub: '8급 ~ 1급 선택', icon: icon('book', 17, 2), cat: '한자', group: 'hanja' },
+        { id: 'idiom_learn', onclick: `openIdioms('learn')`, title: '고사성어', sub: `필수 ${idiomCount}선`, icon: icon('scroll', 17, 2), cat: '고사성어', group: 'hanja' },
+        { id: 'idiom_quiz', onclick: `openHanjaQuizSub('idiom', ${g})`, title: '성어 퀴즈', sub: '빈칸 · 속뜻', icon: icon('puzzle', 17, 2), cat: '고사성어', group: 'hanja' },
+        { id: 'battle_relay', onclick: `openBattle('relay')`, title: '한자 배틀', sub: '릴레이 · 보스', icon: icon('swords', 17, 2), cat: '배틀', group: 'hanja' },
+        { id: 'en_look', onclick: `openSelena('look', '${enLv}')`, title: '보고 듣기', sub: '문장 확장 학습', icon: icon('book', 17, 2), cat: '영어', group: 'english' },
+        { id: 'en_speak', onclick: `openSelena('speak', '${enLv}')`, title: '말하기 연습', sub: '따라 말하기 채점', icon: icon('mic', 17, 2), cat: '영어', group: 'english' },
+        { id: 'en_quiz', onclick: `openSelena('quiz', '${enLv}', 'build')`, title: '청크 조립', sub: '어순 블록 맞추기', icon: icon('puzzle', 17, 2), cat: '영어', group: 'english' },
+        { id: 'en_listen', onclick: `openSelena('quiz', '${enLv}', 'listen')`, title: '듣고 맞추기', sub: '원어민 듣기 퀴즈', icon: icon('headphones', 17, 2), cat: '영어', group: 'english' },
+        { id: 'en_blank', onclick: `openSelena('quiz', '${enLv}', 'blank')`, title: '빈칸 맞추기', sub: '핵심 청크 빈칸', icon: icon('pen', 17, 2), cat: '영어', group: 'english' },
+        { id: 'en_levels', onclick: `navigate('enLevels')`, title: '난이도 선택', sub: '파닉스~NATIVE', icon: icon('award', 17, 2), cat: '영어', group: 'english' },
+        { id: 'vault_review', onclick: `navigate('vault')`, title: '오답 · 도감', sub: '복습 노트 · 통계', icon: icon('notebook', 17, 2), cat: '보관함', group: 'common' }
       ];
     }
 
@@ -813,17 +853,21 @@
       const enList = getSelenaListByLevel(enLv);
       const enDone = enList.filter(s => STATE.collectedSelena.includes(s.id)).length;
       const enPct = enList.length ? Math.round((enDone / enList.length) * 100) : 0;
-      const enLabel = ({ expansion: '문장 확장', basic: '베이직', phonics: '파닉스', custom: '내 세트' })[enLv] || enInfo.badge || '문장 확장';
+      const enLabel = ({ expansion: '문장 확장', basic: '베이직', phonics: '파닉스', daily: '생활영어', business: '비즈니스', native: 'NATIVE', custom: '내 세트' })[enLv] || enInfo.badge || '문장 확장';
       const idiomCount = (typeof IDIOM_DB !== 'undefined' && Array.isArray(IDIOM_DB)) ? IDIOM_DB.length : 120;
       const catalog = getMenuCatalog(g, enLv, idiomCount);
       const favIds = getFavorites();
       const favItems = favIds.map(id => catalog.find(c => c.id === id)).filter(Boolean);
       const editFav = !!VIEW.editFavorites;
 
+      const charProg = window.CHAR3D ? window.CHAR3D.computeProgress(STATE) : { xp: 0, level: 1, pct: 0, cur: { lv: 1, title: '떠돌이 꼬마', color: '#8D6E63', accent: '#D7CCC8' }, next: null };
+      const showLv = STATE.charEquippedLevel || charProg.level;
+      const charInfo = (window.CHAR3D && window.CHAR3D.LEVELS[showLv - 1]) || charProg.cur;
+
       const favGroups = [
-        { key: 'hanja', label: '한자', dot: '#007AFF', allLink: `navigate('hanjaHub')` },
-        { key: 'english', label: '영어', dot: '#10B981', allLink: `navigate('englishHub')` },
-        { key: 'common', label: '보관함', dot: '#64748B', allLink: `navigate('vault')` }
+        { key: 'hanja', label: '좌측 · 한자', dot: '#007AFF', allLink: `navigate('hanjaHub')` },
+        { key: 'english', label: '우측 · 영어', dot: '#10B981', allLink: `navigate('englishHub')` },
+        { key: 'common', label: '하단 · 보관함', dot: '#64748B', allLink: `navigate('vault')` }
       ];
       const renderFavEditTile = (it) => {
         const on = favIds.includes(it.id);
@@ -838,9 +882,23 @@
           </button>
         `;
       };
+      const renderSideFavBtn = (it, sideCls) => `
+        <button onclick="${it.onclick}" class="home-fav-btn ${sideCls}">
+          <span class="home-fav-icon">${it.icon}</span>
+          <span class="home-fav-btn-text">
+            <span class="home-fav-title truncate">${it.title}</span>
+            <span class="home-fav-sub truncate">${it.sub}</span>
+          </span>
+        </button>
+      `;
+
+      const hanjaFavs = favItems.filter(c => c.group === 'hanja');
+      const engFavs = favItems.filter(c => c.group === 'english');
+      const commonFavs = favItems.filter(c => c.group === 'common');
+
       const favBodyHTML = editFav
         ? `
-            <p class="text-xs text-slate-500">홈 즐겨찾기에 표시할 메뉴를 영역별로 선택/해제하세요.</p>
+            <p class="text-xs text-slate-500">캐릭터 좌측(한자)과 우측(영어)에 배치할 즐겨찾기 메뉴를 선택/해제하세요.</p>
             <div class="space-y-3.5">
               ${favGroups.map(grp => {
                 const items = catalog.filter(c => c.group === grp.key);
@@ -861,26 +919,88 @@
             </div>
           `
         : `
-            <div class="space-y-4">
-              ${favGroups.map(grp => {
-                const items = favItems.filter(c => c.group === grp.key);
-                if (!items.length) return '';
-                return `
-                  <div class="space-y-2">
-                    <div class="flex items-center justify-between px-1">
-                      <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full" style="background:${grp.dot}"></span>
-                        <span class="text-xs font-extrabold text-slate-700">${grp.label}</span>
-                      </div>
-                      <button onclick="${grp.allLink}" class="text-[11px] font-bold text-[#007AFF] flex items-center gap-0.5">전체 ${icon('chevronRight', 12, 2.4)}</button>
-                    </div>
-                    <div class="glass-tile-grid">
-                      ${items.map(glassTile).join('')}
-                    </div>
+            <div class="home-char-fav-stage"
+              style="background: ${window.CHAR3D && window.CHAR3D.getStageBgCss ? window.CHAR3D.getStageBgCss(charInfo, STATE.charCosmetics) : `radial-gradient(circle at 50% 44%, ${charInfo.color}46 0%, #0B1528 62%, #050914 100%)`};">
+              <div id="homeChar3dMount" class="home-char-mount">
+                <div class="home-char-fallback">
+                  <img src="./chars/lv${showLv}.webp?v=2.9.0" alt="Lv.${showLv} ${charInfo.title}" />
+                </div>
+              </div>
+              <div class="home-char-vignette"></div>
+
+              <div class="home-char-overlay">
+                <div class="home-char-top">
+                  <button onclick="navigate('hanjaHub')" class="home-fav-col-head is-hanja">
+                    <span class="home-fav-dot is-hanja"></span>
+                    <span>한자</span>
+                    ${icon('chevronRight', 11, 2.5)}
+                  </button>
+                  <button onclick="SFX.pop(); VIEW.vaultTab='char3d'; navigate('vault');" class="home-char-badge">
+                    <span class="truncate">Lv.${showLv} ${charInfo.title}</span>
+                  </button>
+                  <button onclick="navigate('englishHub')" class="home-fav-col-head is-eng">
+                    <span>영어</span>
+                    <span class="home-fav-dot is-eng"></span>
+                    ${icon('chevronRight', 11, 2.5)}
+                  </button>
+                </div>
+
+                <div class="home-fav-tri">
+                  <div class="home-fav-col left">
+                    ${hanjaFavs.length
+                      ? hanjaFavs.map(it => renderSideFavBtn(it, 'is-hanja')).join('')
+                      : `<button onclick="VIEW.editFavorites=true; SFX.pop(); renderApp();" class="home-fav-empty">+ 한자 추가</button>`}
                   </div>
-                `;
-              }).join('')}
+                  <div style="min-height:160px;" aria-hidden="true"></div>
+                  <div class="home-fav-col right">
+                    ${engFavs.length
+                      ? engFavs.map(it => renderSideFavBtn(it, 'is-eng')).join('')
+                      : `<button onclick="VIEW.editFavorites=true; SFX.pop(); renderApp();" class="home-fav-empty">+ 영어 추가</button>`}
+                  </div>
+                </div>
+
+                <div class="home-char-foot">
+                  <button onclick="VIEW.editFavorites=true; SFX.pop(); renderApp();" class="home-char-action edit">
+                    편집
+                  </button>
+                  <div class="home-char-foot-center">
+                    <div class="home-char-xp-pill tabular-nums">
+                      <span style="color:#FCD34D;font-weight:800;">Lv.${charProg.level}</span>
+                      <span class="home-char-xp-bar">
+                        <span class="home-char-xp-fill" style="width:${charProg.pct}%"></span>
+                      </span>
+                      <span>${charProg.next ? `${charProg.pct}%` : 'MAX'}</span>
+                    </div>
+                    <button onclick="window.CHAR3D && window.CHAR3D.triggerSkill()" class="home-char-action skill">
+                      ⚡ 필살기
+                    </button>
+                    <button onclick="openCharStarShop()" class="home-char-action shop">
+                      ★ 상점
+                    </button>
+                    <button onclick="SFX.pop(); VIEW.char3dSubTab='levels'; VIEW.vaultTab='char3d'; navigate('vault');" class="home-char-action change">
+                      캐릭터
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            ${commonFavs.length ? `
+              <div class="grid grid-cols-1 gap-2">
+                ${commonFavs.map(it => `
+                  <button onclick="${it.onclick}" class="glass-row !py-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="gt-icon !w-8 !h-8">${it.icon}</span>
+                      <div class="min-w-0">
+                        <div class="gt-title truncate">${it.title}</div>
+                        <div class="gt-sub truncate">${it.sub}</div>
+                      </div>
+                    </div>
+                    <span class="glass-row-cta">열기 ${icon('chevronRight', 12, 2.4)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
           `;
       const installBannerHTML = (!installBannerDismissed && !isStandalonePWA()) ? `
         <div class="glass-row">
@@ -947,21 +1067,21 @@
           </div>
         </section>
 
-        <section class="ios-sheet space-y-4">
-          <div class="ios-sheet-handle"></div>
-
-          <div class="ios-sec-head">
-            <h2 class="ios-sec-title">${editFav ? '즐겨찾기 편집' : '즐겨찾기'}</h2>
-            <div class="flex items-center gap-2">
-              <button onclick="VIEW.editFavorites=!VIEW.editFavorites; SFX.pop(); renderApp();"
-                class="px-2.5 py-1 rounded-full text-xs font-bold border transition-all ${editFav ? 'bg-[#007AFF] text-white border-[#007AFF]' : 'bg-white/75 text-slate-700 border-white/95'}">
-                ${editFav ? '완료' : '편집'}
-              </button>
+        ${editFav ? `
+          <section class="ios-sheet space-y-4">
+            <div class="ios-sheet-handle"></div>
+            <div class="ios-sec-head">
+              <h2 class="ios-sec-title">즐겨찾기 편집</h2>
+              <div class="flex items-center gap-2">
+                <button onclick="VIEW.editFavorites=false; SFX.pop(); renderApp();"
+                  class="px-2.5 py-1 rounded-full text-xs font-bold border transition-all bg-[#007AFF] text-white border-[#007AFF]">
+                  완료
+                </button>
+              </div>
             </div>
-          </div>
-
-          ${favBodyHTML}
-        </section>
+            ${favBodyHTML}
+          </section>
+        ` : favBodyHTML}
       `;
     }
 
@@ -1220,6 +1340,142 @@
       `;
     }
 
+    function getActiveChar3DCosmetics() {
+      return {
+        ...(STATE.charCosmetics || {}),
+        ...(VIEW.charPreviewCosmetics || {})
+      };
+    }
+
+    function openCharStarShop(slot = 'pet') {
+      SFX.pop();
+      VIEW.vaultTab = 'char3d';
+      VIEW.char3dSubTab = 'shop';
+      VIEW.charShopSlot = slot || VIEW.charShopSlot || 'pet';
+      VIEW.charPreviewCosmetics = null;
+      navigate('vault');
+    }
+
+    function setChar3DSubTab(subTab) {
+      SFX.pop();
+      VIEW.char3dSubTab = subTab;
+      if (subTab === 'levels' && VIEW.charPreviewCosmetics) {
+        VIEW.charPreviewCosmetics = null;
+        if (window.CHAR3D) window.CHAR3D.setCosmetics(STATE.charCosmetics || {}, false);
+      }
+      const prog = window.CHAR3D ? window.CHAR3D.computeProgress(STATE) : { level: 1 };
+      const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
+      const panel = document.getElementById('char3dInfoArea');
+      if (panel) panel.innerHTML = buildChar3DInfoInner(showLv);
+    }
+
+    function setCharShopSlot(slot) {
+      SFX.pop();
+      VIEW.charShopSlot = slot;
+      const prog = window.CHAR3D ? window.CHAR3D.computeProgress(STATE) : { level: 1 };
+      const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
+      const panel = document.getElementById('char3dInfoArea');
+      if (panel) panel.innerHTML = buildChar3DInfoInner(showLv);
+    }
+
+    function previewCharCosmetic(itemId) {
+      if (!window.CHAR3D) return;
+      const item = window.CHAR3D.getShopItem(itemId);
+      if (!item) return;
+      SFX.pop();
+      const owned = Array.isArray(STATE.ownedCharCosmetics) && STATE.ownedCharCosmetics.includes(itemId);
+      if (owned) {
+        toggleEquipCharCosmetic(itemId);
+        return;
+      }
+      VIEW.charPreviewCosmetics = { ...(VIEW.charPreviewCosmetics || {}), [item.slot]: itemId };
+      window.CHAR3D.setCosmetics(getActiveChar3DCosmetics(), item.slot === 'vfx');
+      const prog = window.CHAR3D.computeProgress(STATE);
+      const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
+      const panel = document.getElementById('char3dInfoArea');
+      if (panel) panel.innerHTML = buildChar3DInfoInner(showLv);
+    }
+
+    function clearCharCosmeticPreview() {
+      SFX.pop();
+      VIEW.charPreviewCosmetics = null;
+      if (window.CHAR3D) window.CHAR3D.setCosmetics(STATE.charCosmetics || {}, false);
+      const prog = window.CHAR3D ? window.CHAR3D.computeProgress(STATE) : { level: 1 };
+      const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
+      const panel = document.getElementById('char3dInfoArea');
+      if (panel) panel.innerHTML = buildChar3DInfoInner(showLv);
+    }
+
+    function buyCharCosmetic(itemId, evt) {
+      if (evt) evt.stopPropagation();
+      if (!window.CHAR3D) return;
+      const item = window.CHAR3D.getShopItem(itemId);
+      if (!item) return;
+      if (!Array.isArray(STATE.ownedCharCosmetics)) STATE.ownedCharCosmetics = [];
+      if (!STATE.charCosmetics) STATE.charCosmetics = { pet: null, wings: null, aura: null, vfx: null, bg: null };
+      if (STATE.ownedCharCosmetics.includes(itemId)) {
+        toggleEquipCharCosmetic(itemId);
+        return;
+      }
+      if (STATE.stars < item.cost) {
+        SFX.wrong();
+        showToast(`별이 ${item.cost - STATE.stars}개 더 필요해요!`);
+        return;
+      }
+      STATE.stars -= item.cost;
+      STATE.starsSpent = Number(STATE.starsSpent || 0) + item.cost;
+      STATE.ownedCharCosmetics.push(itemId);
+      STATE.charCosmetics[item.slot] = itemId;
+      if (VIEW.charPreviewCosmetics && VIEW.charPreviewCosmetics[item.slot]) {
+        delete VIEW.charPreviewCosmetics[item.slot];
+        if (!Object.keys(VIEW.charPreviewCosmetics).length) VIEW.charPreviewCosmetics = null;
+      }
+      saveState();
+      if (SFX.fanfare) SFX.fanfare(); else SFX.correct();
+      showToast(`★ ${item.name} 구매 & 장착 완료!`);
+      window.CHAR3D.setCosmetics(getActiveChar3DCosmetics(), item.slot === 'vfx');
+      const prog = window.CHAR3D.computeProgress(STATE);
+      const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
+      const panel = document.getElementById('char3dInfoArea');
+      if (panel) panel.innerHTML = buildChar3DInfoInner(showLv);
+    }
+
+    function toggleEquipCharCosmetic(itemId, evt) {
+      if (evt) evt.stopPropagation();
+      if (!window.CHAR3D) return;
+      const item = window.CHAR3D.getShopItem(itemId);
+      if (!item) return;
+      if (!Array.isArray(STATE.ownedCharCosmetics) || !STATE.ownedCharCosmetics.includes(itemId)) return;
+      if (!STATE.charCosmetics) STATE.charCosmetics = { pet: null, wings: null, aura: null, vfx: null, bg: null };
+      const already = STATE.charCosmetics[item.slot] === itemId;
+      STATE.charCosmetics[item.slot] = already ? null : itemId;
+      if (VIEW.charPreviewCosmetics && VIEW.charPreviewCosmetics[item.slot]) {
+        delete VIEW.charPreviewCosmetics[item.slot];
+        if (!Object.keys(VIEW.charPreviewCosmetics).length) VIEW.charPreviewCosmetics = null;
+      }
+      saveState();
+      SFX.pop();
+      showToast(already ? `${item.name} 장착 해제` : `${item.name} 장착 완료!`);
+      window.CHAR3D.setCosmetics(getActiveChar3DCosmetics(), !already && item.slot === 'vfx');
+      const prog = window.CHAR3D.computeProgress(STATE);
+      const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
+      const panel = document.getElementById('char3dInfoArea');
+      if (panel) panel.innerHTML = buildChar3DInfoInner(showLv);
+    }
+
+    function unequipAllCharCosmetics() {
+      SFX.pop();
+      STATE.charCosmetics = { pet: null, wings: null, aura: null, vfx: null, bg: null };
+      VIEW.charPreviewCosmetics = null;
+      saveState();
+      if (window.CHAR3D) window.CHAR3D.setCosmetics(STATE.charCosmetics, false);
+      showToast('모든 꾸미기 이펙트를 해제했어요.');
+      const prog = window.CHAR3D ? window.CHAR3D.computeProgress(STATE) : { level: 1 };
+      const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
+      const panel = document.getElementById('char3dInfoArea');
+      if (panel) panel.innerHTML = buildChar3DInfoInner(showLv);
+    }
+
     function setChar3DTier(tier) {
       SFX.pop();
       VIEW.charTier = tier;
@@ -1249,6 +1505,85 @@
       if (panel) panel.innerHTML = buildChar3DInfoInner(lv);
     }
 
+    function buildCharShopInner() {
+      const slots = window.CHAR3D.SHOP_SLOTS || [];
+      const curSlot = VIEW.charShopSlot || 'pet';
+      const items = (window.CHAR3D.SHOP_ITEMS || []).filter(x => x.slot === curSlot);
+      const owned = Array.isArray(STATE.ownedCharCosmetics) ? STATE.ownedCharCosmetics : [];
+      const equippedMap = STATE.charCosmetics || {};
+      const previewMap = VIEW.charPreviewCosmetics || {};
+      const hasPreview = Object.keys(previewMap).length > 0;
+      const equippedCount = Object.values(equippedMap).filter(Boolean).length;
+
+      return `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-800 text-xs font-black tabular-nums">★ 보유 별 ${STATE.stars}개</span>
+              <span class="text-[11px] font-semibold text-slate-500">별을 써도 레벨/XP는 유지됩니다</span>
+            </div>
+            ${equippedCount > 0 ? `<button onclick="unequipAllCharCosmetics()" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 underline">전체 해제 (${equippedCount})</button>` : ''}
+          </div>
+
+          ${hasPreview ? `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs">
+              <span class="font-bold text-sky-900">미리보기 중 — 구매하면 홈 캐릭터에도 즉시 적용돼요</span>
+              <button onclick="clearCharCosmeticPreview()" class="px-2.5 py-1 rounded-lg bg-white border border-sky-200 text-[11px] font-extrabold text-sky-700 shrink-0">미리보기 해제</button>
+            </div>
+          ` : ''}
+
+          <div class="char-shop-slots">
+            ${slots.map(sl => {
+              const active = curSlot === sl.id;
+              const hasEq = !!equippedMap[sl.id];
+              return `
+                <button onclick="setCharShopSlot('${sl.id}')" class="char-shop-slot-btn ${active ? 'on' : ''}">
+                  <span>${sl.label}</span>
+                  ${hasEq ? '<span class="char-shop-eq-dot"></span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${items.map(it => {
+              const isOwned = owned.includes(it.id);
+              const isEquipped = equippedMap[it.slot] === it.id;
+              const isPreviewing = !isOwned && previewMap[it.slot] === it.id;
+              const canAfford = STATE.stars >= it.cost;
+              return `
+                <div onclick="previewCharCosmetic('${it.id}')"
+                  class="char-shop-card ${isEquipped ? 'is-equipped' : isPreviewing ? 'is-preview' : ''}">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <span class="char-shop-swatch" style="background: radial-gradient(circle at 35% 35%, ${it.accent} 0%, ${it.color} 72%); box-shadow: 0 0 14px ${it.color}66;"></span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-sm font-black text-slate-900 truncate">${it.name}</span>
+                        ${isEquipped
+                          ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#007AFF] text-white">장착 중</span>'
+                          : isPreviewing
+                            ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-700">미리보기</span>'
+                            : isOwned
+                              ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700">보유</span>'
+                              : ''}
+                      </div>
+                      <div class="text-[11.5px] font-medium text-slate-500 mt-0.5 leading-snug">${it.desc}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    <span class="text-[11px] font-bold text-slate-400">${isOwned ? '클릭하여 장착/해제' : '카드 클릭: 3D 미리보기'}</span>
+                    ${isOwned
+                      ? `<button onclick="toggleEquipCharCosmetic('${it.id}', event)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${isEquipped ? 'bg-slate-200 text-slate-700' : 'bg-[#007AFF] text-white'}">${isEquipped ? '해제' : '장착'}</button>`
+                      : `<button onclick="buyCharCosmetic('${it.id}', event)" class="px-3 py-1.5 rounded-xl text-xs font-black transition-all ${canAfford ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-sm' : 'bg-slate-200 text-slate-500'}">★ ${it.cost} 구매</button>`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function buildChar3DInfoInner(showLv) {
       const prog = window.CHAR3D.computeProgress(STATE);
       const info = window.CHAR3D.LEVELS[showLv - 1] || window.CHAR3D.LEVELS[0];
@@ -1257,7 +1592,21 @@
       const curTier = VIEW.charTier || info.tier || 1;
       const tierLevels = window.CHAR3D.LEVELS.filter(x => x.tier === curTier);
       const vfxTag = ({ slash: '검기 베기', dash: '고속 돌진', lightning: '뇌전 강타', pillar: '신성 강림' })[info.vfx] || '특수 등장';
+      const subTab = VIEW.char3dSubTab || 'levels';
+
+      const subTabNav = `
+        <div class="seg-track grid-cols-2 mb-3">
+          <button onclick="setChar3DSubTab('levels')" class="seg-btn seg-sm ${subTab === 'levels' ? 'on text-[#007AFF]' : ''}">진화 도감 (Lv.1~30)</button>
+          <button onclick="setChar3DSubTab('shop')" class="seg-btn seg-sm ${subTab === 'shop' ? 'on text-amber-700' : ''}">★ 별 상점 (꾸미기)</button>
+        </div>
+      `;
+
+      if (subTab === 'shop') {
+        return subTabNav + buildCharShopInner();
+      }
+
       return `
+        ${subTabNav}
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-10 h-10 rounded-xl hanja-serif font-black text-xl text-white flex items-center justify-center shrink-0" style="background:${info.color}">${info.hanja}</span>
