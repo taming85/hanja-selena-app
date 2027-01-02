@@ -156,7 +156,7 @@
   <script src="./hanja-loader.js?v=2.5.0"></script>
   <script src="./hanja-advanced.js?v=2.5.0"></script>
   <script src="./selena-data.js?v=2.5.0"></script>
-  <script src="./idioms.js?v=2.6.3"></script>
+  <script src="./idioms.js?v=2.6.4"></script>
   <script src="./srs-engine.js?v=2.5.0"></script>
   <script src="./stroke-writer.js?v=2.5.0"></script>
   <script>
@@ -768,11 +768,11 @@
     function getMenuCatalog(g, enLv, idiomCount) {
       return [
         { id: 'h_learn', onclick: `openHanja('learn', ${g})`, title: '학습 · 쓰기', sub: '훈음 · 획순 필사', icon: icon('pen', 19, 2), cat: '한자', group: 'hanja' },
-        { id: 'h_quiz', onclick: `openHanja('quiz', ${g})`, title: '한자 QUIZ', sub: '1~8급 객관식 · 주관식', icon: icon('zap', 19, 2), cat: '한자', group: 'hanja' },
+        { id: 'h_quiz', onclick: `openHanjaQuizSub('char', ${g})`, title: '한자 QUIZ', sub: '낱자 · 사자성어 퀴즈', icon: icon('zap', 19, 2), cat: '한자', group: 'hanja' },
         { id: 'h_exam', onclick: `openHanja('exam', ${g})`, title: '모의고사', sub: '20/50/100문항', icon: icon('award', 19, 2), cat: '한자', group: 'hanja' },
         { id: 'h_grades', onclick: `navigate('grades')`, title: '급수 변경', sub: '8급 ~ 1급 선택', icon: icon('book', 19, 2), cat: '한자', group: 'hanja' },
         { id: 'idiom_learn', onclick: `openIdioms('learn')`, title: '사자성어 학습', sub: `필수 ${idiomCount}선 · 훈음`, icon: icon('scroll', 19, 2), cat: '사자성어', group: 'hanja' },
-        { id: 'idiom_quiz', onclick: `openIdioms('quiz')`, title: '사자성어 퀴즈', sub: '빈칸 · 속뜻 선택', icon: icon('puzzle', 19, 2), cat: '사자성어', group: 'hanja' },
+        { id: 'idiom_quiz', onclick: `openHanjaQuizSub('idiom', ${g})`, title: '사자성어 퀴즈', sub: '빈칸 · 속뜻 선택', icon: icon('puzzle', 19, 2), cat: '사자성어', group: 'hanja' },
         { id: 'battle_relay', onclick: `openBattle('relay')`, title: '한자 배틀', sub: '무한 릴레이 · 보스', icon: icon('swords', 19, 2), cat: '배틀', group: 'hanja' },
         { id: 'en_look', onclick: `openSelena('look', '${enLv}')`, title: '영어 문장 확장', sub: '보고 듣기 · 말하기', icon: icon('book', 19, 2), cat: '영어', group: 'english' },
         { id: 'en_quiz', onclick: `openSelena('quiz', '${enLv}', 'build')`, title: '영어 청크 퀴즈', sub: '조립 · 듣기 · 빈칸', icon: icon('puzzle', 19, 2), cat: '영어', group: 'english' },
@@ -993,13 +993,11 @@
       const idiomCount = (typeof IDIOM_DB !== 'undefined' && Array.isArray(IDIOM_DB)) ? IDIOM_DB.length : 120;
       const studyTiles = [
         { onclick: `openHanja('learn', ${g})`, title: '학습 · 쓰기', sub: '훈음 · 획순 필사', icon: icon('pen', 19, 2) },
-        { onclick: `openHanja('quiz', ${g})`, title: '한자 QUIZ', sub: '1~8급 객관식 · 주관식', icon: icon('zap', 19, 2) },
+        { onclick: `openHanjaQuizSub('char', ${g})`, title: '한자 QUIZ', sub: '낱자 · 사자성어 퀴즈', icon: icon('zap', 19, 2) },
         { onclick: `openHanja('exam', ${g})`, title: '모의고사', sub: `${scopeLabel} · 20/50/100`, icon: icon('award', 19, 2) },
-        { onclick: `navigate('grades')`, title: '급수 변경', sub: '8급 ~ 1급 선택', icon: icon('book', 19, 2) }
+        { onclick: "openIdioms('learn')", title: '사자성어 학습', sub: `필수 ${idiomCount}선 · 훈음`, icon: icon('scroll', 19, 2) }
       ];
       const extraTiles = [
-        { onclick: "openIdioms('learn')", title: '사자성어 학습', sub: `필수 ${idiomCount}선 · 훈음`, icon: icon('scroll', 19, 2) },
-        { onclick: "openIdioms('quiz')", title: '사자성어 퀴즈', sub: '빈칸 · 속뜻 선택', icon: icon('puzzle', 19, 2) },
         { onclick: "openBattle('relay')", title: '무한 릴레이', sub: bestRelay > 0 ? `최고 ${bestRelay}턴` : '음성 대결', icon: icon('mic', 19, 2) },
         { onclick: "openBattle('boss')", title: '보스 배틀', sub: bossWins > 0 ? `${bossWins}승 달성` : '상성 방어', icon: icon('swords', 19, 2) }
       ];
@@ -1031,7 +1029,7 @@
 
           <div>
             <div class="ios-sec-head">
-              <h2 class="ios-sec-title">사자성어 · 음성 배틀</h2>
+              <h2 class="ios-sec-title">한자대결</h2>
               <span class="text-xs font-semibold text-slate-500">집중 도전</span>
             </div>
             <div class="glass-tile-grid">${extraTiles.map(glassTile).join('')}</div>
@@ -1817,11 +1815,38 @@
       };
     }
 
+    function openHanjaQuizSub(sub = 'char', grade) {
+      VIEW.hanjaQuizSub = sub;
+      if (sub === 'idiom' && typeof startIdiomQuiz === 'function') startIdiomQuiz();
+      openHanja('quiz', grade);
+    }
+
+    function setHanjaQuizSub(sub) {
+      SFX.pop();
+      clearQuizLockTimer();
+      VIEW.hanjaQuizSub = sub;
+      if (sub === 'idiom' && typeof startIdiomQuiz === 'function') startIdiomQuiz();
+      else if (!VIEW.hanjaQuiz) startHanjaQuiz();
+      renderApp();
+    }
+
     function renderHanjaQuizTab() {
+      const sub = VIEW.hanjaQuizSub || 'char';
+      const subTabs = `
+        <div class="seg-track grid-cols-2 mb-1">
+          <button onclick="setHanjaQuizSub('char')" class="seg-btn ${sub === 'char' ? 'on' : ''}">낱자 퀴즈</button>
+          <button onclick="setHanjaQuizSub('idiom')" class="seg-btn ${sub === 'idiom' ? 'on' : ''}">사자성어 퀴즈</button>
+        </div>
+      `;
+      if (sub === 'idiom' && typeof renderIdiomQuizPanel === 'function') {
+        return `<div class="space-y-3">${subTabs}${renderIdiomQuizPanel(true)}</div>`;
+      }
       if (!VIEW.hanjaQuiz) startHanjaQuiz();
       const { q, answered, streak, lockLeft } = VIEW.hanjaQuiz;
       const locked = (lockLeft || 0) > 0;
       return `
+        <div class="space-y-3">
+        ${subTabs}
         <div class="panel p-5 sm:p-6 space-y-5 text-center">
           <div class="flex items-center justify-between">
             <span class="meta-chip">${q.badge}</span>
@@ -1868,6 +1893,7 @@
               다음 문제
             </button>
           ` : ''}
+        </div>
         </div>
       `;
     }
@@ -3764,7 +3790,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '2.6.3';
+    const APP_VERSION = '2.6.4';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';

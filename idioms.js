@@ -530,15 +530,74 @@ function nextIdiomQuiz() {
   renderApp();
 }
 
-function renderIdiomsScreen() {
-  const list = getFilteredIdioms();
-  if (IDIOM_VIEW.idx >= list.length) IDIOM_VIEW.idx = 0;
-  const item = list[IDIOM_VIEW.idx] || IDIOM_DB[0];
+function renderIdiomFilterChips() {
   const gCnt = (g) => g === 0 ? IDIOM_DB.length : IDIOM_DB.filter(x => x.grade === g).length;
   const grades = [
     { v: 0, label: `전체 (${gCnt(0)})` }, { v: 5, label: `5급 (${gCnt(5)})` }, { v: 4, label: `4급 (${gCnt(4)})` },
     { v: 3, label: `3급 (${gCnt(3)})` }, { v: 2, label: `2급 (${gCnt(2)})` }, { v: 1, label: `1급 (${gCnt(1)})` }
   ];
+  return `
+    <div class="flex flex-wrap gap-1.5">
+      ${grades.map(gr => `<button onclick="setIdiomFilter(${gr.v})" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${IDIOM_VIEW.gradeFilter === gr.v ? 'bg-[#007AFF] text-white border-[#007AFF] shadow-sm' : 'bg-white/70 text-slate-700 border-white/90 hover:bg-white/90'}">${gr.label}</button>`).join('')}
+    </div>
+  `;
+}
+
+function renderIdiomQuizPanel(withFilter = true) {
+  const q = IDIOM_VIEW.quiz || (startIdiomQuiz(), IDIOM_VIEW.quiz);
+  const locked = (q.lockLeft || 0) > 0;
+  const isRight = q.answered === q.answerId;
+  return `
+    ${withFilter ? renderIdiomFilterChips() : ''}
+    <div class="panel p-5 sm:p-6 space-y-5 text-center">
+      <div class="flex items-center justify-between">
+        <span class="meta-chip chip-celadon">${q.mode === 'meaning' ? '속뜻 선택' : '빈칸 한자'}</span>
+        <span class="meta-chip">${q.item.grade}급</span>
+      </div>
+      <p class="text-sm sm:text-base font-extrabold" style="color:var(--ink)">${q.prompt}</p>
+      <div class="py-6 px-4 rounded-2xl panel-sub">
+        <div class="text-4xl sm:text-5xl hanja-serif font-black tracking-widest text-slate-900">${q.display}</div>
+      </div>
+      <div class="grid ${q.mode === 'blank' ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5">
+        ${q.options.map((o, idx) => {
+          let cls = 'opt-btn';
+          if (q.answered) {
+            if (o.id === q.answerId) cls += ' is-right';
+            else if (o.id === q.answered) cls += ' is-wrong';
+            else cls += ' is-dim';
+          }
+          const numBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-black shrink-0 ${
+            q.answered && o.id === q.answerId ? 'bg-white/25 text-white' :
+            q.answered && o.id === q.answered ? 'bg-white/25 text-white' :
+            'bg-slate-900/10 text-slate-700'
+          }">${idx + 1}</span>`;
+          if (o.big) {
+            return `<button onclick="answerIdiomQuiz('${o.id}')" ${q.answered ? 'disabled' : ''} class="${cls} relative py-4 text-4xl hanja-serif"><span class="absolute top-2.5 left-2.5">${numBadge}</span>${o.label}</button>`;
+          }
+          return `<button onclick="answerIdiomQuiz('${o.id}')" ${q.answered ? 'disabled' : ''} class="${cls} flex-row items-center justify-start gap-3 text-sm text-left px-4 py-3.5 min-h-[54px]">${numBadge}<span class="leading-snug">${o.label}</span></button>`;
+        }).join('')}
+      </div>
+      ${q.answered ? `
+        <div class="text-left p-4 rounded-xl border space-y-1.5" style="background:var(--surface-sub);border-color:var(--border-subtle)">
+          <div class="text-sm font-black" style="color:${isRight ? 'var(--ios-blue)' : 'var(--p-seal-600)'}">${isRight ? '정답입니다.' : '오답입니다. 아래 풀이를 확인하세요.'}</div>
+          <div class="text-sm font-extrabold" style="color:var(--ink)"><span class="hanja-serif">${q.item.hanja}</span> (${q.item.reading})</div>
+          <div class="text-xs font-medium" style="color:var(--ink-2)">속뜻: ${q.item.meaning} · 겉뜻: ${q.item.literal}</div>
+        </div>
+        <div id="idiomNextBtn-wait" class="${locked ? '' : 'hidden'} text-xs font-extrabold text-[#B93815] py-2">
+          해설을 끝까지 읽어보세요 · ${q.lockLeft}초 후 다음 문제 버튼 표시
+        </div>
+        <button id="idiomNextBtn" onclick="nextIdiomQuiz()" class="btn btn-ios w-full sm:w-auto px-8 py-3 text-sm ${locked ? 'hidden' : ''}">
+          다음 문제
+        </button>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderIdiomsScreen() {
+  const list = getFilteredIdioms();
+  if (IDIOM_VIEW.idx >= list.length) IDIOM_VIEW.idx = 0;
+  const item = list[IDIOM_VIEW.idx] || IDIOM_DB[0];
 
   let bodyHTML = '';
   if (IDIOM_VIEW.tab === 'learn') {
@@ -580,53 +639,7 @@ function renderIdiomsScreen() {
       </div>
     `;
   } else {
-    const q = IDIOM_VIEW.quiz || (startIdiomQuiz(), IDIOM_VIEW.quiz);
-    const locked = (q.lockLeft || 0) > 0;
-    const isRight = q.answered === q.answerId;
-    bodyHTML = `
-      <div class="panel p-5 sm:p-6 space-y-5 text-center">
-        <div class="flex items-center justify-between">
-          <span class="meta-chip chip-celadon">${q.mode === 'meaning' ? '속뜻 선택' : '빈칸 한자'}</span>
-          <span class="meta-chip">${q.item.grade}급</span>
-        </div>
-        <p class="text-sm sm:text-base font-extrabold" style="color:var(--ink)">${q.prompt}</p>
-        <div class="py-6 px-4 rounded-2xl panel-sub">
-          <div class="text-4xl sm:text-5xl hanja-serif font-black tracking-widest text-slate-900">${q.display}</div>
-        </div>
-        <div class="grid ${q.mode === 'blank' ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5">
-          ${q.options.map((o, idx) => {
-            let cls = 'opt-btn';
-            if (q.answered) {
-              if (o.id === q.answerId) cls += ' is-right';
-              else if (o.id === q.answered) cls += ' is-wrong';
-              else cls += ' is-dim';
-            }
-            const numBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-black shrink-0 ${
-              q.answered && o.id === q.answerId ? 'bg-white/25 text-white' :
-              q.answered && o.id === q.answered ? 'bg-white/25 text-white' :
-              'bg-slate-900/10 text-slate-700'
-            }">${idx + 1}</span>`;
-            if (o.big) {
-              return `<button onclick="answerIdiomQuiz('${o.id}')" ${q.answered ? 'disabled' : ''} class="${cls} relative py-4 text-4xl hanja-serif"><span class="absolute top-2.5 left-2.5">${numBadge}</span>${o.label}</button>`;
-            }
-            return `<button onclick="answerIdiomQuiz('${o.id}')" ${q.answered ? 'disabled' : ''} class="${cls} flex-row items-center justify-start gap-3 text-sm text-left px-4 py-3.5 min-h-[54px]">${numBadge}<span class="leading-snug">${o.label}</span></button>`;
-          }).join('')}
-        </div>
-        ${q.answered ? `
-          <div class="text-left p-4 rounded-xl border space-y-1.5" style="background:var(--surface-sub);border-color:var(--border-subtle)">
-            <div class="text-sm font-black" style="color:${isRight ? 'var(--ios-blue)' : 'var(--p-seal-600)'}">${isRight ? '정답입니다.' : '오답입니다. 아래 풀이를 확인하세요.'}</div>
-            <div class="text-sm font-extrabold" style="color:var(--ink)"><span class="hanja-serif">${q.item.hanja}</span> (${q.item.reading})</div>
-            <div class="text-xs font-medium" style="color:var(--ink-2)">속뜻: ${q.item.meaning} · 겉뜻: ${q.item.literal}</div>
-          </div>
-          <div id="idiomNextBtn-wait" class="${locked ? '' : 'hidden'} text-xs font-extrabold text-[#B93815] py-2">
-            해설을 끝까지 읽어보세요 · ${q.lockLeft}초 후 다음 문제 버튼 표시
-          </div>
-          <button id="idiomNextBtn" onclick="nextIdiomQuiz()" class="btn btn-ios w-full sm:w-auto px-8 py-3 text-sm ${locked ? 'hidden' : ''}">
-            다음 문제
-          </button>
-        ` : ''}
-      </div>
-    `;
+    bodyHTML = renderIdiomQuizPanel(false);
   }
 
   return `
@@ -636,9 +649,7 @@ function renderIdiomsScreen() {
       <span></span>
     </div>
 
-    <div class="flex flex-wrap gap-1.5">
-      ${grades.map(gr => `<button onclick="setIdiomFilter(${gr.v})" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${IDIOM_VIEW.gradeFilter === gr.v ? 'bg-[#007AFF] text-white border-[#007AFF] shadow-sm' : 'bg-white/70 text-slate-700 border-white/90 hover:bg-white/90'}">${gr.label}</button>`).join('')}
-    </div>
+    ${renderIdiomFilterChips()}
 
     ${bodyHTML}
   `;
