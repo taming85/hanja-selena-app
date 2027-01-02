@@ -768,7 +768,7 @@
     function getMenuCatalog(g, enLv, idiomCount) {
       return [
         { id: 'h_learn', onclick: `openHanja('learn', ${g})`, title: '학습 · 쓰기', sub: '훈음 · 획순 필사', icon: icon('pen', 19, 2), cat: '한자', group: 'hanja' },
-        { id: 'h_quiz', onclick: `openHanja('quiz', ${g})`, title: '단원 퀴즈', sub: '전체 보기 해설 · 5초', icon: icon('zap', 19, 2), cat: '한자', group: 'hanja' },
+        { id: 'h_quiz', onclick: `openHanja('quiz', ${g})`, title: '한자 QUIZ', sub: '1~8급 객관식 · 주관식', icon: icon('zap', 19, 2), cat: '한자', group: 'hanja' },
         { id: 'h_exam', onclick: `openHanja('exam', ${g})`, title: '모의고사', sub: '20/50/100문항', icon: icon('award', 19, 2), cat: '한자', group: 'hanja' },
         { id: 'h_grades', onclick: `navigate('grades')`, title: '급수 변경', sub: '8급 ~ 1급 선택', icon: icon('book', 19, 2), cat: '한자', group: 'hanja' },
         { id: 'idiom_learn', onclick: `openIdioms('learn')`, title: '사자성어 학습', sub: `필수 ${idiomCount}선 · 훈음`, icon: icon('scroll', 19, 2), cat: '사자성어', group: 'hanja' },
@@ -993,7 +993,7 @@
       const idiomCount = (typeof IDIOM_DB !== 'undefined' && Array.isArray(IDIOM_DB)) ? IDIOM_DB.length : 120;
       const studyTiles = [
         { onclick: `openHanja('learn', ${g})`, title: '학습 · 쓰기', sub: '훈음 · 획순 필사', icon: icon('pen', 19, 2) },
-        { onclick: `openHanja('quiz', ${g})`, title: '단원 퀴즈', sub: '주관식 · 4~1급 심화', icon: icon('zap', 19, 2) },
+        { onclick: `openHanja('quiz', ${g})`, title: '한자 QUIZ', sub: '1~8급 객관식 · 주관식', icon: icon('zap', 19, 2) },
         { onclick: `openHanja('exam', ${g})`, title: '모의고사', sub: `${scopeLabel} · 20/50/100`, icon: icon('award', 19, 2) },
         { onclick: `navigate('grades')`, title: '급수 변경', sub: '8급 ~ 1급 선택', icon: icon('book', 19, 2) }
       ];
@@ -3764,7 +3764,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '2.6.1';
+    const APP_VERSION = '2.6.2';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
