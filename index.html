@@ -157,6 +157,7 @@
   <script src="./hanja-advanced.js?v=2.5.0"></script>
   <script src="./selena-data.js?v=2.7.0"></script>
   <script src="./idioms.js?v=2.7.1"></script>
+  <script src="./character-3d.js?v=2.9.0"></script>
   <script src="./srs-engine.js?v=2.5.0"></script>
   <script src="./stroke-writer.js?v=2.5.0"></script>
   <script>
@@ -635,6 +636,7 @@
       if (themeMeta) themeMeta.setAttribute('content', '#E8EFF8');
       updateHeaderStats();
       updateNavHighlight();
+      if (VIEW.screen !== 'vault' && window.CHAR3D) window.CHAR3D.dispose();
       const main = document.getElementById('appMain');
       main.classList.remove('anim-screen');
       void main.offsetWidth;
@@ -642,7 +644,16 @@
       if (VIEW.screen === 'home') main.innerHTML = renderHomeScreen();
       else if (VIEW.screen === 'hanjaHub') main.innerHTML = renderHanjaHubScreen();
       else if (VIEW.screen === 'englishHub') main.innerHTML = renderEnglishHubScreen();
-      else if (VIEW.screen === 'vault') main.innerHTML = renderVaultScreen();
+      else if (VIEW.screen === 'vault') {
+        main.innerHTML = renderVaultScreen();
+        if (VIEW.vaultTab === 'char3d' && window.CHAR3D) {
+          const prog = window.CHAR3D.computeProgress(STATE);
+          const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
+          setTimeout(() => window.CHAR3D.mount('char3dMount', showLv), 30);
+        } else if (window.CHAR3D) {
+          window.CHAR3D.dispose();
+        }
+      }
       else if (VIEW.screen === 'battle') main.innerHTML = renderBattleScreen();
       else if (VIEW.screen === 'idioms') main.innerHTML = renderIdiomsScreen();
       else if (VIEW.screen === 'hanja') {
@@ -886,7 +897,13 @@
         <section class="ios-hero-dark space-y-3 anim-screen">
           <div class="flex items-center justify-between gap-2">
             <div class="text-xs font-bold text-sky-200/90 tabular-nums">연속 ${STATE.streak}일 학습 중</div>
-            <div class="text-xs font-semibold text-slate-300 tabular-nums">누적 정답률 ${overall.pct}%</div>
+            <div class="flex items-center gap-2">
+              ${window.CHAR3D ? (() => {
+                const cp = window.CHAR3D.computeProgress(STATE);
+                return `<button onclick="SFX.pop(); VIEW.vaultTab='char3d'; navigate('vault');" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400/20 border border-amber-300/40 text-amber-200 hover:bg-amber-400/30 transition-all">Lv.${cp.level} ${cp.cur.title}</button>`;
+              })() : ''}
+              <div class="text-xs font-semibold text-slate-300 tabular-nums">누적 정답률 ${overall.pct}%</div>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -1175,11 +1192,12 @@
             </div>
             ${typeof renderMasteryRingSVG === 'function' ? renderMasteryRingSVG(pred.mastery.masteryPct, 58, 6, '#38BDF8', `${pred.mastery.masteryPct}%`) : ''}
           </div>
-          <div class="ios-seg-dark grid-cols-3">
+          <div class="ios-seg-dark grid-cols-4">
             ${[
-              { id: 'review', label: `오답 노트${wrongTotal ? ` (${wrongTotal})` : ''}` },
-              { id: 'binder', label: '카드 도감' },
-              { id: 'room', label: '통계 · 프로필' }
+              { id: 'review', label: `오답${wrongTotal ? `(${wrongTotal})` : ''}` },
+              { id: 'binder', label: '도감' },
+              { id: 'char3d', label: '3D 캐릭터' },
+              { id: 'room', label: '통계' }
             ].map(t => `
               <button onclick="switchVaultTab('${t.id}')" class="${tab === t.id ? 'on' : ''}">${t.label}</button>
             `).join('')}
@@ -1188,6 +1206,7 @@
 
         ${tab === 'review' ? renderReviewScreen(true) : ''}
         ${tab === 'binder' ? renderBinderScreen() : ''}
+        ${tab === 'char3d' ? renderChar3DScreen() : ''}
         ${tab === 'room' ? `
           <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
             <div class="panel p-4">${typeof renderHeatmapHTML === 'function' ? renderHeatmapHTML(STATE) : ''}</div>
@@ -1198,6 +1217,142 @@
           </section>
           ${renderRoomScreen()}
         ` : ''}
+      `;
+    }
+
+    function setChar3DTier(tier) {
+      SFX.pop();
+      VIEW.charTier = tier;
+      const prog = window.CHAR3D ? window.CHAR3D.computeProgress(STATE) : { level: 1 };
+      const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
+      const panel = document.getElementById('char3dInfoArea');
+      if (panel) panel.innerHTML = buildChar3DInfoInner(showLv);
+    }
+
+    function selectChar3DLevel(lv) {
+      SFX.pop();
+      VIEW.charPreviewLevel = lv;
+      VIEW.charTier = lv <= 10 ? 1 : lv <= 20 ? 2 : 3;
+      if (window.CHAR3D) window.CHAR3D.setLevel(lv);
+      const panel = document.getElementById('char3dInfoArea');
+      if (panel) panel.innerHTML = buildChar3DInfoInner(lv);
+    }
+
+    function equipChar3DLevel(lv) {
+      const prog = window.CHAR3D ? window.CHAR3D.computeProgress(STATE) : { level: 1 };
+      if (lv > prog.level) return;
+      SFX.correct();
+      STATE.charEquippedLevel = lv;
+      saveState();
+      showToast(`Lv.${lv} 캐릭터를 대표로 장착했어요!`);
+      const panel = document.getElementById('char3dInfoArea');
+      if (panel) panel.innerHTML = buildChar3DInfoInner(lv);
+    }
+
+    function buildChar3DInfoInner(showLv) {
+      const prog = window.CHAR3D.computeProgress(STATE);
+      const info = window.CHAR3D.LEVELS[showLv - 1] || window.CHAR3D.LEVELS[0];
+      const unlocked = showLv <= prog.level;
+      const equipped = (STATE.charEquippedLevel || prog.level) === showLv;
+      const curTier = VIEW.charTier || info.tier || 1;
+      const tierLevels = window.CHAR3D.LEVELS.filter(x => x.tier === curTier);
+      const vfxTag = ({ slash: '검기 베기', dash: '고속 돌진', lightning: '뇌전 강타', pillar: '신성 강림' })[info.vfx] || '특수 등장';
+      return `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-10 h-10 rounded-xl hanja-serif font-black text-xl text-white flex items-center justify-center shrink-0" style="background:${info.color}">${info.hanja}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-base font-black text-slate-900">Lv.${info.lv} ${info.title}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/5 text-slate-600">${vfxTag}</span>
+                ${equipped
+                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#007AFF] text-white">장착 중</span>'
+                  : unlocked
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700">달성</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-600">미리보기</span>'}
+              </div>
+              <div class="text-xs font-medium text-slate-600 mt-0.5">${info.desc}</div>
+            </div>
+          </div>
+          ${unlocked && !equipped
+            ? `<button onclick="equipChar3DLevel(${info.lv})" class="btn btn-ios px-3.5 py-2 text-xs font-black shrink-0">대표 장착</button>`
+            : !unlocked
+              ? `<span class="text-[11px] font-extrabold text-amber-700 shrink-0">필요 XP ${info.xp.toLocaleString()}</span>`
+              : ''}
+        </div>
+        <!-- 3-Tier Range Tabs (Lv.1~10 / Lv.11~20 / Lv.21~30) -->
+        <div class="seg-track grid-cols-3 mt-1">
+          ${[
+            { t: 1, label: '초급 1~10' },
+            { t: 2, label: '중급 11~20' },
+            { t: 3, label: '신화 21~30' }
+          ].map(tb => `<button onclick="setChar3DTier(${tb.t})" class="seg-btn seg-sm ${curTier === tb.t ? 'on text-[#007AFF]' : ''}">${tb.label}</button>`).join('')}
+        </div>
+        <div class="grid grid-cols-5 gap-1.5 pt-1">
+          ${tierLevels.map(lvInfo => {
+            const isSel = lvInfo.lv === showLv;
+            const isOpen = lvInfo.lv <= prog.level;
+            return `
+              <button onclick="selectChar3DLevel(${lvInfo.lv})"
+                class="py-2 px-1 rounded-xl border text-center transition-all ${
+                  isSel
+                    ? 'bg-[#007AFF] text-white border-[#007AFF] shadow-sm'
+                    : isOpen
+                      ? 'bg-white/85 text-slate-800 border-white hover:bg-white'
+                      : 'bg-slate-900/5 text-slate-500 border-slate-200/70'
+                }">
+                <div class="text-[10px] font-extrabold leading-none">Lv.${lvInfo.lv}</div>
+                <div class="hanja-serif text-base font-black mt-0.5 leading-tight">${lvInfo.hanja}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderChar3DScreen() {
+      if (!window.CHAR3D) {
+        return `<div class="panel p-6 text-center text-sm font-bold text-slate-500">3D 캐릭터 모듈을 불러오는 중입니다.</div>`;
+      }
+      const prog = window.CHAR3D.computeProgress(STATE);
+      const showLv = VIEW.charPreviewLevel || STATE.charEquippedLevel || prog.level;
+      const curInfo = window.CHAR3D.LEVELS[showLv - 1] || window.CHAR3D.LEVELS[0];
+      return `
+        <section class="space-y-3 anim-screen">
+          <!-- XP Status Card -->
+          <div class="panel p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-black text-slate-900">현재 내 등급: <span class="text-[#007AFF]">Lv.${prog.level} ${prog.cur.title}</span></span>
+              <span class="font-bold text-slate-500 tabular-nums">XP ${prog.xp}${prog.next ? ` / ${prog.next.xp}` : ' (MAX)'}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-900/10 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#007AFF] to-amber-400 transition-all" style="width:${prog.pct}%"></div>
+            </div>
+            <div class="text-[11px] font-medium text-slate-500">포인트(×2) · 한자 수집(×10) · 영어 학습(×15) · 모의고사 합격(×80) 누적 자동 진화</div>
+          </div>
+
+          <!-- 3D Viewport Stage -->
+          <div class="relative rounded-3xl overflow-hidden border border-white/25 shadow-xl"
+            style="background: radial-gradient(circle at 50% 38%, ${curInfo.color}44 0%, #0F172A 58%, #020617 100%);">
+            <div id="char3dMount" class="w-full h-[360px] sm:h-[420px] touch-none"></div>
+            <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[11px] font-bold text-white/90 pointer-events-none">
+              드래그: 회전 · 핀치/휠: 확대
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+              <button onclick="window.CHAR3D.triggerSkill()" class="pointer-events-auto px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-black shadow-lg active:scale-95 transition-transform">
+                ⚡ 필살기 발동
+              </button>
+              <button onclick="SFX.pop(); window.CHAR3D.resetCamera();" class="pointer-events-auto px-3.5 py-2 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white text-xs font-bold active:scale-95 transition-transform">
+                시점 초기화
+              </button>
+            </div>
+          </div>
+
+          <!-- Level Info & Lv.1~10 Selector -->
+          <div id="char3dInfoArea" class="panel p-4 space-y-2.5">
+            ${buildChar3DInfoInner(showLv)}
+          </div>
+        </section>
       `;
     }
 
@@ -4211,7 +4366,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '2.7.1';
+    const APP_VERSION = '2.9.0';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
