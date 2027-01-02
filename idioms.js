@@ -430,7 +430,8 @@ function openIdioms(tab = 'learn') {
   if (typeof stopRecognition === 'function') stopRecognition();
   if (typeof clearQuizLockTimer === 'function') clearQuizLockTimer();
   IDIOM_VIEW.tab = tab;
-  IDIOM_VIEW.idx = 0;
+  const _iList = getFilteredIdioms();
+  IDIOM_VIEW.idx = _iList.length > 0 ? Math.floor(Math.random() * _iList.length) : 0;
   if (tab === 'quiz') startIdiomQuiz();
   VIEW.screen = 'idioms';
   renderApp();
@@ -440,7 +441,8 @@ function openIdioms(tab = 'learn') {
 function setIdiomFilter(g) {
   SFX.pop();
   IDIOM_VIEW.gradeFilter = g;
-  IDIOM_VIEW.idx = 0;
+  const _iList = getFilteredIdioms();
+  IDIOM_VIEW.idx = _iList.length > 0 ? Math.floor(Math.random() * _iList.length) : 0;
   if (IDIOM_VIEW.tab === 'quiz') startIdiomQuiz();
   renderApp();
 }
