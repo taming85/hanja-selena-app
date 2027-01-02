@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="한영 스터디" />
-  <link rel="manifest" href="./manifest.json?v=2.3.0" />
+  <link rel="manifest" href="./manifest.json?v=2.4.0" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./tokens.css?v=2.3.0" />
+  <link rel="stylesheet" href="./tokens.css?v=2.4.0" />
   <style>
     /* Minimal legacy class bridges — all tokens & dual-moods live in ./tokens.css */
     .jelly { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:14px; font-weight:800; border:1px solid transparent; transition:background-color 140ms, border-color 140ms, color 140ms, transform 100ms; cursor:pointer; }
@@ -150,11 +150,14 @@
   <!-- Android / Galaxy Tab Back-Button Confirm Modal Root -->
   <div id="backConfirmRoot" class="hidden"></div>
 
-  <script src="./hanja-data.js?v=2.3.0"></script>
-  <script src="./hanja-ext.js?v=2.3.0"></script>
-  <script src="./hanja-loader.js?v=2.3.0"></script>
-  <script src="./idioms.js?v=2.3.0"></script>
-  <script src="./srs-engine.js?v=2.3.0"></script>
+  <script src="./hanja-data.js?v=2.4.0"></script>
+  <script src="./hanja-ext.js?v=2.4.0"></script>
+  <script src="./hanja-loader.js?v=2.4.0"></script>
+  <script src="./hanja-advanced.js?v=2.4.0"></script>
+  <script src="./selena-data.js?v=2.4.0"></script>
+  <script src="./idioms.js?v=2.4.0"></script>
+  <script src="./srs-engine.js?v=2.4.0"></script>
+  <script src="./stroke-writer.js?v=2.4.0"></script>
   <script>
     /* ============================================================
        1. WEB AUDIO SYNTHESIZER (Zero External Audio Dependencies)
@@ -312,223 +315,8 @@
     /* ============================================================
        3. SAMSUNG ENGLISH SELENA — SENTENCE EXPANSION DATABASE
        ============================================================ */
-    const SELENA_LEVELS = {
-      expansion: { label: '문장 확장 ★진도', badge: 'Jump · 초4 집중', desc: '핵심 청크에 장소·함께·시간·이유를 붙여 긴 문장 만들기' },
-      basic: { label: '베이직 청크', badge: 'Basic', desc: '일상 필수 청크 2~3개 조합 연습' },
-      phonics: { label: '기초 · 파닉스', badge: 'Starter', desc: '짧고 또렷한 소리 조합 문장 읽기' },
-      custom: { label: '내 복습 세트', badge: '엄마·아빠 등록', desc: '셀레나 앱/교재에서 배운 오늘의 복습 문장' }
-    };
-
-    const BUILTIN_SELENA = [
-      // === 문장 확장 (Sentence Expansion - 10 rich sets) ===
-      {
-        id: 'se-1', level: 'expansion', unit: 'Unit 1 · 계획 확장',
-        ko: '나는 이번 토요일에 가장 친한 친구와 과학 박물관에 가고 싶어.',
-        chunks: [
-          { text: 'I want to', role: 'core', ko: '나는 ~하고 싶어' },
-          { text: 'visit the science museum', role: 'action', ko: '과학 박물관에 방문하다' },
-          { text: 'with my best friend', role: 'where', ko: '가장 친한 친구와' },
-          { text: 'this Saturday', role: 'when', ko: '이번 토요일에' }
-        ],
-        roleplayPrompt: 'What do you want to do this Saturday?',
-        roleplayKo: '이번 토요일에 누구와 어디에 가고 싶은지 영어로 말해볼까?',
-        blankIdx: 2,
-        distractors: ['because of the rain', 'at five o’clock', 'very carefully']
-      },
-      {
-        id: 'se-2', level: 'expansion', unit: 'Unit 1 · 계획 확장',
-        ko: '그녀는 오늘 저녁에 가족을 위해 부엌에서 초콜릿 쿠키를 구울 거야.',
-        chunks: [
-          { text: 'She is going to', role: 'core', ko: '그녀는 ~할 거야' },
-          { text: 'bake chocolate cookies', role: 'action', ko: '초콜릿 쿠키를 굽다' },
-          { text: 'in the kitchen', role: 'where', ko: '부엌에서' },
-          { text: 'for her family tonight', role: 'when', ko: '오늘 밤 가족을 위해' }
-        ],
-        roleplayPrompt: 'What is she going to make tonight?',
-        roleplayKo: '그녀가 오늘 밤 부엌에서 무엇을 만들지 문장을 확장해서 말해줘!',
-        blankIdx: 1,
-        distractors: ['read a comic book', 'wash the blue car', 'play the piano']
-      },
-      {
-        id: 'se-3', level: 'expansion', unit: 'Unit 1 · 계획 확장',
-        ko: '우리는 방과 후에 학교 운동장에서 축구를 하기로 결정했어.',
-        chunks: [
-          { text: 'We decided to', role: 'core', ko: '우리는 ~하기로 결정했어' },
-          { text: 'play soccer together', role: 'action', ko: '함께 축구를 하다' },
-          { text: 'on the school playground', role: 'where', ko: '학교 운동장에서' },
-          { text: 'after school', role: 'when', ko: '방과 후에' }
-        ],
-        roleplayPrompt: 'What did you and your friends decide to do after school?',
-        roleplayKo: '방과 후에 어디서 무엇을 하기로 결정했는지 말해볼까?',
-        blankIdx: 0,
-        distractors: ['We forgot to', 'He is afraid to', 'They never want to']
-      },
-      {
-        id: 'se-4', level: 'expansion', unit: 'Unit 2 · 이유 확장',
-        ko: '나는 도서관에서 역사책을 읽는 것을 좋아해, 왜냐하면 아주 흥미롭거든.',
-        chunks: [
-          { text: 'I like to', role: 'core', ko: '나는 ~하는 걸 좋아해' },
-          { text: 'read history books', role: 'action', ko: '역사책을 읽다' },
-          { text: 'in the quiet library', role: 'where', ko: '조용한 도서관에서' },
-          { text: 'because they are exciting', role: 'when', ko: '아주 흥미롭기 때문에' }
-        ],
-        roleplayPrompt: 'Why do you like reading books in the library?',
-        roleplayKo: '도서관에서 어떤 책을 왜 좋아하는지 길게 이어 말해봐!',
-        blankIdx: 3,
-        distractors: ['before I eat breakfast', 'under the big tree', 'with my little sister']
-      },
-      {
-        id: 'se-5', level: 'expansion', unit: 'Unit 2 · 이유 확장',
-        ko: '민수는 다음 주 시험 때문에 매일 저녁 집에서 열심히 영어를 연습해.',
-        chunks: [
-          { text: 'Minsu practices', role: 'core', ko: '민수는 연습해' },
-          { text: 'speaking English hard', role: 'action', ko: '영어 말하기를 열심히' },
-          { text: 'at home every evening', role: 'where', ko: '매일 저녁 집에서' },
-          { text: 'for next week’s test', role: 'when', ko: '다음 주 시험을 위해' }
-        ],
-        roleplayPrompt: 'When and why does Minsu practice speaking English?',
-        roleplayKo: '민수가 언제, 왜 영어 말하기를 연습하는지 말해보자!',
-        blankIdx: 2,
-        distractors: ['on the busy bus', 'inside the toy store', 'during summer camp']
-      },
-      {
-        id: 'se-6', level: 'expansion', unit: 'Unit 2 · 이유 확장',
-        ko: '나는 비가 올 때 따뜻한 코코아를 마시며 창밖을 보는 게 좋아.',
-        chunks: [
-          { text: 'I enjoy', role: 'core', ko: '나는 즐겨' },
-          { text: 'drinking warm cocoa', role: 'action', ko: '따뜻한 코코아 마시기를' },
-          { text: 'by the window', role: 'where', ko: '창가에서' },
-          { text: 'when it rains outside', role: 'when', ko: '밖에 비가 올 때' }
-        ],
-        roleplayPrompt: 'What do you enjoy doing on a rainy day?',
-        roleplayKo: '비가 오는 날에 창가에서 무엇을 즐기는지 말해줘!',
-        blankIdx: 3,
-        distractors: ['because it is too hot', 'at the swimming pool', 'with my soccer ball']
-      },
-      {
-        id: 'se-7', level: 'expansion', unit: 'Unit 3 · 경험 · 습관 확장',
-        ko: '우리 가족은 지난여름에 아름다운 제주도로 즐거운 여행을 갔어.',
-        chunks: [
-          { text: 'My family', role: 'core', ko: '우리 가족은' },
-          { text: 'took a fun trip', role: 'action', ko: '즐거운 여행을 갔어' },
-          { text: 'to beautiful Jeju Island', role: 'where', ko: '아름다운 제주도로' },
-          { text: 'last summer', role: 'when', ko: '지난여름에' }
-        ],
-        roleplayPrompt: 'Where did your family go last summer?',
-        roleplayKo: '지난여름 가족 여행 이야기를 4개 청크로 말해보자!',
-        blankIdx: 1,
-        distractors: ['ate a huge pizza', 'lost a red umbrella', 'built a tall snowman']
-      },
-      {
-        id: 'se-8', level: 'expansion', unit: 'Unit 3 · 경험 · 습관 확장',
-        ko: '나는 강아지가 건강하게 자랄 수 있도록 매일 아침 공원에서 산책시켜.',
-        chunks: [
-          { text: 'I walk my puppy', role: 'core', ko: '나는 강아지를 산책시켜' },
-          { text: 'in the green park', role: 'where', ko: '푸른 공원에서' },
-          { text: 'every single morning', role: 'when', ko: '매일 아침마다' },
-          { text: 'to keep him healthy', role: 'action', ko: '건강하게 지켜주기 위해' }
-        ],
-        roleplayPrompt: 'Why do you walk your puppy every morning?',
-        roleplayKo: '매일 아침 공원에서 강아지를 산책시키는 이유까지 말해보자!',
-        blankIdx: 3,
-        distractors: ['to buy new shoes', 'because he is sleepy', 'on the rainy street']
-      },
-
-      // === 베이직 청크 (Basic - 4 sets) ===
-      {
-        id: 'sb-1', level: 'basic', unit: 'Basic · 핵심 청크',
-        ko: '나는 저녁 식사 후에 그림을 그리고 싶어.',
-        chunks: [
-          { text: 'I want to', role: 'core', ko: '나는 ~하고 싶어' },
-          { text: 'draw a picture', role: 'action', ko: '그림을 그리다' },
-          { text: 'after dinner', role: 'when', ko: '저녁 식사 후에' }
-        ],
-        roleplayPrompt: 'What do you want to do after dinner?',
-        roleplayKo: '저녁 식사 후에 무엇을 하고 싶은지 말해봐!',
-        blankIdx: 1,
-        distractors: ['brush my teeth', 'go to school', 'ride a subway']
-      },
-      {
-        id: 'sb-2', level: 'basic', unit: 'Basic · 핵심 청크',
-        ko: '너는 주말에 자전거 타는 것을 좋아하니?',
-        chunks: [
-          { text: 'Do you like to', role: 'core', ko: '너는 ~하는 걸 좋아하니?' },
-          { text: 'ride a bike', role: 'action', ko: '자전거를 타다' },
-          { text: 'on weekends', role: 'when', ko: '주말에' }
-        ],
-        roleplayPrompt: 'Ask me if I like riding a bike on weekends!',
-        roleplayKo: '코코에게 주말에 자전거 타는 걸 좋아하는지 물어봐 줘!',
-        blankIdx: 0,
-        distractors: ['Are you going to', 'Can she help', 'Did we see']
-      },
-      {
-        id: 'sb-3', level: 'basic', unit: 'Basic · 핵심 청크',
-        ko: '내 남동생은 거실에서 로봇을 만들고 있어.',
-        chunks: [
-          { text: 'My brother is', role: 'core', ko: '내 남동생은 ~하고 있어' },
-          { text: 'making a robot', role: 'action', ko: '로봇을 만들다' },
-          { text: 'in the living room', role: 'where', ko: '거실에서' }
-        ],
-        roleplayPrompt: 'What is your brother doing in the living room?',
-        roleplayKo: '남동생이 거실에서 무엇을 하고 있는지 말해줘!',
-        blankIdx: 2,
-        distractors: ['at the bus stop', 'on the tall mountain', 'under the sea']
-      },
-      {
-        id: 'sb-4', level: 'basic', unit: 'Basic · 핵심 청크',
-        ko: '차갑고 맛있는 오렌지 주스 한 잔 주실 수 있나요?',
-        chunks: [
-          { text: 'Can I have', role: 'core', ko: '~을 가질 수 있을까요?' },
-          { text: 'a glass of', role: 'where', ko: '한 잔의' },
-          { text: 'cold orange juice', role: 'action', ko: '시원한 오렌지 주스' }
-        ],
-        roleplayPrompt: 'Welcome to Coco Cafe! What would you like?',
-        roleplayKo: '코코 카페에서 오렌지 주스를 영어로 주문해 봐!',
-        blankIdx: 0,
-        distractors: ['Should I run', 'Are they playing', 'He wants to']
-      },
-
-      // === 기초 파닉스 (Phonics - 3 sets) ===
-      {
-        id: 'sp-1', level: 'phonics', unit: 'Starter · 소리 조합',
-        ko: '큰 고양이가 빨간 모자 위에 앉아 있어.',
-        chunks: [
-          { text: 'The big cat', role: 'core', ko: '큰 고양이가' },
-          { text: 'sits on', role: 'action', ko: '위에 앉아 있어' },
-          { text: 'a red hat', role: 'where', ko: '빨간 모자' }
-        ],
-        roleplayPrompt: 'Where is the big cat sitting?',
-        roleplayKo: '고양이가 어디에 앉아 있는지 또박또박 읽어보자!',
-        blankIdx: 2,
-        distractors: ['a blue cup', 'a green frog', 'a cold snow']
-      },
-      {
-        id: 'sp-2', level: 'phonics', unit: 'Starter · 소리 조합',
-        ko: '귀여운 강아지가 빠르게 달릴 수 있어.',
-        chunks: [
-          { text: 'A cute dog', role: 'core', ko: '귀여운 강아지가' },
-          { text: 'can run', role: 'action', ko: '달릴 수 있어' },
-          { text: 'very fast', role: 'when', ko: '매우 빠르게' }
-        ],
-        roleplayPrompt: 'What can the cute dog do?',
-        roleplayKo: '강아지가 무엇을 할 수 있는지 소리 내어 읽어봐!',
-        blankIdx: 1,
-        distractors: ['can fly', 'is cooking', 'has five']
-      },
-      {
-        id: 'sp-3', level: 'phonics', unit: 'Starter · 소리 조합',
-        ko: '나는 달콤한 사과 두 개를 가지고 있어.',
-        chunks: [
-          { text: 'I have', role: 'core', ko: '나는 가지고 있어' },
-          { text: 'two sweet apples', role: 'action', ko: '달콤한 사과 두 개를' },
-          { text: 'in my bag', role: 'where', ko: '내 가방 안에' }
-        ],
-        roleplayPrompt: 'What do you have in your bag?',
-        roleplayKo: '가방 안에 무엇이 있는지 영어로 말해봐!',
-        blankIdx: 1,
-        distractors: ['three big lions', 'one rainy cloud', 'ten long buses']
-      }
-    ];
+    const SELENA_LEVELS = window.SELENA_LEVELS;
+    const BUILTIN_SELENA = window.BUILTIN_SELENA;
 
     const DEFAULT_CUSTOM_SELENA = [
       {
@@ -1308,26 +1096,34 @@
       renderApp();
     }
 
-    /* --- Hanja Step 2: Touch Stroke Writing Pad --- */
+    /* --- Hanja Step 2: Real Stroke-Order Pad + Freehand Fallback --- */
     let hanjaStrokeCount = 0;
+    let activeStrokeWriter = null;
+    let strokeWriteResult = null;
     function renderHanjaWriteTab(item) {
       return `
         <div class="kid-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-lg sm:text-xl font-black text-slate-900">${item.char} (${item.hun} ${item.eum}) 따라 쓰기</h3>
-              <p class="text-xs sm:text-sm font-semibold text-slate-500">손가락이나 펜으로 가이드 선을 따라 천천히 써보세요 (${item.strokes}획)</p>
+              <p class="text-xs sm:text-sm font-semibold text-slate-500">획순과 방향에 맞춰 천천히 따라 써보세요 (${item.strokes}획)</p>
             </div>
-            <button onclick="speakHanja('${item.id}')" class="jelly jelly-blue px-3.5 py-2 text-xs font-extrabold">소리 듣기</button>
+            <div class="flex items-center gap-1.5">
+              <span id="strokeProgressBadge" class="px-2.5 py-1 rounded-full bg-[#ECEAE2] text-[#15181E] text-xs font-extrabold tabular-nums">0 / ${item.strokes}획</span>
+              <button onclick="speakHanja('${item.id}')" class="jelly jelly-blue px-3.5 py-2 text-xs font-extrabold">소리 듣기</button>
+            </div>
           </div>
 
           <div class="flex flex-col items-center gap-3">
-            <canvas id="hanjaCanvas" width="300" height="300" class="w-full max-w-[320px] aspect-square"></canvas>
+            <div id="hanjaStrokeMount" class="w-full max-w-[320px] flex justify-center"></div>
+            <canvas id="hanjaCanvas" width="300" height="300" class="hidden w-full max-w-[320px] aspect-square"></canvas>
+            <div id="strokeFeedback" class="text-xs font-bold text-[#9A5B06] min-h-[18px] text-center"></div>
             <div class="flex flex-wrap items-center justify-center gap-2 w-full max-w-[320px]">
-              <button onclick="toggleHanjaGuide()" class="jelly jelly-white px-3.5 py-2.5 text-xs font-extrabold flex-1">
+              <button id="strokeDemoBtn" onclick="playHanjaStrokeDemo()" class="jelly jelly-white px-3 py-2.5 text-xs font-extrabold flex-1">▶ 획순 시범</button>
+              <button id="strokeGuideBtn" onclick="toggleHanjaGuide()" class="jelly jelly-white px-3 py-2.5 text-xs font-extrabold flex-1">
                 ${VIEW.hanjaGuideOn ? '👁️ 가이드 끄기' : '👁️ 가이드 켜기'}
               </button>
-              <button onclick="clearHanjaCanvas()" class="jelly jelly-white px-3.5 py-2.5 text-xs font-extrabold flex-1">🧹 지우기</button>
+              <button onclick="clearHanjaCanvas()" class="jelly jelly-white px-3 py-2.5 text-xs font-extrabold flex-1">🧹 지우기</button>
               <button onclick="finishHanjaWrite('${item.id}')" class="jelly jelly-emerald px-4 py-2.5 text-xs sm:text-sm font-black w-full">쓰기 완료 (+5)</button>
             </div>
           </div>
@@ -1371,11 +1167,18 @@
       }
     }
 
-    function initHanjaCanvas() {
+    function initFreehandFallbackCanvas(item) {
+      const mount = document.getElementById('hanjaStrokeMount');
       const canvas = document.getElementById('hanjaCanvas');
+      const demoBtn = document.getElementById('strokeDemoBtn');
+      const badge = document.getElementById('strokeProgressBadge');
+      const fb = document.getElementById('strokeFeedback');
+      if (mount) mount.classList.add('hidden');
+      if (demoBtn) demoBtn.classList.add('hidden');
+      if (badge) badge.textContent = `자유 쓰기 (${item.strokes}획)`;
+      if (fb) fb.textContent = '오프라인/미지원 한자는 자유 쓰기 모드로 연습합니다.';
       if (!canvas) return;
-      const list = getHanjaListForGrade(VIEW.hanjaGrade);
-      const item = list[VIEW.hanjaIdx];
+      canvas.classList.remove('hidden');
       hanjaStrokeCount = 0;
       drawHanjaCanvasGuide(canvas, item.char);
 
@@ -1412,32 +1215,109 @@
       canvas.onpointercancel = () => { drawing = false; };
     }
 
+    function initHanjaCanvas() {
+      const mount = document.getElementById('hanjaStrokeMount');
+      const canvas = document.getElementById('hanjaCanvas');
+      if (!mount && !canvas) return;
+      const list = getHanjaListForGrade(VIEW.hanjaGrade);
+      const item = list[VIEW.hanjaIdx];
+      if (!item) return;
+
+      if (activeStrokeWriter) {
+        activeStrokeWriter.destroy();
+        activeStrokeWriter = null;
+      }
+      strokeWriteResult = null;
+      hanjaStrokeCount = 0;
+
+      const badge = document.getElementById('strokeProgressBadge');
+      const fb = document.getElementById('strokeFeedback');
+      const demoBtn = document.getElementById('strokeDemoBtn');
+      if (canvas) canvas.classList.add('hidden');
+      if (mount) mount.classList.remove('hidden');
+      if (demoBtn) demoBtn.classList.remove('hidden');
+
+      if (window.HanjaStrokeWriter && mount) {
+        activeStrokeWriter = window.HanjaStrokeWriter.mount(mount, item.char, {
+          guideOn: VIEW.hanjaGuideOn,
+          onReady({ total }) {
+            if (badge) badge.textContent = `0 / ${total}획`;
+            if (fb) fb.textContent = '1획 시작점(주홍 점)부터 순서대로 써보세요.';
+          },
+          onProgress({ current, total }) {
+            if (badge) badge.textContent = `${current} / ${total}획`;
+            if (fb && current < total) fb.textContent = `좋아요! 다음 ${current + 1}획을 써보세요.`;
+          },
+          onMistake({ reason }) {
+            if (fb) fb.textContent = reason;
+          },
+          onComplete({ accuracy }) {
+            strokeWriteResult = { accuracy };
+            if (fb) fb.textContent = `모든 획 완성! 정확도 ${accuracy}% — 아래 완료 버튼을 누르세요.`;
+            if (window.SFX && typeof window.SFX.correct === 'function') window.SFX.correct();
+          },
+          onFallback() {
+            activeStrokeWriter = null;
+            initFreehandFallbackCanvas(item);
+          }
+        });
+      } else {
+        initFreehandFallbackCanvas(item);
+      }
+    }
+
+    function playHanjaStrokeDemo() {
+      SFX.pop();
+      if (activeStrokeWriter) activeStrokeWriter.playDemo();
+    }
+
     function toggleHanjaGuide() {
       SFX.pop();
       VIEW.hanjaGuideOn = !VIEW.hanjaGuideOn;
-      renderApp();
+      if (activeStrokeWriter && activeStrokeWriter.getStatus().supported) {
+        activeStrokeWriter.setGuide(VIEW.hanjaGuideOn);
+        const btn = document.getElementById('strokeGuideBtn');
+        if (btn) btn.textContent = VIEW.hanjaGuideOn ? '👁️ 가이드 끄기' : '👁️ 가이드 켜기';
+      } else {
+        renderApp();
+      }
     }
 
     function clearHanjaCanvas() {
       SFX.pop();
-      initHanjaCanvas();
+      if (activeStrokeWriter && activeStrokeWriter.getStatus().supported) {
+        strokeWriteResult = null;
+        activeStrokeWriter.reset();
+        const fb = document.getElementById('strokeFeedback');
+        if (fb) fb.textContent = '처음부터 다시 써보세요.';
+      } else {
+        initHanjaCanvas();
+      }
     }
 
     function finishHanjaWrite(id) {
-      if (hanjaStrokeCount < 1) {
+      if (activeStrokeWriter && activeStrokeWriter.getStatus().supported) {
+        const st = activeStrokeWriter.getStatus();
+        if (st.current < st.total) {
+          SFX.wrong();
+          showToast(`아직 ${st.total - st.current}획이 남았어요! 획순에 맞게 끝까지 써보세요.`);
+          return;
+        }
+      } else if (hanjaStrokeCount < 1) {
         SFX.wrong();
-        showToast('먼저 네모 칸 안에 한자를 따라 써보세요! ✍️');
+        showToast('먼저 네모 칸 안에 한자를 따라 써보세요!');
         return;
       }
       SFX.correct();
       launchConfetti();
       if (!STATE.todayHanjaDone.includes(id)) STATE.todayHanjaDone.push(id);
       if (!STATE.collectedHanja.includes(id)) STATE.collectedHanja.push(id);
-      addStars(5, '멋지게 한자 쓰기 성공!');
+      const accMsg = strokeWriteResult ? `멋지게 획순 쓰기 성공! (정확도 ${strokeWriteResult.accuracy}%)` : '멋지게 한자 쓰기 성공!';
+      addStars(5, accMsg);
       moveHanja(1);
     }
 
-    /* --- Hanja Step 3: 4-Type Quiz (No Spoiler Hints + Rich Explanation + 3s Lock) --- */
+    /* --- Hanja Step 3: Multi-Type Quiz (No Spoiler Hints + Rich Explanation + 3s Lock + Grade 4~1 Advanced) --- */
     function buildHanjaQuestion(grade, specificItem = null) {
       const pool = getHanjaListForGrade(grade);
       const item = specificItem || pool[Math.floor(Math.random() * pool.length)];
@@ -1445,12 +1325,68 @@
       if (item.blank && item.blank.term) qTypes.push('blank');
       if (item.antonym) qTypes.push('antonym');
       if (item.synonym) qTypes.push('synonym');
+      if (Number(grade) <= 4 && window.HANJA_ADVANCED_DB) {
+        qTypes.push('longShort', 'yakja', 'homonym');
+      }
       const type = qTypes[Math.floor(Math.random() * qTypes.length)];
       const others = HANJA_DB.filter(h => h.id !== item.id && Math.abs(h.grade - item.grade) <= 2)
         .sort(() => Math.random() - 0.5).slice(0, 3);
       const opts = [item, ...others].sort(() => Math.random() - 0.5);
 
-      if (type === 'huneum') {
+      if (type === 'longShort' && window.HANJA_ADVANCED_DB) {
+        const lsPool = window.HANJA_ADVANCED_DB.longShort;
+        const ls = lsPool[Math.floor(Math.random() * lsPool.length)];
+        const ansId = ls.isLong ? 'ls-long' : 'ls-short';
+        return {
+          item, type,
+          badge: '장단음 구별',
+          prompt: `단어 「${ls.word}(${ls.read})」에서 첫 글자 「${ls.target}」의 표준 발음 길이는?`,
+          display: `${ls.target} (${ls.word})`,
+          advTitle: `${ls.word}(${ls.read}) — ${ls.isLong ? '장음(길게)' : '단음(짧게)'}`,
+          advExplain: `${ls.explain} (비교: ${ls.pairWord})`,
+          options: [
+            { id: 'ls-long', label: '장음 (길게 발음)', char: ls.target, huneum: ls.isLong ? '길게 소리 냄' : '' },
+            { id: 'ls-short', label: '단음 (짧게 발음)', char: ls.target, huneum: !ls.isLong ? '짧게 소리 냄' : '' }
+          ],
+          answerId: ansId
+        };
+      } else if (type === 'yakja' && window.HANJA_ADVANCED_DB) {
+        const yPool = window.HANJA_ADVANCED_DB.yakja;
+        const y = yPool[Math.floor(Math.random() * yPool.length)];
+        const distractors = yPool.filter(x => x.jeong !== y.jeong)
+          .sort(() => Math.random() - 0.5).slice(0, 3)
+          .map((d, i) => ({ id: `yk-${i}`, label: d.jeong, big: true, char: d.jeong, huneum: `${d.hun} ${d.eum}` }));
+        return {
+          item, type,
+          badge: '약자 ↔ 정자',
+          prompt: `다음 약자 「${y.yak}」에 해당하는 정자(正字)를 고르세요.`,
+          display: `${y.yak} → ( ? )`,
+          advTitle: `약자 ${y.yak} ↔ 정자 ${y.jeong} (${y.hun} ${y.eum})`,
+          advExplain: `「${y.yak}」는 「${y.jeong}(${y.hun} ${y.eum})」의 획을 줄여 쓴 약자입니다.`,
+          options: [
+            { id: 'yk-ok', label: y.jeong, big: true, char: y.jeong, huneum: `${y.hun} ${y.eum}` },
+            ...distractors
+          ].sort(() => Math.random() - 0.5),
+          answerId: 'yk-ok'
+        };
+      } else if (type === 'homonym' && window.HANJA_ADVANCED_DB) {
+        const hmPool = window.HANJA_ADVANCED_DB.homonym;
+        const hm = hmPool[Math.floor(Math.random() * hmPool.length)];
+        const hmOpts = [
+          { id: 'hm-ok', label: hm.ans, big: true, char: hm.ans, huneum: `${hm.read}: ${hm.ansMeaning}` },
+          ...hm.distractors.map((d, i) => ({ id: `hm-${i}`, label: d.w, big: true, char: d.w, huneum: `${hm.read}: ${d.m}` }))
+        ].sort(() => Math.random() - 0.5);
+        return {
+          item, type,
+          badge: '동음이의어',
+          prompt: `문맥에 알맞은 「${hm.read}」의 한자어를 고르세요.`,
+          display: hm.sentence,
+          advTitle: `${hm.ans}(${hm.read}): ${hm.ansMeaning}`,
+          advExplain: `문장 "${hm.sentence.replace('(    )', hm.ans)}"에서는 "${hm.ansMeaning}"이라는 뜻의 ${hm.ans}가 알맞습니다.`,
+          options: hmOpts,
+          answerId: 'hm-ok'
+        };
+      } else if (type === 'huneum') {
         return {
           item, type,
           badge: '훈음',
@@ -1553,22 +1489,25 @@
     function renderHanjaExplanationCard(q, answered) {
       const isRight = answered === q.answerId;
       const chosenOpt = q.options.find(o => o.id === answered);
-      const ansTitle = q.type === 'antonym'
-        ? `${q.item.char}(${q.item.hun} ${q.item.eum}) ↔ ${q.antChar}(${q.antMeaning})`
-        : `${q.item.char} (${q.item.hun} ${q.item.eum})`;
-      const wordsStr = (q.item.words || []).map(w => `${w.w}(${w.r}: ${w.m})`).join(' · ');
+      const ansTitle = q.advTitle
+        ? q.advTitle
+        : (q.type === 'antonym'
+          ? `${q.item.char}(${q.item.hun} ${q.item.eum}) ↔ ${q.antChar}(${q.antMeaning})`
+          : `${q.item.char} (${q.item.hun} ${q.item.eum})`);
+      const explainBody = q.advExplain || q.item.hint;
+      const wordsStr = q.advExplain ? '' : (q.item.words || []).map(w => `${w.w}(${w.r}: ${w.m})`).join(' · ');
 
       return `
         <div class="text-left p-4 rounded-2xl border ${isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'} space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-sm font-black">${isRight ? '정답입니다. 핵심 정보를 확인하세요.' : '오답입니다. 아래 해설을 확인하세요.'}</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isRight ? 'bg-emerald-200/70 text-emerald-900' : 'bg-rose-200/70 text-rose-900'}">${q.item.subLevel || (q.item.grade + '급')} · 부수 ${q.item.radical} · 총 ${q.item.strokes}획</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${isRight ? 'bg-emerald-200/70 text-emerald-900' : 'bg-rose-200/70 text-rose-900'}">${q.advExplain ? q.badge : `${q.item.subLevel || (q.item.grade + '급')} · 부수 ${q.item.radical} · 총 ${q.item.strokes}획`}</span>
           </div>
           <div class="p-3 rounded-xl bg-white/85 border border-black/5 space-y-1.5">
             <div class="text-base font-black text-slate-900">정답: ${ansTitle}</div>
-            <div class="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed">${q.item.hint}</div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed">${explainBody}</div>
             ${wordsStr ? `<div class="text-xs font-bold text-indigo-800 pt-1 border-t border-slate-100">활용 단어: ${wordsStr}</div>` : ''}
-            ${q.item.antonym && q.type !== 'antonym' ? `<div class="text-xs font-bold text-amber-800">반대 한자: ${q.item.antonym}</div>` : ''}
+            ${q.item.antonym && q.type !== 'antonym' && !q.advExplain ? `<div class="text-xs font-bold text-amber-800">반대 한자: ${q.item.antonym}</div>` : ''}
             ${!isRight && chosenOpt && chosenOpt.huneum ? `
               <div class="text-xs font-extrabold text-rose-700 pt-1 border-t border-rose-100">
                 오답 비교: 내가 고른 「${chosenOpt.char}」는 「${chosenOpt.huneum}」예요.
@@ -3338,7 +3277,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '2.3.0';
+    const APP_VERSION = '2.4.0';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -3625,8 +3564,8 @@
       if (VIEW.screen === 'hanja' && VIEW.hanjaTab === 'write') initHanjaCanvas();
     });
   </script>
-  <script src="./tts.js?v=2.3.0"></script>
-  <script src="./battle.js?v=2.3.0"></script>
+  <script src="./tts.js?v=2.4.0"></script>
+  <script src="./battle.js?v=2.4.0"></script>
   <script>
     // Boot App
     checkUrlShareImport();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hanja-selena-app-v2.3.0';
+const CACHE_NAME = 'hanja-selena-app-v2.4.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,8 +6,11 @@ const CORE_ASSETS = [
   './hanja-data.js',
   './hanja-ext.js',
   './hanja-loader.js',
+  './hanja-advanced.js',
+  './selena-data.js',
   './idioms.js',
   './srs-engine.js',
+  './stroke-writer.js',
   './tts.js',
   './battle.js',
   './data/manifest-grades.json',
