@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./tokens.css?v=2.9.2" />
+  <link rel="stylesheet" href="./tokens.css?v=2.9.3" />
   <style>
     /* Minimal legacy class bridges — unified with iOS Contrast Glass tokens in ./tokens.css */
     .jelly { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:14px; font-weight:800; border:1px solid transparent; transition:background-color 140ms, border-color 140ms, color 140ms, transform 100ms, box-shadow 140ms; cursor:pointer; }
@@ -157,7 +157,7 @@
   <script src="./hanja-advanced.js?v=2.5.0"></script>
   <script src="./selena-data.js?v=2.7.0"></script>
   <script src="./idioms.js?v=2.7.1"></script>
-  <script src="./character-3d.js?v=2.9.2"></script>
+  <script src="./character-3d.js?v=2.9.3"></script>
   <script src="./srs-engine.js?v=2.5.0"></script>
   <script src="./stroke-writer.js?v=2.5.0"></script>
   <script>
@@ -431,6 +431,8 @@
         equipped: { hat: 'hat_explorer', glasses: null, cape: null },
         ownedCharCosmetics: [],
         charCosmetics: { pet: null, wings: null, aura: null, vfx: null, bg: null },
+        lastHanja: null,
+        lastSelena: null,
         weeklyLog: [4, 7, 5, 8, 6, 9, 3],
         passedGrades: [8, 7, 6],
         battleBestRelay: 0,
@@ -506,7 +508,7 @@
       hanjaQuiz: null,
       hanjaExam: null,
       // Selena screen state
-      selenaLevel: 'expansion',
+      selenaLevel: (STATE.lastSelena && STATE.lastSelena.level) || 'expansion',
       selenaTab: 'look', // 'look' | 'speak' | 'quiz'
       selenaIdx: 0,
       selenaStep: 1, // 1, 2, or 3 (default: 1단계 기본)
@@ -728,6 +730,114 @@
 
     function menuCard(c) {
       return glassTile(c);
+    }
+
+    function recordLastHanja(item) {
+      const next = {
+        grade: VIEW.hanjaGrade || STATE.targetGrade,
+        scope: VIEW.hanjaScope || 'new',
+        tab: VIEW.hanjaTab || 'learn',
+        id: item ? item.id : null,
+        idx: Number(VIEW.hanjaIdx || 0)
+      };
+      const prev = STATE.lastHanja;
+      if (prev && prev.grade === next.grade && prev.scope === next.scope && prev.tab === next.tab && prev.id === next.id && prev.idx === next.idx) return;
+      STATE.lastHanja = next;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch {}
+    }
+
+    function recordLastSelena(item) {
+      const next = {
+        level: VIEW.selenaLevel || 'expansion',
+        tab: VIEW.selenaTab || 'look',
+        quizMode: VIEW.selenaQuizMode || 'build',
+        id: item ? item.id : null,
+        idx: Number(VIEW.selenaIdx || 0)
+      };
+      const prev = STATE.lastSelena;
+      if (prev && prev.level === next.level && prev.tab === next.tab && prev.quizMode === next.quizMode && prev.id === next.id && prev.idx === next.idx) return;
+      STATE.lastSelena = next;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch {}
+    }
+
+    function resolveResumeHanjaIdx(list, saved) {
+      if (!list.length) return 0;
+      if (saved && saved.id) {
+        const byId = list.findIndex(h => h.id === saved.id);
+        if (byId >= 0) return byId;
+      }
+      if (saved && typeof saved.idx === 'number' && saved.idx >= 0 && saved.idx < list.length) {
+        return saved.idx;
+      }
+      const firstUnseen = list.findIndex(h => !STATE.collectedHanja.includes(h.id));
+      return firstUnseen >= 0 ? firstUnseen : 0;
+    }
+
+    function resumeHanja(grade) {
+      SFX.pop();
+      stopRecognition();
+      clearQuizLockTimer();
+      clearExamTimer();
+      if (typeof stopBattleVoice === 'function') stopBattleVoice();
+      const g = grade || STATE.targetGrade;
+      const saved = (STATE.lastHanja && STATE.lastHanja.grade === g) ? STATE.lastHanja : null;
+      const tab = (saved && saved.tab) || 'learn';
+      VIEW.screen = 'hanja';
+      VIEW.hanjaGrade = g;
+      VIEW.hanjaScope = (saved && saved.scope) || VIEW.hanjaScope || 'new';
+      VIEW.hanjaTab = tab;
+      const _hList = getHanjaListForGrade(g);
+      VIEW.hanjaIdx = resolveResumeHanjaIdx(_hList, saved);
+      VIEW.hanjaQuiz = null;
+      VIEW.hanjaExam = null;
+      if (tab === 'quiz') startHanjaQuiz();
+      if (tab === 'exam') openHanjaExamIntro();
+      renderApp();
+      if (typeof ensureGradeLoaded === 'function') ensureGradeLoaded(g, () => {
+        if (VIEW.screen === 'hanja' && VIEW.hanjaGrade === g) {
+          if (VIEW.hanjaTab === 'learn' || VIEW.hanjaTab === 'write') {
+            const loaded = getHanjaListForGrade(g);
+            VIEW.hanjaIdx = resolveResumeHanjaIdx(loaded, saved);
+          }
+          renderApp();
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resumeSelena(fallbackLevel) {
+      SFX.pop();
+      stopRecognition();
+      clearQuizLockTimer();
+      clearExamTimer();
+      if (typeof stopBattleVoice === 'function') stopBattleVoice();
+      const saved = STATE.lastSelena || null;
+      const lv = (saved && saved.level) || fallbackLevel || VIEW.selenaLevel || 'expansion';
+      const tab = (saved && saved.tab) || 'look';
+      VIEW.screen = 'selena';
+      VIEW.selenaLevel = lv;
+      VIEW.selenaTab = tab;
+      if (saved && saved.quizMode) VIEW.selenaQuizMode = saved.quizMode;
+      const _sList = getSelenaListByLevel(lv);
+      let idx = 0;
+      if (_sList.length) {
+        const byId = (saved && saved.id) ? _sList.findIndex(s => s.id === saved.id) : -1;
+        if (byId >= 0) idx = byId;
+        else if (saved && typeof saved.idx === 'number' && saved.idx >= 0 && saved.idx < _sList.length) idx = saved.idx;
+        else {
+          const firstUnseen = _sList.findIndex(s => !STATE.collectedSelena.includes(s.id));
+          idx = firstUnseen >= 0 ? firstUnseen : 0;
+        }
+      }
+      VIEW.selenaIdx = idx;
+      VIEW.selenaStep = 1;
+      VIEW.selenaLastEval = null;
+      VIEW.selenaLastTranscript = '';
+      VIEW.selenaHintCount = 0;
+      VIEW.selenaBuildSelected = [];
+      VIEW.selenaQuizState = null;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     /* Direct entry helpers */
@@ -981,6 +1091,9 @@
                       캐릭터
                     </button>
                   </div>
+                  <button onclick="SFX.pop(); checkAndApplyUpdate(true);" class="home-char-ver tabular-nums" title="버전 확인 및 업데이트">
+                    v${APP_VERSION}
+                  </button>
                 </div>
               </div>
             </div>
@@ -1040,7 +1153,7 @@
                 <div class="text-xs font-semibold text-slate-200/90 tabular-nums truncate">
                   ${pred.score}점 · 오늘 ${Math.min(hDone, goal)}/${goal}자
                 </div>
-                <button onclick="openHanja('learn', ${g})" class="ios-glass-pill w-full justify-center tabular-nums">
+                <button onclick="resumeHanja(${g})" class="ios-glass-pill w-full justify-center tabular-nums">
                   ${icon('play', 10, 2.4)}<span>이어하기 ${pred.score}%</span>
                 </button>
               </div>
@@ -1051,7 +1164,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="text-xs font-extrabold text-emerald-200 tracking-tight">영어 목표</div>
-                  <div class="text-xl sm:text-2xl font-black text-white leading-tight mt-1 truncate">${enLabel}</div>
+                  <div class="text-lg sm:text-2xl font-black text-white leading-tight mt-1 truncate">${enLabel}</div>
                 </div>
                 ${typeof renderMasteryRingSVG === 'function' ? renderMasteryRingSVG(enPct, 58, 5.5, '#34D399', '') : ''}
               </div>
@@ -1059,7 +1172,7 @@
                 <div class="text-xs font-semibold text-slate-200/90 tabular-nums truncate">
                   ${enDone}/${enList.length}문장 · 오늘 ${Math.min(sDone, goal)}/${goal}
                 </div>
-                <button onclick="openSelena('look', '${enLv}')" class="ios-glass-pill w-full justify-center tabular-nums">
+                <button onclick="resumeSelena('${enLv}')" class="ios-glass-pill w-full justify-center tabular-nums">
                   ${icon('play', 10, 2.4)}<span>이어하기 ${enPct}%</span>
                 </button>
               </div>
@@ -1769,6 +1882,7 @@
       const list = getHanjaListForGrade(VIEW.hanjaGrade);
       if (VIEW.hanjaIdx >= list.length) VIEW.hanjaIdx = 0;
       const item = list[VIEW.hanjaIdx];
+      recordLastHanja(item);
       const meta = GRADE_META[VIEW.hanjaGrade];
 
       return `
@@ -3139,6 +3253,7 @@
       }
       if (VIEW.selenaIdx >= list.length) VIEW.selenaIdx = 0;
       const item = list[VIEW.selenaIdx];
+      recordLastSelena(item);
 
       return `
         <!-- Top Row -->
@@ -4715,7 +4830,7 @@
        14. PWA APP INSTALL & ZERO-REINSTALL OTA AUTO-UPDATE ENGINE
            (Identical architecture to hatchuping-edu)
        ============================================================ */
-    const APP_VERSION = '2.9.0';
+    const APP_VERSION = '2.9.3';
     let deferredInstallPrompt = null;
     let installBannerDismissed = false;
     let pwaStatusText = '';
@@ -4771,7 +4886,20 @@
       showToast(guide);
     }
 
+    function dismissUpdateToast(ver = '') {
+      const el = document.getElementById('updateToastEl');
+      if (el) el.remove();
+      if (ver) {
+        try { sessionStorage.setItem('hanja_dismissed_ver', String(ver)); } catch {}
+      }
+    }
+
     function showUpdateToast(newVer, notes = '') {
+      if (!newVer || newVer === APP_VERSION) return;
+      try {
+        if (sessionStorage.getItem('hanja_dismissed_ver') === String(newVer)) return;
+        if (sessionStorage.getItem('hanja_updated_to') === String(newVer)) return;
+      } catch {}
       let el = document.getElementById('updateToastEl');
       if (!el) {
         el = document.createElement('div');
@@ -4780,14 +4908,23 @@
         document.body.appendChild(el);
       }
       el.innerHTML = `
-        <span>✨ 새 버전(v${newVer}) 준비 완료!${notes ? ' ' + notes : ''}</span>
-        <button class="px-3 py-1 rounded-full bg-white text-blue-700 font-black text-xs shrink-0 shadow-sm" onclick="applySoftUpdateReload()">지금 업데이트</button>
+        <div class="update-toast-text">
+          <div class="update-toast-title">새 버전 v${newVer} 준비 완료</div>
+          ${notes ? `<div class="update-toast-note">${notes}</div>` : ''}
+        </div>
+        <div class="update-toast-actions">
+          <button class="update-toast-btn" onclick="applySoftUpdateReload('${newVer}')">업데이트</button>
+          <button class="update-toast-close" onclick="dismissUpdateToast('${newVer}')" aria-label="닫기">✕</button>
+        </div>
       `;
     }
 
-    async function applySoftUpdateReload() {
+    async function applySoftUpdateReload(targetVer = '') {
       SFX.sparkle();
       try { saveState(); } catch (e) {}
+      if (targetVer) {
+        try { sessionStorage.setItem('hanja_updated_to', String(targetVer)); } catch (e) {}
+      }
       try {
         if ('caches' in window) {
           const keys = await caches.keys();
@@ -4795,7 +4932,7 @@
         }
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.update().catch(() => {})));
+          await Promise.all(regs.map(r => r.unregister().catch(() => {})));
         }
       } catch (e) {}
       const url = new URL(window.location.href);
@@ -4816,18 +4953,25 @@
         if (info && info.version && info.version !== APP_VERSION) {
           if (manual) {
             setPwaStatus(`✨ 새 버전 v${info.version}을 발견했어요! 지금 업데이트합니다...`);
-            setTimeout(applySoftUpdateReload, 600);
+            setTimeout(() => applySoftUpdateReload(info.version), 500);
           } else {
             showUpdateToast(info.version, info.shortNote || '');
           }
-        } else if (manual) {
-          setPwaStatus(`✅ 이미 최신 버전(v${APP_VERSION})을 사용 중이에요!`);
-          showToast(`✅ 이미 최신 버전(v${APP_VERSION})이에요!`);
+        } else {
+          try {
+            sessionStorage.removeItem('hanja_updated_to');
+            sessionStorage.removeItem('hanja_dismissed_ver');
+          } catch {}
+          dismissUpdateToast();
+          if (manual) {
+            setPwaStatus(`✅ 이미 최신 버전(v${APP_VERSION})을 사용 중이에요!`);
+            showToast(`✅ 이미 최신 버전(v${APP_VERSION})이에요!`);
+          }
         }
       } catch (e) {
         if (manual) {
           setPwaStatus(`🔄 캐시를 새로고침하고 최신 상태로 다시 불러옵니다 (v${APP_VERSION})...`);
-          setTimeout(applySoftUpdateReload, 500);
+          setTimeout(() => applySoftUpdateReload(), 500);
         }
       }
     }
@@ -4842,7 +4986,7 @@
             if (!nw) return;
             nw.addEventListener('statechange', () => {
               if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                showUpdateToast('최신', '터치 한 번으로 적용!');
+                checkAndApplyUpdate(false);
               }
             });
           });

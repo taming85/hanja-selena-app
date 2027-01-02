@@ -813,7 +813,7 @@
     const ok = await ensureThree();
     if (mySeq !== _mountSeq) return;
     if (!ok) {
-      el.innerHTML = `<div class="w-full h-full flex items-center justify-center p-4"><img src="./chars/lv${level}.webp?v=2.9.0" class="max-h-full max-w-full object-contain" alt="Lv.${level}"/></div>`;
+      el.innerHTML = `<div class="home-char-fallback"><img src="./chars/lv${level}.webp?v=2.9.0" alt="Lv.${level}"/></div>`;
       return;
     }
 
