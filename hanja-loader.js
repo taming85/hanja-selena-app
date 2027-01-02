@@ -64,7 +64,7 @@
       if (typeof onDone === 'function') onDone(res);
       return res;
     }
-    inflight[g] = fetch(`./data/hanja-${g}.json?v=2.4.0`)
+    inflight[g] = fetch(`./data/hanja-${g}.json?v=2.5.0`)
       .then(r => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
