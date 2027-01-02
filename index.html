@@ -217,9 +217,9 @@
       tone(freq, dur, vol = 0.05, delay = 0, endFreq = null) {
         this.felt(freq, dur, vol, delay, 820, endFreq);
       },
-      // Barely-there soft low tap (zero beep, zero piercing highs)
-      pop() {
-        this.felt(185, 0.065, 0.05, 0, 340, 120);
+      // Soft low tap (zero beep, zero piercing highs)
+      pop(vol = 0.085) {
+        this.felt(185, 0.065, vol, 0, 340, 120);
       },
       // Soft felt piano 3-note shimmer
       sparkle() {
@@ -601,7 +601,7 @@
     }
 
     function navigate(screen, opts = {}) {
-      SFX.pop();
+      SFX.pop(screen === 'parent' ? 0.05 : undefined);
       stopRecognition();
       clearQuizLockTimer();
       if (typeof stopAllCloudSpeech === 'function') stopAllCloudSpeech();
@@ -4249,7 +4249,7 @@
     }
 
     function openParentGate() {
-      SFX.pop();
+      SFX.pop(0.05);
       if (VIEW.screen === 'parent') return;
       const savedPin = getSavedSettingsPin();
       const isSetup = !savedPin;
